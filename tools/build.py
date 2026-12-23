@@ -1,0 +1,53 @@
+"""build.py [out.gb] : Gargoyle's Quest in colour, from the original ROM"""
+import sys,os; sys.path[:0]=['tools']; from gbasm import assemble; import colors as C
+R=bytearray(open('roms/gq1.gb','rb').read()); assert len(R)==0x20000; ORG=bytes(R)
+R+=b'\xff'*0x20000
+def patch(a,old,new):
+    old=bytes.fromhex(old); assert ORG[a:a+len(old)]==old,hex(a); new=new+b'\0'*(len(old)-len(new)); assert len(new)==len(old); R[a:a+len(old)]=new
+src0=open('src/bank0.asm').read(); defs='\n'.join(l for l in src0.split('\n') if ' = ' in l.split(';')[0])
+code0,S=assemble(src0,0x9c2); assert 0x9c2+len(code0)<=0xb10,'bank 0 full: %x'%(0x9c2+len(code0))
+tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000)
+code8,S8=assemble(defs+'\n'+open('src/bank8.asm').read(),0x4000,tab); assert S['CLH']==0x58
+j=lambda n,op=0xc3:bytes([op,S[n]&255,S[n]>>8])
+# the original interrupt body, for the mono machine: one absolute jump inside it has to move along
+body=bytearray(ORG[0x9c2:0xb10]); m=S8['VBlankMono']; d=m-0x9c2; k=0x9ef-0x9c2; assert body[k:k+3]==bytes.fromhex('c3950a'); t=0xa95+d; body[k+1:k+3]=bytes([t&255,t>>8]); body+=b'\xc9'
+code8=code8+bytes(body); assert 0x4000+len(code8)<=0x5000,'bank 8 code'
+R[0x9c2:0xb10]=code0+b'\0'*(0xb10-0x9c2-len(code0))
+patch(0x101,'c35001',j('Boot')); patch(0x38,'000000',j('LcdOn')); patch(0x90,'afea67c276c9',j('FrameWait'))
+patch(0x9bb,'fa67c2a7c2100b',j('VBlankIn')); patch(0xb26,'fac5c3ea0030e1d1c1f1d9',j('VBlankOut'))
+patch(0x195b,'fa00df',j('SetScene')); patch(0x1988,'e118da',j('ChunkDone')); patch(0x198b,'21008c',j('FontIn')); patch(0x1ff0,'fab1c7ea0030',j('StreamSrc',0xcd))
+for a in(0x267,0x80cc,0x81ba,0x821a,0x826c,0x8524): patch(a,'e040',b'\xff\0')
+B=0x20000-0x4000
+R[0x20000:0x20000+len(code8)]=code8
+def lay(a,b): R[B+a:B+a+len(b)]=b
+lay(0x5000,bytes(C.ORDER.index(C.setof(i)) for i in range(256)))
+enc=lambda l:(l&3)<<6|l>>2
+def level(m,dflt): return bytes(enc(m.get(i,dflt)) for i in range(256))
+fade={0x18:1,0x08:1,0x04:2,0x00:3}
+lay(0x5100,level({0x6c:0,0xbc:4,0xfc:5,0x93:6,**fade},7)); lay(0x5200,level({0x1c:0,**fade},0)); lay(0x5300,level({0x6c:0,0x1c:0,0xbc:4,0xfc:5,**fade},0))
+def col(c):
+    r,g,b=(min(31,round(v*31/255)) for v in c); return bytes([(r|g<<5|b<<10)&255,(r|g<<5|b<<10)>>8])
+def lv(c,l,sh=None):   # the four colours of a palette, by colour number, at a level; c is by shade
+    mix=lambda x,k:tuple(v+(255-v)*k for v in x)
+    if l<4: return [mix(c[0x6c>>2*i&3],(0,.4,.72,1)[l]) for i in range(4)]
+    return [c[(0,0,0,0,0xbc,0xfc,0x93,0x05)[l]>>2*i&3] for i in range(4)]
+assert len(C.ORDER)<=16
+for k,n in enumerate(C.ORDER):
+    for l in range(8): lay(0x6000+k*512+l*64,b''.join(col(x) for p in C.SETS[n] for x in lv([C.rgb(v) for v in p],l)))
+for l in range(8):
+    o=b''
+    for p in C.OBJ:
+        k,a,b=map(C.rgb,p); o+=b''.join(col(x) for x in lv([b,b,a,k][0:1]+[a,a,k] if 0 else [(255,255,255),b,a,k],l))
+    lay(0x5400+l*64,o)
+lay(0x5600,bytes(2 if 0x20<=i<0x27 else 4 for i in range(256)))
+lay(0x5800,bytes(C.klass(a) for a in range(0x18000,0x20000,16)))
+R[0x143]=0x80; R[0x148]=3
+x=0
+for a in range(0x134,0x14d): x=(x-R[a]-1)&255
+R[0x14d]=x; R[0x14e:0x150]=b'\0\0'
+# the global checksum is made 0 with filler bytes: a stray jump into the header then runs into $0150, as in the original
+s=sum(R)&0xffff; p=0x3ff00
+while s: v=min(s,255); assert R[p]==255; R[p]-=v; s-=v; p-=1
+assert sum(R)&0xffff==0
+out=sys.argv[1] if len(sys.argv)>1 else 'build/gq-dx.gb'; os.makedirs(os.path.dirname(out) or '.',exist_ok=True); open(out,'wb').write(R)
+import zlib; print(out,len(R),'crc32 %08X'%zlib.crc32(R),'bank0 free',0xb10-0x9c2-len(code0),'bank8 code',len(code8))

@@ -1,0 +1,29 @@
+GARGOYLE'S QUEST DX - Game Boy Color version
+============================================
+The 1990 Game Boy game in colour, with the palettes of its NES sequel, Gargoyle's Quest II.
+
+FILES
+  gargoyles-quest-dx.gbc   the game (always this name, so save states keep working)
+  gargoyles-quest-dx.ips   the same as a patch for "Gargoyle's Quest (USA, Europe).gb"
+                           (131,072 bytes, MD5 63e3f5f4b90f17bdf6d2f2aed515e248)
+
+WHAT CHANGED
+  - Colour everywhere: title, story, password screen, towns, world map, stages, bosses, status bar.
+  - The colour numbers are the NES sequel's: red Firebrand with blue wings, olive land with grey
+    peaks, crimson sea, purple roofs, orange rock, night skies, white text on black boxes.
+  - On an original (grey) Game Boy it still runs, in the original shades.
+  - Drawings, levels, music, controls, difficulty and passwords are untouched.
+  - The game runs the GBC at double speed for the colour work, so heavy scenes may slow down less.
+
+WHAT TO LOOK AT WHEN TESTING
+  - a block or enemy in a colour that does not fit (say the place, a screenshot is best)
+  - parts of one enemy in two colours that do not belong together
+  - bosses, above all the later ones: they were checked less than the stages
+  - flicker or wrong colours for a moment when a new area scrolls in
+
+NOT TESTED
+  - a real Game Boy Color
+  - a complete play from start to end by a person; the last boss was not seen in play
+
+BUILDS
+  1   F1832FE9   2026-12-23   first colour version

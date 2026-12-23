@@ -1,0 +1,10 @@
+roms/
+build/
+out/
+states/
+home/
+dis/
+core/*.so
+test/mesenh
+release/*.gbc
+__pycache__/
