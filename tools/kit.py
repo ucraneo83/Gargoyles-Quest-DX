@@ -2,6 +2,7 @@
 import zlib,shutil,os
 a=open('roms/gq1.gb','rb').read(); b=open('build/gargoyles-quest-dx.gbc','rb').read(); crc='%08X'%zlib.crc32(b)
 assert crc in open('release/README.txt').read(),'README names another build, this is '+crc
+assert crc in open('release/TESTING.md').read(),'TESTING.md names another build'
 o=bytearray(b'PATCH'); i=0; x=a+b'\0'*(len(b)-len(a)); n=len(b)
 while i<n:
     if i<len(a) and x[i]==b[i]: i+=1; continue
