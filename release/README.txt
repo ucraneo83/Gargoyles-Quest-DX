@@ -29,7 +29,7 @@ NOT TESTED
 
 BUILDS
   1   F1832FE9   2026-12-23   first colour version
-  2   3614DF66   2026-12-23   Firebrand: arms, hands and face red in every pose, blue only on the wings;
-                              fireballs of all levels red; fire in the burning windows of stage 1;
+  2   8F13EB0D   2026-12-23   Firebrand: arms, hands and face red in every pose, blue only on the wings;
+                              fireballs of all levels red; fire in the burning windows (stages 1 and 6);
                               castles and statues of the map solid, their door no longer blue;
                               doors of the third stage darker; explosions red

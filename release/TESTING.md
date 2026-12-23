@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 2, CRC32 3614DF66, 2026-12-23. File: `gargoyles-quest-dx.gbc`.
+Build 2, CRC32 8F13EB0D, 2026-12-23. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
 
@@ -12,7 +12,7 @@ The game has no battery save. Use its passwords or the emulator's save states. S
 ## New in build 2
 - Firebrand's arms, hands and face are red in every pose; only the wings are blue.
 - His fireballs are red at every level.
-- The burning windows of the first stage have fire colours.
+- The burning windows (first and sixth stage) have fire colours.
 - Castles and statues on the map are solid stone, with a dark door.
 - The big doors of the third stage are darker.
 
