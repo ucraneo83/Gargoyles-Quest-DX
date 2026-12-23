@@ -1,4 +1,4 @@
-import sys,pickle,glob; sys.path[:0]=['tools']; from sprites import *; import colors as C; from PIL import ImageDraw
+import sys,pickle,glob; sys.path[:0]=['tools']; from sprites import *; import colors as C, redraw; from PIL import ImageDraw
 P=[[(70,70,110)]+[C.rgb(v) for v in p] for p in C.OBJ]; O={}
 for f in glob.glob('out/ch?.pkl'): O.update(pickle.load(open(f,'rb')))
 seen={}; FB={0x40+i:0x1c000+16*i for i in range(0x90)}
@@ -13,7 +13,7 @@ for (t,a,fi),(i,sub) in sorted(O.items()):
     if w>72 or h>72: continue
     im=Image.new('RGB',(w,h),P[0][0]); px=im.load()
     for y,x,v,at in reversed(fr):
-        g=gfx(T[v]); g=g[:,::-1] if at&0x20 else g; g=g[::-1] if at&0x40 else g; p=P[C.klass(T[v])]
+        g=gfx(T[v]); g=g[:,::-1] if at&0x20 else g; g=g[::-1] if at&0x40 else g; p=P[C.oklass(T[v])&7]
         for b in range(8):
             for c in range(8):
                 if g[b][c]: px[x-min(xs)+c,y-min(ys)+b]=p[g[b][c]]

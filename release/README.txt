@@ -12,7 +12,9 @@ WHAT CHANGED
   - The colour numbers are the NES sequel's: red Firebrand with blue wings, olive land with grey
     peaks, crimson sea, purple roofs, orange rock, night skies, white text on black boxes.
   - On an original (grey) Game Boy it still runs, in the original shades.
-  - Drawings, levels, music, controls, difficulty and passwords are untouched.
+  - Levels, music, controls, difficulty and passwords are untouched.
+  - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, doors); the grey
+    version keeps the original drawings.
   - The game runs the GBC at double speed for the colour work, so heavy scenes may slow down less.
 
 WHAT TO LOOK AT WHEN TESTING
@@ -27,3 +29,7 @@ NOT TESTED
 
 BUILDS
   1   F1832FE9   2026-12-23   first colour version
+  2   3614DF66   2026-12-23   Firebrand: arms, hands and face red in every pose, blue only on the wings;
+                              fireballs of all levels red; fire in the burning windows of stage 1;
+                              castles and statues of the map solid, their door no longer blue;
+                              doors of the third stage darker; explosions red

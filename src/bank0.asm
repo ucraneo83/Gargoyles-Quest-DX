@@ -73,10 +73,10 @@ FrameWait:              ; before the halt of $0090: give the sprites their palet
     jr nz,.l
     ld a,1
     ldh [SVBK],a
-    ld a,[$c006]        ; the moving end of the wing bar: a black and a filled sprite
+    ld a,[$c006]        ; the moving end of the wing bar: a black and a filled tile of video bank 1
     sub $c9
     jr nz,.y
-    ld a,7
+    ld a,9
     ld [$c003],a
     ld [$c007],a
 .y: pop bc

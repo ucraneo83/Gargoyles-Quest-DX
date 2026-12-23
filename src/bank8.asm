@@ -46,7 +46,28 @@ Init:                   ; b = boot value of a
 .v: ldh a,[LY]
     cp 145
     jr nz,.v
-.o: ld a,$80            ; white until the first palette comes
+    ldh a,[LCDC]
+    and $7f
+    ldh [LCDC],a
+.o: ld a,1              ; the redrawn tiles go to video bank 1, where nothing else writes
+    ldh [VBK],a
+    ld hl,Redrawn
+.r: ld a,[hl+]
+    and a
+    jr z,.q
+    ld d,a
+    ld a,[hl+]
+    ld e,a
+    ld b,16
+.s: ld a,[hl+]
+    ld [de],a
+    inc de
+    dec b
+    jr nz,.s
+    jr .r
+.q: xor a
+    ldh [VBK],a
+    ld a,$80            ; white until the first palette comes
     ldh [BCPS],a
     ldh [OCPS],a
     ld b,64
@@ -55,6 +76,8 @@ Init:                   ; b = boot value of a
     ldh [OCPD],a
     dec b
     jr nz,.w
+    ld a,$91            ; on again: the game waits for a screen line next
+    ldh [LCDC],a
     ret
 
 Font:                   ; tiles $c0-$ff are letters and frames
@@ -130,18 +153,23 @@ Chunk:                  ; hl = after a tile set entry: count|bank, vram page, so
     ldh [SVBK],a
     ret
 
-Classes:                ; b tiles from number de take the classes at hl
+Classes:                ; b tiles from number de take the classes at hl: high half as a sprite, low half as background
     ld a,[hl+]
     ld c,a
     push hl
     ld l,e
     bit 0,d
     jr nz,.g
+    swap a
+    and $0f
     ld h,TAO
-    ld [hl],c
+    ld [hl],a
     bit 7,e
     jr z,.n
-.g: ld h,TAB
+.g: ld a,c
+    and $0f
+    ld c,a
+    ld h,TAB
     ld a,[hl]
     cp c
     jr z,.n
@@ -872,7 +900,7 @@ rept 64
     ld a,[hl+]
     ld [c],a
 endr
-    ld a,$80            ; sprites: palettes 0-5 follow OBP0, 6-7 follow OBP1
+    ld a,$80            ; sprites: palette 6 follows OBP1, the others OBP0
     ldh [OCPS],a
     ld c,lo(OCPD)
     ld a,[$c66a]
@@ -883,9 +911,15 @@ endr
     ld a,[$c66b]
     ld l,a
     ld h,hi(LevelOb1)
-    ld b,16
+    ld b,8
+    ld e,48
     call .ob1
-    ret
+    ld a,[$c66a]
+    ld l,a
+    ld h,hi(LevelOb0)
+    ld b,8
+    ld e,56
+    jr .ob1
 .ob: ld a,[hl]
     ld l,a
     and 1
@@ -902,7 +936,7 @@ endr
     ld h,a
     ld a,l
     and $c0
-    or 48
+    or e
     ld l,a
 .cp: srl b
     srl b

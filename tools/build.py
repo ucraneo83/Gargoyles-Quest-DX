@@ -6,7 +6,7 @@ def patch(a,old,new):
     old=bytes.fromhex(old); assert ORG[a:a+len(old)]==old,hex(a); new=new+b'\0'*(len(old)-len(new)); assert len(new)==len(old); R[a:a+len(old)]=new
 src0=open('src/bank0.asm').read(); defs='\n'.join(l for l in src0.split('\n') if ' = ' in l.split(';')[0])
 code0,S=assemble(src0,0x9c2); assert 0x9c2+len(code0)<=0xb10,'bank 0 full: %x'%(0x9c2+len(code0))
-tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000)
+tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000,Redrawn=0x7800)
 code8,S8=assemble(defs+'\n'+open('src/bank8.asm').read(),0x4000,tab); assert S['CLH']==0x58
 j=lambda n,op=0xc3:bytes([op,S[n]&255,S[n]>>8])
 # the original interrupt body, for the mono machine: one absolute jump inside it has to move along
@@ -31,7 +31,7 @@ def lv(c,l,sh=None):   # the four colours of a palette, by colour number, at a l
     mix=lambda x,k:tuple(v+(255-v)*k for v in x)
     if l<4: return [mix(c[0x6c>>2*i&3],(0,.4,.72,1)[l]) for i in range(4)]
     return [c[(0,0,0,0,0xbc,0xfc,0x93,0x05)[l]>>2*i&3] for i in range(4)]
-assert len(C.ORDER)<=16
+assert len(C.ORDER)<=12
 for k,n in enumerate(C.ORDER):
     for l in range(8): lay(0x6000+k*512+l*64,b''.join(col(x) for p in C.SETS[n] for x in lv([C.rgb(v) for v in p],l)))
 for l in range(8):
@@ -39,8 +39,9 @@ for l in range(8):
     for p in C.OBJ:
         k,a,b=map(C.rgb,p); o+=b''.join(col(x) for x in lv([b,b,a,k][0:1]+[a,a,k] if 0 else [(255,255,255),b,a,k],l))
     lay(0x5400+l*64,o)
-lay(0x5600,bytes(2 if 0x20<=i<0x27 else 4 for i in range(256)))
-lay(0x5800,bytes(C.klass(a) for a in range(0x18000,0x20000,16)))
+lay(0x5600,bytes((2 if 0x20<=i<0x27 else 4)*17 for i in range(256)))
+import redraw; T1=redraw.table(); assert len(T1)<=0x800; lay(0x7800,T1)
+lay(0x5800,bytes(C.oklass(a)<<4|C.bgklass(a) for a in range(0x18000,0x20000,16)))
 R[0x143]=0x80; R[0x148]=3
 x=0
 for a in range(0x134,0x14d): x=(x-R[a]-1)&255
