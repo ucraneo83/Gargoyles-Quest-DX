@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 7, CRC32 B9B56176, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
+Build 8, CRC32 37279ECD, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
 
@@ -9,13 +9,15 @@ Any Game Boy Color emulator (or a flash cartridge). If the picture is grey, the 
 
 The game has no battery save. Use its passwords or the emulator's save states. Save states of another build may show old colours until the next screen loads.
 
+## New in build 8
+- The fire in the windows moves, in the burning city and in the sixth stage. This is an addition: the original's stands still.
+
 ## New in build 7
 - Story and ending pages: white paper with dark brown letters.
 - Firebrand has no blue dots on his shoulder when he stands or walks.
 - The holes the flame skulls come out of have grey dots, not yellow ones, so they no longer blink under his feet.
 - Burning city: the branches of the dead trees have the colours of the trunk.
 - No stray dots around trees (stages and towns) and around the mountains, trees, skulls and statues of the map.
-- The fire in the windows does not move: it does not in the original either.
 
 ## New in build 6
 - Third stage: the stray pink dots around the spikes are gone, and the spikes at the foot of the mountains stand before blue instead of black.
@@ -55,6 +57,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | 14 bosses and arena enemies killed by Firebrand's shots, beside the original | same course, no mixed colours |
 | Story, title and ending pages, 1,950 screens | no wrong cell |
 | Spikes before the sky, 50,000 frames of flights around them | right from every side |
+| Fire in the windows, 1,200 frames in each stage that has it | pictures in order, nothing moves elsewhere |
 | Mesen, opening and first stage | same colours |
 | On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then |
 

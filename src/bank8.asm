@@ -374,7 +374,7 @@ endr
     ldh [WY],a
     ld a,[$c361]
     ldh [WX],a
-    call Over
+    call Fire
     ld a,[$c26a]
     inc a
     ld [$c26a],a

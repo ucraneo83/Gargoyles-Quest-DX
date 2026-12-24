@@ -12,6 +12,7 @@ W={0x92:lambda y,x:x>=4, 0x95:lambda y,x:x>=5, 0x98:lambda y,x:x>=5,
    0xb8:lambda y,x:x>=3, 0x48:lambda y,x:x>=5, 0x58:lambda y,x:x>=5, 0xbb:lambda y,x:y>=4 and x>=3}
 # top of the folded wing, standing and walking: the few middle dots between its edges looked like stray blue dots on the shoulder: black, and those of the shoulder red
 FOLD={0x82:[],0x85:[(7,0)],0x88:[(6,0),(7,0),(7,1)]}
+SH_=np.array([0x6c>>2*i&3 for i in range(4)])
 HERO={0x1c000+16*(t-0x40):t for t in [*W,*FOLD]}
 def enc(g):
     o=bytearray()
@@ -76,6 +77,18 @@ def clean(a):
             if all(s[u,v]==1 for u,v in c):
                 for u,v in c: q[u,v]=0
     return q
+# the fire in the windows moves (not in the original): four pictures, written in turn by src/fire.asm. Row where each column of flame begins, and a spark
+FLAMES=[([12,11,10,9,11,10,8,9,11,10,11,12],(6,11)),([12,12,11,10,9,11,10,8,9,11,10,11],(6,4)),([11,12,10,11,10,9,11,10,9,10,12,12],(7,9)),([12,10,9,11,12,10,9,8,10,11,9,12],(5,5))]
+def fire():         # four pictures of four tiles, 256 bytes
+    w=window(); p=np.vstack([np.hstack(w[:2]),np.hstack(w[2:])]); s=SH_[p]; ix=[SH_.tolist().index(k) for k in range(4)]; out=b''
+    for tops,(sy,sx) in FLAMES:
+        q=p.copy()
+        for x in range(2,14):
+            for y in range(4,14):
+                if s[y,x]==1 or y>=8: q[y,x]=ix[0] if y>=tops[x-2] else ix[2]
+        q[sy,sx]=ix[0]
+        out+=b''.join(enc(q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8]) for k in range(4))
+    return out
 SPIKES={}
 for a in (0x1fc00,0x1fc40): _q=clean(a); SPIKES.update({a+16*k:_q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for k in range(4)})
 # dots of the ground or wall texture inside the block of an object take the object's palette and look like stray dots: they go.
@@ -140,7 +153,8 @@ def extra():
     pals=dict(city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall)))      # the city: grey building in palette 5; its white spikes look the same in 0
     pals['tower']=cl(C.PLANT,num(1,lambda a:0x1ed40<=a<0x1ed80))      # a branch among the plants of the shore, before the sky, as first drawn
     assert num(0x22,lambda a:a in wall)==num(0,lambda a:a in wall)
-    return {n:b''.join(bytes([0x80+(v>>4),(v&15)<<4])+g for v,g in sorted(w.items()))+b'\0'+pals.get(n,b'')+b'\0\0' for n,w in split()[1].items() if w or n in pals}
+    fw=[enc(q) for q in window()]       # the windows are written by src/fire.asm
+    return {n:b''.join(bytes([0x80+(v>>4),(v&15)<<4])+g for v,g in sorted(w.items()) if g not in fw)+b'\0'+pals.get(n,b'')+b'\0\0' for n,w in split()[1].items() if w or n in pals}
 def table():
     L=[(t,enc(hero(t))) for t in HERO.values()]+[(0xe8,enc(np.where(gfx(RIM)>=2,2,0)))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
     assert len({t for t,_ in L})==len(L)

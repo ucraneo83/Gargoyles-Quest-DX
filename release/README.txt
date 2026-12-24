@@ -16,6 +16,7 @@ WHAT CHANGED
   - Levels, music, controls, difficulty and passwords are untouched.
   - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, trees, slopes, spikes and others); the grey
     version keeps the original drawings.
+  - The fire in the burning windows moves (only in colour; the original's stands still).
   - The game runs the GBC at double speed for the colour work, so heavy scenes may slow down less.
 
 WHAT TO LOOK AT WHEN TESTING
@@ -52,3 +53,5 @@ BUILDS
                               dead trees of the burning city: branches in the colours of the trunk; no stray
                               dots around the trees of the stages and towns and the mountains, trees,
                               skulls and statues of the map
+  8   37279ECD   2026-12-24   the fire in the windows moves (burning city and sixth stage). This is new:
+                              the original's does not
