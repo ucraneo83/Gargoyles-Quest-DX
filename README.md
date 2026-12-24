@@ -10,5 +10,7 @@ Colour version of Gargoyle's Quest (GB) with the palettes of Gargoyle's Quest II
 - `core/`: fast GB/GBC core for tests (`g++ -O2 -shared -fPIC -w -o core/gbcore.so core/gb.cpp`); it records illegal video writes.
 - `test/all.sh rom steps`: colour invariants and mono equivalence in every scene. `test/t_flow.py`: natural play. `test/mesen.lua`: cross-check.
 - `test/t_foes.py`: flies past every enemy and through every arena; fails when a pose mixes palettes. `tools/bossparts.py`: every boss pose. `test/route.py`: route finder.
+- `test/t_death.py`: kills every boss, beside the original. `test/t_pages.py`: story and ending. `test/t_swap.py`: tiles that differ by stage.
+- `src/extra.asm` + `extra()` in `tools/redraw.py`: palettes and redrawn tiles for one tile set only (the city's grey wall, window frames).
 - Arenas ($19-$21): $DF2D = 1 gives the story fight ($21 = last boss), 0 a random encounter (3 line-ups each). Object type 6 = invisible marker that loads graphics.
 - Stage numbers $1F and $22 up do not exist in the game; $20 and $21 need $DF2D = 1.

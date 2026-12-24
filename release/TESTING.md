@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 3, CRC32 2BB89A2B, 2026-12-23. File: `gargoyles-quest-dx.gbc`.
+Build 4, CRC32 C7E4A3A9, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
 
@@ -9,20 +9,16 @@ Any Game Boy Color emulator (or a flash cartridge). If the picture is grey, the 
 
 The game has no battery save. Use its passwords or the emulator's save states. Save states of another build may show old colours until the next screen loads.
 
-## New in build 3
-Every boss was watched in its own room, and each now has one colour in every pose:
-- Last boss (Breager): head and arms gold like his body (they were purple).
-- Seated king: head and arms gold like his body (they were red).
-- Elephant boss: its long arm stays purple when it strikes (it turned yellow).
-- Winged gold boss: no more green feet.
-- Flying boss: blue in every pose (it changed between blue, red and pink).
-- Digging boss: its cap is green like the rest.
-- The octopus and the pod that opens are one colour too.
+## New in build 4
+- Story and ending pages: the margin, the torn edge and the folded corner at the top right are one paper colour.
+- Title screen: the small letters are white with grey, not red.
+- Burning city (first stage): the building is grey like its windows. The slopes no longer have pale triangles, and the window frames no orange crumbs (also in the sixth stage).
+- Every boss was filmed dying: no wrong colours found.
 
 ## What to look for
 1. A block, enemy or person whose colour does not fit the place.
 2. One character in two colours that do not belong together. Firebrand is meant to be red with blue wings.
-3. Bosses while they are hit, die or change attack.
+3. Bosses while they are hit or change attack.
 4. Wrong colours for a moment when an area scrolls in, a door opens or a conversation box closes.
 5. Text or status bar that is hard to read.
 6. Anything that plays differently from the original.
@@ -40,13 +36,14 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | The same scenes: video writes at a time a real console forbids | none |
 | Natural play from power-on: opening, first stage and back to the village, 4 random players each build | no wrong cell, no forbidden write |
 | Firebrand and all four shot levels, 12,700 sprites in play | no blue outside the wings |
-| Flight past every enemy of 13 stages and every arena: poses with mixed colours (145 poses) | none; build 2 has 10 |
-| The same flight, last boss room included: 9,105 screens of background | no wrong cell |
-| Mesen (build 2), opening and first stage | same colours |
+| Flight past every enemy of 13 stages and every arena: poses with mixed colours (147 poses) | none; build 2 has 10 |
+| The same flight, last boss room included: 9,071 screens of background | no wrong cell |
+| 14 bosses and arena enemies killed by Firebrand's shots, beside the original | same course, no mixed colours |
+| Story, title and ending pages, 1,950 screens | no wrong cell |
+| Mesen, opening and first stage | same colours |
 | On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then |
 
 ## Not checked
 - A real Game Boy Color.
 - A complete play from start to end.
-- Fights to the end: the bosses were watched attacking, not all of them dying.
 - Five object types (01, 02, 04, 14, 34) were not met on the flight. Placed by hand, 01 and 14 look right and the other three draw almost nothing.

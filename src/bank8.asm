@@ -151,7 +151,7 @@ Chunk:                  ; hl = after a tile set entry: count|bank, vram page, so
     call Classes
     ld a,1
     ldh [SVBK],a
-    ret
+    jp Extra
 
 Classes:                ; b tiles from number de take the classes at hl: high half as a sprite, low half as background
     ld a,[hl+]
@@ -578,8 +578,11 @@ SweepRow:               ; two map rows take the palettes of their tiles again: f
     add hl,hl
     add hl,hl
     add hl,hl
-    ld a,h
+    ldh a,[LCDC]        ; the story page is written in the other map
+    and 8
+    rrca
     or $98
+    or h
     ld h,a
     ld d,TAB
     ld b,16

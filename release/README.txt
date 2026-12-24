@@ -13,7 +13,7 @@ WHAT CHANGED
     peaks, crimson sea, purple roofs, orange rock, night skies, white text on black boxes.
   - On an original (grey) Game Boy it still runs, in the original shades.
   - Levels, music, controls, difficulty and passwords are untouched.
-  - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, doors); the grey
+  - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, doors, slopes, window frames); the grey
     version keeps the original drawings.
   - The game runs the GBC at double speed for the colour work, so heavy scenes may slow down less.
 
@@ -37,3 +37,7 @@ BUILDS
                               king had arms of another colour than the body, the elephant boss an arm
                               that turned yellow, the winged boss green feet, the flying boss three
                               colours, the digging boss a blue cap; also the octopus and the pod
+  4   C7E4A3A9   2026-12-24   story and ending pages: margin, torn edge and folded corner in one paper colour;
+                              title: no more red in the letters; burning city: the building is grey like
+                              its windows, no pale triangles on the slopes, no orange crumbs on the
+                              window frames (sixth stage too)

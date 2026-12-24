@@ -37,6 +37,35 @@ def _split(q,rows):
             for k in range(4): yy,xx=i*16+(k>>1)*8,j*16+(k&1)*8; PLACES[a+16*k]=(IDX(a)+k if a<0x1f000 else 0x170+(a-0x1ff00)//16+k,q[yy:yy+8,xx:xx+8])
 for r in BUILD: _split(building(r),r)
 _d=[[0x1ff00,0x1ff40],[0x1ff80,0x1ffc0]]; _p=picture(_d); _split(np.array([3,1,1,2])[_p],_d)     # white->pale, pale->grey, grey->black
+# slopes of the burning city: the empty half is the night behind them, black, not the pale colour of the rock
+def slope(a):
+    p=picture([[a]]); q=p.copy(); out=np.zeros_like(p,bool); todo=[(0,0)] if p[0,0]==0 or p[0,0]==1 and a==0x1ea40 else [(0,15)]
+    K=np.array([0x6c>>2*i&3 for i in range(4)])[p]      # shades: 3 = the outline
+    while todo:
+        y,x=todo.pop()
+        if 0<=y<16 and 0<=x<16 and not out[y,x] and K[y,x]!=3: out[y,x]=True; todo+=[(y+1,x),(y-1,x),(y,x+1),(y,x-1)]
+    assert 60<out.sum()<140,(hex(a),out.sum()); q[out]=[i for i in range(4) if 0x6c>>2*i&3==3][0]; return q
+for a in (0x1ea40,0x1ebc0): _q=slope(a); [PLACES.__setitem__(a+16*k,(0x100+(a-0x1e800)//16+k,_q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8])) for k in range(4)]
+# burning windows: the lights of the frame (two outer dots) are grey, not the colour of the fire. Their tile numbers belong to other redrawn tiles elsewhere,
+# so these tiles are written when their stage is loaded (src/extra.asm), and the others again when theirs is
+WINDOW=[0x1ee80+16*k for k in range(4)]
+def window():
+    p=picture([[0x1ee80]]); q=p.copy(); sh=[0x6c>>2*i&3 for i in range(4)]; light,mid=sh.index(0),sh.index(1)
+    for y in range(16):
+        for x in range(16):
+            if (y<2 or x<1 or x>14 or y>14) and p[y,x]==light: q[y,x]=mid
+    return [q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for k in range(4)]
+def extra():
+    import colors as C; from gqmap import tileset
+    ent=lambda t,g:bytes([0x80+(t>>4),(t&15)<<4])+enc(g)
+    num=lambda s,f:sorted(v for v,a in tileset(0,s).items() if v>=128 and a>=0x18000 and f(a))
+    w0,w5=(sorted(v for v,a in tileset(0,s).items() if a in WINDOW) for s in(0,5)); W_=window(); own={t:g for t,g in PLACES.values()}
+    wall=[a+16*k for a in(0x1ea80,0x1eb00) for k in range(4)]
+    cl=lambda c,l:bytes([c,len(l)]+[v&255 for v in l])
+    city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall))      # the city: grey building in palette 5; its white spikes look the same in 0
+    for s in(0x22,): assert num(s,lambda a:a in wall)==num(0,lambda a:a in wall)
+    return dict(city=b''.join(ent(t,g) for t,g in zip(w0,W_))+b'\0'+city+b'\0\0', hollow=b''.join(ent(t,g) for t,g in zip(w5,W_))+b'\0\0\0',
+                world=b''.join(ent(t,own[t]) for t in w0)+b'\0\0\0', forest=b''.join(ent(t,own[t]) for t in w5)+b'\0\0\0')
 def table():
     L=[(t,hero(t)) for t in W]+list(PLACES.values())+[(0xc8,np.full((8,8),1)),(0xc9,np.full((8,8),2))]
     assert len({t for t,_ in L})==len(L)
