@@ -50,9 +50,10 @@ SETS=dict(
  town=[TEXT,(0x19,0x09,0x0a,0x0f),(0x30,0x10,0x00,0x0f),(0x19,0x27,0x17,0x0f),(0x24,0x14,0x04,0x0f),(0x37,0x27,0x17,0x0f),(0x2c,0x1c,0x0c,0x0f),IC],
  room =[TEXT,(0x38,0x28,0x18,0x08),(0x30,0x10,0x00,0x0f),(0x38,0x2a,0x1a,0x0f),(0x34,0x25,0x15,0x0f),(0x38,0x28,0x18,0x0f),(0x2c,0x1c,0x0c,0x0f),IC])
 ORDER=list(SETS)
-# spike blocks before an open sky or lit water: first and last scene, block row from which the palette's owner may be on the screen, borrowed palette, its colours
+# spike blocks before an open sky or lit water: first and last scene, block row from which the palette's owner may be on the screen, borrowed palette (+8: tiles of video bank 1), its colours
 # (background, light, dark, outline), mask of block columns (the bone stage repeats every 32), and the blocks: row, column, width
-PLACES=[(0x02,0x02,12,4,(0x12,0x25,0x15,0x0f),0xff,[(7,84,2),(10,108,2),(11,61,3),(12,70,2),(12,99,2)]),     # borrowed from the trees below
+PLACES=[(0x02,0x02,14,4|8,(0x12,0x25,0x15,0x0f),0xff,[(7,84,2),(10,108,2),(11,61,3),(12,70,2),(12,99,2),
+            (13,64,5),(13,88,5),(13,94,2),(13,101,3),(13,106,2)]),     # borrowed from the trees below
         (0x05,0x05,0x7f,6,(0x0c,0x2c,0x1c,0x0f),0x1f,[(47,0,12),(48,22,2),(52,4,2)]),                         # from the burning windows at the top
         (0x11,0x18,0x7f,4,(0x11,0x35,0x15,0x0f),0xff,[(7,20,4)])]                                             # no plants in these caves
 def setof(scene):
@@ -105,5 +106,5 @@ def oklass(a):          # as a sprite; +8 = the redrawn tile of video bank 1
     return MIXED|8 if a in redraw.HERO else OCLASS[a] if a in OCLASS else klass(a)&7
 def bgklass(a):
     import redraw
-    return klass(a)|(8 if a in redraw.PLACES or a in redraw.WINDOW else 0)
+    return klass(a)|(8 if a in redraw.PLACES or a in redraw.WINDOW or a in redraw.SPIKES else 0)
 def klass(a): return TITLE[a] if a in TITLE else BAR[a] if a in BAR else CLASS[a] if a in CLASS else OCLASS.get(a,2)

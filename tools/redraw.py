@@ -55,17 +55,33 @@ def window():
         for x in range(16):
             if (y<2 or x<1 or x>14 or y>14) and p[y,x]==light: q[y,x]=mid
     return [q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for k in range(4)]
+# spikes of the third stage: the dots of the wall texture around them (light, joined to no spike) go
+def clean(a):
+    p=picture([[a]]); s=np.array([0x6c>>2*i&3 for i in range(4)])[p]; seen=np.zeros((16,16),bool); q=p.copy()
+    for y in range(16):
+        for x in range(16):
+            if s[y,x]==0 or seen[y,x]: continue
+            c=[(y,x)]; seen[y,x]=True
+            for u,v in c:
+                for m,k in((u,v+1),(u+1,v),(u,v-1),(u-1,v)):
+                    if 0<=m<16 and 0<=k<16 and s[m,k] and not seen[m,k]: seen[m,k]=True; c.append((m,k))
+            if all(s[u,v]==1 for u,v in c):
+                for u,v in c: q[u,v]=0
+    return q
+SPIKES={}
+for a in (0x1fc00,0x1fc40): _q=clean(a); SPIKES.update({a+16*k:_q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for k in range(4)})
 def extra():
     import colors as C; from gqmap import tileset
     ent=lambda t,g:bytes([0x80+(t>>4),(t&15)<<4])+enc(g)
     num=lambda s,f:sorted(v for v,a in tileset(0,s).items() if v>=128 and a>=0x18000 and f(a))
     w0,w5=(sorted(v for v,a in tileset(0,s).items() if a in WINDOW) for s in(0,5)); W_=window(); own={t:g for t,g in PLACES.values()}
+    sp={v:SPIKES[a] for v,a in tileset(0,2).items() if a in SPIKES}; assert len(sp)==8 and all(v in own for v in sp)     # numbers shared with the castles of the world
     wall=[a+16*k for a in(0x1ea80,0x1eb00) for k in range(4)]
     cl=lambda c,l:bytes([c,len(l)]+[v&255 for v in l])
     city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall))      # the city: grey building in palette 5; its white spikes look the same in 0
     for s in(0x22,): assert num(s,lambda a:a in wall)==num(0,lambda a:a in wall)
     return dict(city=b''.join(ent(t,g) for t,g in zip(w0,W_))+b'\0'+city+b'\0\0', hollow=b''.join(ent(t,g) for t,g in zip(w5,W_))+b'\0\0\0',
-                world=b''.join(ent(t,own[t]) for t in w0)+b'\0\0\0', forest=b''.join(ent(t,own[t]) for t in w5)+b'\0\0\0')
+                world=b''.join(ent(t,own[t]) for t in w0+sorted(sp))+b'\0\0\0', forest=b''.join(ent(t,own[t]) for t in w5)+b''.join(ent(t,g) for t,g in sp.items())+b'\0\0\0')
 def table():
     L=[(t,hero(t)) for t in W]+list(PLACES.values())+[(0xc8,np.full((8,8),1)),(0xc9,np.full((8,8),2))]
     assert len({t for t,_ in L})==len(L)

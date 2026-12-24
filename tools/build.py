@@ -48,7 +48,7 @@ assert at<=0x8000
 # places with a palette of their own (src/places.asm): the lists lie after the last tile set list
 heads=b''; body=b''; P0=at; at+=4*len(C.PLACES)+1
 for lo,hi,maxrow,pal,cols,mask,recs in C.PLACES:
-    heads+=bytes([lo,hi,(at+len(body))&255,(at+len(body))>>8]); body+=bytes([maxrow,pal])+b''.join(col(x) for x in lv([C.rgb(v) for v in cols],0) or 0)+b''.join(bytes([y,x,w,mask]) for y,x,w in recs)+b'\xff'
+    heads+=bytes([lo,hi,(at+len(body))&255,(at+len(body))>>8]); body+=bytes([maxrow-1,pal,5|pal&8])+b''.join(col(x) for x in lv([C.rgb(v) for v in cols],0) or 0)+b''.join(bytes([y,x,w,mask]) for y,x,w in recs)+b'\xff'
 lay(P0,heads+b'\xff'+body); at+=len(body); assert at<=0x8000,hex(at)
 codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),0x5700,{**{k:v for k,v in tab.items() if k!='Over'},'Palettes':S8['Palettes'],'Places':P0}); assert len(codeP)<=0x100,len(codeP); lay(0x5700,codeP)
 lay(0x5800,bytes(C.oklass(a)<<4|C.bgklass(a) for a in range(0x18000,0x20000,16)))

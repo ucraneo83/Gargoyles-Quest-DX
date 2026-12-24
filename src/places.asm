@@ -18,8 +18,8 @@ Over:
     jr .s
 .found:
     ldh a,[LY]
-    sub 144
-    cp 5
+    sub 144             ; up to eleven blocks take almost four lines: only with time to spare, else in the next frame
+    cp 3
     ret nc
     ld a,[hl+]
     ld h,[hl]
@@ -42,17 +42,18 @@ Over:
     or c
     swap a
     ld c,a
-    ld a,[hl+]          ; from this row on the owner of the palette may be seen
+    ld a,[hl+]          ; below this row the owner of the palette may be seen
     cp c
     ld a,[hl+]
     ld e,a              ; the borrowed palette
-    jr z,.own
+    ld a,[hl+]
+    ld d,a              ; the spikes' own
     jr c,.own
     ld a,[$c669]        ; in fades the spikes are as everywhere
     cp $6c
     jr z,.go
 .own:
-    ld e,5
+    ld e,d
 .go:
     ld a,e
     ldh [hEnd],a
@@ -113,6 +114,7 @@ Over:
 .b: ld e,[hl]           ; only where the spikes are
     ld d,TAB
     ld a,[de]
+    and 7
     cp 5
     jr nz,.n
     ld a,1
@@ -143,16 +145,13 @@ Over:
     pop hl
     ld a,1
     ldh [SVBK],a
-    ldh a,[hEnd]
-    cp 5
-    jr z,.back
-    ld b,a
     ldh a,[hRow]
     and a
     jr z,.back
-    ld a,3
-    ldh [hCGB],a
-    ld a,b
+    ldh a,[hEnd]
+    and 7
+    cp 5
+    jr z,.back
     add a,a
     add a,a
     add a,a
@@ -163,6 +162,8 @@ Over:
     ldh [BCPD],a
     dec b
     jr nz,.p
+    ld a,3
+    ldh [hCGB],a
     ret
 .back:
     ldh a,[hCGB]        ; give it back: all palettes again

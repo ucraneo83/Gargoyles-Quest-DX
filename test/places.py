@@ -6,4 +6,4 @@ for lo,hi,mr,pal,cols,mask,recs in C.PLACES:
     for n in range(lo,hi+1): CELL[n]=(pal,S)
 def ok(g,m,attr,cls):       # attr is right in this map cell, whose tile has class cls
     if attr==cls: return True
-    p=CELL.get(g.rd(0xff8b)); return bool(p) and cls==5 and attr==p[0] and m in p[1]
+    p=CELL.get(g.rd(0xff8b)); return bool(p) and cls&7==5 and attr==p[0] and m in p[1]

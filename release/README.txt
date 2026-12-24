@@ -13,7 +13,7 @@ WHAT CHANGED
     peaks, crimson sea, purple roofs, orange rock, night skies, white text on black boxes.
   - On an original (grey) Game Boy it still runs, in the original shades.
   - Levels, music, controls, difficulty and passwords are untouched.
-  - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, doors, slopes, window frames); the grey
+  - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, doors, slopes, window frames, some spikes); the grey
     version keeps the original drawings.
   - The game runs the GBC at double speed for the colour work, so heavy scenes may slow down less.
 
@@ -44,3 +44,5 @@ BUILDS
   5   EF110EDD   2026-12-24   spikes that hang or stand before an open sky show the sky behind them, not black:
                               cliff caves, third stage; before the lit water in the sixth stage.
                               The same spikes deeper in the caves keep their dark background
+  6   7D822D95   2026-12-24   third stage: no stray pink dots around the spikes; the spikes at the foot of the
+                              mountains have the blue behind them too
