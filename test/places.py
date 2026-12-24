@@ -1,0 +1,9 @@
+"""spikes before an open sky (C.PLACES, src/places.asm): map cells that may have the borrowed palette"""
+import colors as C
+CELL={}
+for lo,hi,mr,pal,cols,mask,recs in C.PLACES:
+    S={0x1800+(y&15)*64+((x+i)&15)*2+k for y,x,w in recs for i in range(w) for k in(0,1,32,33)}
+    for n in range(lo,hi+1): CELL[n]=(pal,S)
+def ok(g,m,attr,cls):       # attr is right in this map cell, whose tile has class cls
+    if attr==cls: return True
+    p=CELL.get(g.rd(0xff8b)); return bool(p) and cls==5 and attr==p[0] and m in p[1]

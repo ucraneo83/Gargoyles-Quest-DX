@@ -4,10 +4,11 @@ rom,k,n,steps=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); al
 g=boot(rom,1); s=g.save(); ims=[]; fails=[]
 def tab():  # palette tables in work ram bank 2
     r=g.rd; import ctypes; w=C.string_at(L.gb_wram(g.p),0x8000); return w[0x2000:0x2100],w[0x2100:0x2200]
+import places
 def check():
     v0,v1=g.vram(0),g.vram(1); io=g.io(); o,b=tab(); e=0
     if not io[0x40]&0x80 or g.rd(0xc669)==0: return 0
-    def cell(m): return v1[m]!=b[v0[m]]
+    def cell(m): return not places.ok(g,m,v1[m],b[v0[m]])
     x0,y0=io[0x43]>>3,io[0x42]>>3
     for y in range(18):
         for x in range(20):

@@ -6,7 +6,7 @@ def patch(a,old,new):
     old=bytes.fromhex(old); assert ORG[a:a+len(old)]==old,hex(a); new=new+b'\0'*(len(old)-len(new)); assert len(new)==len(old); R[a:a+len(old)]=new
 src0=open('src/bank0.asm').read(); defs='\n'.join(l for l in src0.split('\n') if ' = ' in l.split(';')[0])
 code0,S=assemble(src0,0x9c2); assert 0x9c2+len(code0)<=0xb10,'bank 0 full: %x'%(0x9c2+len(code0))
-tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000,Redrawn=0x4800,Extra=0x7a00,ExtraTab=0x7a50)
+tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000,Redrawn=0x4800,Extra=0x7a00,Over=0x5700,ExtraTab=0x7a50)
 code8,S8=assemble(defs+'\n'+open('src/bank8.asm').read(),0x4000,tab); assert S['CLH']==0x58
 j=lambda n,op=0xc3:bytes([op,S[n]&255,S[n]>>8])
 # the original interrupt body, for the mono machine: one absolute jump inside it has to move along
@@ -41,10 +41,16 @@ for l in range(8):
     lay(0x5400+l*64,o)
 lay(0x5600,bytes(0x22 if 0x20<=i<0x27 else 0x45 for i in range(256)))
 import redraw; T1=redraw.table(); assert len(T1)<=0x800 and len(code8)<=0x800; lay(0x4800,T1)
-defs2=defs+'\n'; codeX,_=assemble(defs2+open('src/extra.asm').read(),0x7a00,{k:v for k,v in tab.items() if k!='Extra'}); assert len(codeX)<=0x50 and len(C.ORDER)<=13
+codeX,_=assemble(defs+'\n'+open('src/extra.asm').read(),0x7a00,{k:v for k,v in tab.items() if k!='Extra'}); assert len(codeX)<=0x50 and len(C.ORDER)<=13
 X=redraw.extra(); at=0x7a50+2*len(C.ORDER); lay(0x7a00,codeX); lay(0x7a50,b'\0'*(2*len(C.ORDER)))
 for n,b in X.items(): lay(0x7a50+2*C.ORDER.index(n),bytes([at&255,at>>8])); lay(at,b); at+=len(b)
 assert at<=0x8000
+# places with a palette of their own (src/places.asm): the lists lie after the last tile set list
+heads=b''; body=b''; P0=at; at+=4*len(C.PLACES)+1
+for lo,hi,maxrow,pal,cols,mask,recs in C.PLACES:
+    heads+=bytes([lo,hi,(at+len(body))&255,(at+len(body))>>8]); body+=bytes([maxrow,pal])+b''.join(col(x) for x in lv([C.rgb(v) for v in cols],0) or 0)+b''.join(bytes([y,x,w,mask]) for y,x,w in recs)+b'\xff'
+lay(P0,heads+b'\xff'+body); at+=len(body); assert at<=0x8000,hex(at)
+codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),0x5700,{**{k:v for k,v in tab.items() if k!='Over'},'Palettes':S8['Palettes'],'Places':P0}); assert len(codeP)<=0x100,len(codeP); lay(0x5700,codeP)
 lay(0x5800,bytes(C.oklass(a)<<4|C.bgklass(a) for a in range(0x18000,0x20000,16)))
 R[0x143]=0x80; R[0x148]=3
 x=0

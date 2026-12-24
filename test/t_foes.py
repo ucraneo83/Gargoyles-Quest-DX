@@ -5,12 +5,13 @@ MIXED={}      # (anim,frame): why
 VIA={1:(0x380,[(0x218,0x488,0),(0x2b0,0x470,0),(0x2b0,0x310,0)])}   # stage 1: along the corridor and round the outside, not through the floor (the markers there load the graphics of what follows)
 IDX={}
 for a in range(0x18000,0x20000,16): IDX.setdefault(R[a:a+16],a)
+import places
 def cells(g):    # background cells on screen whose palette is not that of their tile
     v0,v1=g.vram(0),g.vram(1); io=g.io(); w=C_.string_at(L.gb_wram(g.p),0x8000); b=w[0x2100:0x2200]; e=0
     if not io[0x40]&0x80 or g.rd(0xc669)==0 or g.rd(0xff92): return 0
     x0,y0=io[0x43]>>3,io[0x42]>>3
     for y in range(min(18,io[0x4a]//8)):
-        for x in range(20): m=0x1800+((y0+y)&31)*32+((x0+x)&31); e+=v1[m]!=b[v0[m]]
+        for x in range(20): m=0x1800+((y0+y)&31)*32+((x0+x)&31); e+=not places.ok(g,m,v1[m],b[v0[m]])
     return e
 def look(g,S,job):
     S["n"]=S.get("n",0)+1

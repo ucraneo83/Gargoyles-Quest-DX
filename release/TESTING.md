@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 4, CRC32 C7E4A3A9, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
+Build 5, CRC32 EF110EDD, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
 
@@ -8,6 +8,9 @@ The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of it
 Any Game Boy Color emulator (or a flash cartridge). If the picture is grey, the emulator is in Game Boy mode: set it to Game Boy Color or automatic.
 
 The game has no battery save. Use its passwords or the emulator's save states. Save states of another build may show old colours until the next screen loads.
+
+## New in build 5
+- Spikes before an open sky no longer have a black box behind them: the cliff caves, the third stage (five places on the rocks and the pillar) and the lit water of the sixth stage. Spikes in dark places keep the dark background.
 
 ## New in build 4
 - Story and ending pages: the margin, the torn edge and the folded corner at the top right are one paper colour.
@@ -40,6 +43,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | The same flight, last boss room included: 9,071 screens of background | no wrong cell |
 | 14 bosses and arena enemies killed by Firebrand's shots, beside the original | same course, no mixed colours |
 | Story, title and ending pages, 1,950 screens | no wrong cell |
+| Spikes before the sky, 36,000 frames of flights around them | right from every side |
 | Mesen, opening and first stage | same colours |
 | On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then |
 

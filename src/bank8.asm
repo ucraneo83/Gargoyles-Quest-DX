@@ -374,7 +374,7 @@ endr
     ldh [WY],a
     ld a,[$c361]
     ldh [WX],a
-    call Palettes
+    call Over
     ld a,[$c26a]
     inc a
     ld [$c26a],a
@@ -510,7 +510,7 @@ Streamed:               ; b bytes of tiles went to hl: take their classes, refre
     ld h,a
     jp Classes
 
-SweepRow:               ; two map rows take the palettes of their tiles again: first the window, then the map from the top of the screen on
+SweepRow:               ; two map rows take the palettes of their tiles again: first the window, then the map
     ld b,a
     ldh a,[LY]
     sub 144
@@ -558,14 +558,7 @@ SweepRow:               ; two map rows take the palettes of their tiles again: f
 .map:
     cpl                 ; a = 0,1,2...15 as the counter goes 15...0
     and 15
-    add a,a
-    ld c,a
-    ld a,[$c362]
-    rrca
-    rrca
-    rrca
-    and $1f
-    add a,c
+    add a,a             ; rows counted in the map, not on the screen: while it scrolls none may be left out
     push af
     call .row
     pop af

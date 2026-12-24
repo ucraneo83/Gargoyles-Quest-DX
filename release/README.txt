@@ -41,3 +41,6 @@ BUILDS
                               title: no more red in the letters; burning city: the building is grey like
                               its windows, no pale triangles on the slopes, no orange crumbs on the
                               window frames (sixth stage too)
+  5   EF110EDD   2026-12-24   spikes that hang or stand before an open sky show the sky behind them, not black:
+                              cliff caves, third stage; before the lit water in the sixth stage.
+                              The same spikes deeper in the caves keep their dark background
