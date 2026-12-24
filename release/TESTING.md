@@ -46,7 +46,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | The same flight, last boss room included: 9,071 screens of background | no wrong cell |
 | 14 bosses and arena enemies killed by Firebrand's shots, beside the original | same course, no mixed colours |
 | Story, title and ending pages, 1,950 screens | no wrong cell |
-| Spikes before the sky, 60,000 frames of flights around them | right from every side |
+| Spikes before the sky, 50,000 frames of flights around them | right from every side |
 | Mesen, opening and first stage | same colours |
 | On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then |
 
