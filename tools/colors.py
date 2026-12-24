@@ -82,6 +82,14 @@ for _i in range(0,len(PEOPLE),4): OCLASS[0x18000+16*int(PEOPLE[_i:_i+3],16)]=int
 oput(PINK,'1d5f0'); oput(BOSS,'1d700-1d71f')
 oput(RED,'1d9e0-1d9ff 1cba0-1cbff 1c920-1c93f 1c9c0-1c9df 1c8e0-1c8ff 1c960-1c97f 1ca00-1ca1f')   # his shots, all levels
 oput(WHITE,'1aad0-1aaef')   # castle door
+# one character, one colour: seen by flying past every enemy and boss (test/t_foes.py)
+oput(FIRE,'1b900-1b92f')                    # feet of the winged boss
+oput(PINK,'1b700-1b75f')                    # long arm of the trunk boss
+oput(FIRE,'1bc60-1bd4f')                    # head and arms of the seated king: his body is background, gold
+oput(FIRE,'1b300-1b41f')                    # head and arms of Breager: his body is background, gold
+oput(BLUE,'1bd50-1bdff 19000-190ff')        # the flying boss, blue in every pose
+oput(GREEN,'1d390-1d3af')                   # cap of the digger
+oput(FIRE,'1d7d0-1d7ff 1b2c0-1b2ef')        # head of the octopus; open pod
 # status bar: background tiles c0-cf of the same set
 BAR={0x1c800+16*i:(ICON if i in(6,7,9) else 0) for i in range(16)}   # c8 is also the blink of READY and the middle of explosions
 BAR.update({0x1c900+16*i:(ICON if i<0x15 or 0x20<=i<0x24 else 0) for i in range(0x30)})   # items, lives; letters

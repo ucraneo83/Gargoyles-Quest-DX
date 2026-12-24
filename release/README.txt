@@ -20,12 +20,12 @@ WHAT CHANGED
 WHAT TO LOOK AT WHEN TESTING
   - a block or enemy in a colour that does not fit (say the place, a screenshot is best)
   - parts of one enemy in two colours that do not belong together
-  - bosses, above all the later ones: they were checked less than the stages
+  - the last boss: the parts of him that move (head, arms) against his body
   - flicker or wrong colours for a moment when a new area scrolls in
 
 NOT TESTED
   - a real Game Boy Color
-  - a complete play from start to end by a person; the last boss was not seen in play
+  - a complete play from start to end by a person
 
 BUILDS
   1   F1832FE9   2026-12-23   first colour version
@@ -33,3 +33,7 @@ BUILDS
                               fireballs of all levels red; fire in the burning windows (stages 1 and 6);
                               castles and statues of the map solid, their door no longer blue;
                               doors of the third stage darker; explosions red
+  3   2BB89A2B   2026-12-23   bosses: each one has one colour in every pose. The last boss and the seated
+                              king had arms of another colour than the body, the elephant boss an arm
+                              that turned yellow, the winged boss green feet, the flying boss three
+                              colours, the digging boss a blue cap; also the octopus and the pod
