@@ -43,7 +43,13 @@ lay(0x5600,bytes(0x22 if 0x20<=i<0x27 else 0x45 for i in range(256)))
 import redraw; T1=redraw.table(); assert len(T1)<=0x800 and len(code8)<=0x800; lay(0x4800,T1)
 codeX,_=assemble(defs+'\n'+open('src/extra.asm').read(),0x7a00,{k:v for k,v in tab.items() if k!='Extra'}); assert len(codeX)<=0x50 and len(C.ORDER)<=13
 X=redraw.extra(); at=0x7a50+2*len(C.ORDER); lay(0x7a00,codeX); lay(0x7a50,b'\0'*(2*len(C.ORDER)))
-for n,b in X.items(): lay(0x7a50+2*C.ORDER.index(n),bytes([at&255,at>>8])); lay(at,b); at+=len(b)
+done={}; low=0x4800+len(redraw.table())
+for n,b in sorted(X.items(),key=lambda z:-len(z[1])):        # sets with the same list share it
+    if b in done: pass
+    elif low+len(b)<=0x5000: done[b]=low; lay(low,b); low+=len(b)       # behind the start table while there is room
+    else: done[b]=at; lay(at,b); at+=len(b)
+    lay(0x7a50+2*C.ORDER.index(n),bytes([done[b]&255,done[b]>>8]))
+print('bank 1 tiles: %d bytes at the start, lists up to %04x and %04x'%(len(redraw.table()),low,at))
 assert at<=0x8000
 # places with a palette of their own (src/places.asm): the lists lie after the last tile set list
 heads=b''; body=b''; P0=at; at+=4*len(C.PLACES)+1

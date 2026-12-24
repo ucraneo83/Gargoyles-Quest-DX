@@ -23,7 +23,7 @@ GRASS,WALL,TREE,ROOF,FLOOR,WATER=1,2,3,4,5,6
 put(GRASS,'19800 19880 1e1c0 1e280 1e3c0 1e6c0'); put(WALL,'198c0-19940 19a40 19b80 19980 19a00 19a80 19840')
 put(TREE,'19d80-19dc0 1e240 1e600-1e640 19d00'); put(ROOF,'19e00-19fc0'); put(FLOOR,'199c0 19ac0-19b40 19bc0-19cc0 19d40')
 put(WATER,'1e080-1e180'); put(ROOF,'1e000-1e040 1e700-1e7c0'); put(WALL,'1e200 1e2c0-1e380 1e400-1e5c0 1e680')
-put(GRASS,'19980'); put(ROOF,'19a40 19b80'); put(FLOOR,'1e340-1e380 1e3c0 1e6c0'); put(FAR,'1dc40-1dc80'); put(DARK,'1ee80')   # burning windows
+put(GRASS,'19980'); put(ROOF,'19a40 19b80'); put(FLOOR,'1e340-1e380 1e3c0 1e6c0'); put(FAR,'1dc40-1dc80'); put(STONE,'1ec80-1ecc0 1ed40'); put(DARK,'1ee80')   # burning windows
 TITLEMAP='''1b1b1b1b1b261b1b1b1b1b1c1b1b1b1b1b1b1b1b 1b1b1b1b13141b1b1b1b2b2c1b1b1b1b1b1b1b1b 1b1b000102030405060708090a0b0c0d0e1b1b1b 1b261011122222151617181 91a22221d1e1f1b26 13142021222324252227282 92a2222222e2f1314
 2d803031323334353637383 93a3b3c3d3e3f8386 2d814041424344454647484 94a4b4c4d4e4f842d 2d825051525354555657585 95a5b5c5d5e5f852d 2d2d6061626364656667686 96a6b6c6d6e6f2d2d 2d2d702d2d2d2d2d762d2d792d2d2d2d2d7f2d2d'''
 _t=bytes.fromhex(''.join(TITLEMAP.split())); assert len(_t)==200
@@ -36,7 +36,7 @@ for _v in (0x71,0x72,0x73,0x74,0x75,0x77,0x0f): TITLE[0x18000+16*_v]=4
 # ---- background palettes: shade 0 (white in the original), 1, 2, 3 (black)
 TEXT=(0x0f,0x10,0x00,0x30); IC=(0x0f,0x21,0x27,0x16)
 SETS=dict(
- title=[TEXT,(0x0f,0x16,0x06,0x12),(0x25,0x16,0x05,0x01),(0x38,0x16,0x06,0x01),(0x30,0x16,0x0f,0x0f),(0x30,0x10,0x0f,0x0f),(0x0f,0x38,0x27,0x0f),IC],   # 5: the letters, 6: the story page
+ title=[(0x30,0x10,0x00,0x07),(0x0f,0x16,0x06,0x12),(0x25,0x16,0x05,0x01),(0x38,0x16,0x06,0x01),(0x30,0x16,0x0f,0x0f),(0x30,0x10,0x0f,0x0f),(0x0f,0x38,0x27,0x0f),IC],   # 0: the story, brown ink on white paper; 5: the letters, 6: the edge of the page
  city =[TEXT,(0x0f,0x01,0x0c,0x0f),(0x37,0x27,0x17,0x0f),(0x10,0x00,0x0c,0x0f),(0x0f,0x09,0x19,0x0f),(0x0f,0x2d,0x00,0x0f),(0x27,0x00,0x06,0x0f),IC],
  tower=[TEXT,(0x02,0x12,0x03,0x0f),(0x37,0x27,0x17,0x0f),(0x30,0x10,0x00,0x0f),(0x02,0x0a,0x1a,0x0f),(0x0f,0x25,0x15,0x0f),(0x02,0x13,0x03,0x0f),IC],
  forest=[TEXT,(0x0f,0x01,0x0c,0x0f),(0x37,0x27,0x17,0x0f),(0x38,0x28,0x18,0x0f),(0x0f,0x19,0x09,0x0f),(0x0f,0x25,0x15,0x0f),(0x21,0x12,0x02,0x0f),IC],
@@ -103,8 +103,8 @@ BAR.update({0x1c900+16*i:(ICON if i<0x15 or 0x20<=i<0x24 else 0) for i in range(
 
 def oklass(a):          # as a sprite; +8 = the redrawn tile of video bank 1
     import redraw
-    return MIXED|8 if a in redraw.HERO else OCLASS[a] if a in OCLASS else klass(a)&7
+    return MIXED|8 if a in redraw.HERO else WHITE|8 if a==redraw.RIM else OCLASS[a] if a in OCLASS else klass(a)&7
 def bgklass(a):
     import redraw
-    return klass(a)|(8 if a in redraw.PLACES or a in redraw.WINDOW or a in redraw.SPIKES else 0)
+    return klass(a)|(8 if a in redraw.NEW else 0)
 def klass(a): return TITLE[a] if a in TITLE else BAR[a] if a in BAR else CLASS[a] if a in CLASS else OCLASS.get(a,2)

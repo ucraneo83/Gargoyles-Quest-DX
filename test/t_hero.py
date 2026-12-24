@@ -2,7 +2,7 @@
 import sys,random; sys.path[:0]=['core','test','tools']; from gb import *; from warp import *; from gqmap import *; import redraw, colors as C
 IDX={}
 for a in list(range(0x1c000,0x1cc00,16))+[0x1d9e0,0x1d9f0]: IDX.setdefault(R[a:a+16],a)
-WING={0x1c000+16*(int(x,16)-0x40) for x in '82 85 88 60 61 62 63 80 8c a6 ba 4f 5f'.split()}
+WING={0x1c000+16*(int(x,16)-0x40) for x in '60 61 62 63 80 8c a6 ba 4f 5f'.split()}
 SHOT=[a for lo,hi in((0x1d9f0,0x1da00),(0x1cba0,0x1cbe0),(0x1c920,0x1c940),(0x1c9c0,0x1c9e0),(0x1c8e0,0x1c900),(0x1c960,0x1c980),(0x1ca00,0x1ca20),(0x1cbe0,0x1cc00)) for a in range(lo,hi,16)]
 ims=[]; bad=set(); n=0; shots=set()
 for lv in range(4):

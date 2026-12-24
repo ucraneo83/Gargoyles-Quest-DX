@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 6, CRC32 7D822D95, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
+Build 7, CRC32 B9B56176, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
 
@@ -8,6 +8,14 @@ The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of it
 Any Game Boy Color emulator (or a flash cartridge). If the picture is grey, the emulator is in Game Boy mode: set it to Game Boy Color or automatic.
 
 The game has no battery save. Use its passwords or the emulator's save states. Save states of another build may show old colours until the next screen loads.
+
+## New in build 7
+- Story and ending pages: white paper with dark brown letters.
+- Firebrand has no blue dots on his shoulder when he stands or walks.
+- The holes the flame skulls come out of have grey dots, not yellow ones, so they no longer blink under his feet.
+- Burning city: the branches of the dead trees have the colours of the trunk.
+- No stray dots around trees (stages and towns) and around the mountains, trees, skulls and statues of the map.
+- The fire in the windows does not move: it does not in the original either.
 
 ## New in build 6
 - Third stage: the stray pink dots around the spikes are gone, and the spikes at the foot of the mountains stand before blue instead of black.
@@ -32,7 +40,7 @@ The game has no battery save. Use its passwords or the emulator's save states. S
 Useful report: a screenshot, the place (or the password), and what you did just before.
 
 ## Decisions to give an opinion on
-- Skies are dark and text is white on black, as in the sequel. The original has white skies.
+- Skies are dark and text is white on black, as in the sequel; only the story and ending pages are white paper. The original has white skies.
 - Changes of screen still fade to white, as in the original.
 
 ## Checked by machine
@@ -43,7 +51,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Natural play from power-on: opening, first stage and back to the village, 4 random players each build | no wrong cell, no forbidden write |
 | Firebrand and all four shot levels, 12,700 sprites in play | no blue outside the wings |
 | Flight past every enemy of 13 stages and every arena: poses with mixed colours (148 poses) | none; build 2 has 10 |
-| The same flight, last boss room included: 9,071 screens of background | no wrong cell |
+| The same flight, last boss room included: 9,098 screens of background | no wrong cell |
 | 14 bosses and arena enemies killed by Firebrand's shots, beside the original | same course, no mixed colours |
 | Story, title and ending pages, 1,950 screens | no wrong cell |
 | Spikes before the sky, 50,000 frames of flights around them | right from every side |

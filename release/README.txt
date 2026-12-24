@@ -10,10 +10,11 @@ FILES
 WHAT CHANGED
   - Colour everywhere: title, story, password screen, towns, world map, stages, bosses, status bar.
   - The colour numbers are the NES sequel's: red Firebrand with blue wings, olive land with grey
-    peaks, crimson sea, purple roofs, orange rock, night skies, white text on black boxes.
+    peaks, crimson sea, purple roofs, orange rock, night skies, white text on black boxes
+    (the story is on white paper).
   - On an original (grey) Game Boy it still runs, in the original shades.
   - Levels, music, controls, difficulty and passwords are untouched.
-  - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, doors, slopes, window frames, some spikes); the grey
+  - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, trees, slopes, spikes and others); the grey
     version keeps the original drawings.
   - The game runs the GBC at double speed for the colour work, so heavy scenes may slow down less.
 
@@ -46,3 +47,8 @@ BUILDS
                               The same spikes deeper in the caves keep their dark background
   6   7D822D95   2026-12-24   third stage: no stray pink dots around the spikes; the spikes at the foot of the
                               mountains have the blue behind them too
+  7   B9B56176   2026-12-24   story and ending: white paper with brown letters; Firebrand: no blue dots on the
+                              shoulder; the holes of the flames no longer blink yellow under his feet; the
+                              dead trees of the burning city: branches in the colours of the trunk; no stray
+                              dots around the trees of the stages and towns and the mountains, trees,
+                              skulls and statues of the map

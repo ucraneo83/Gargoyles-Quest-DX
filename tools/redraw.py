@@ -10,17 +10,25 @@ W={0x92:lambda y,x:x>=4, 0x95:lambda y,x:x>=5, 0x98:lambda y,x:x>=5,
    0x4e:lambda y,x:x>=6 or (y>=6 and x>=4), 0xa2:lambda y,x:y<=3 and x>=4, 0xa5:lambda y,x:y<=2 and x>=5,
    0xa8:lambda y,x:y==0 and x>=4, 0x5e:lambda y,x:y<=2 and x>=4, 0xab:lambda y,x:y==0 and x>=3,
    0xb8:lambda y,x:x>=3, 0x48:lambda y,x:x>=5, 0x58:lambda y,x:x>=5, 0xbb:lambda y,x:y>=4 and x>=3}
-HERO={0x1c000+16*(t-0x40):t for t in W}
+# top of the folded wing, standing and walking: the few middle dots between its edges looked like stray blue dots on the shoulder: black, and those of the shoulder red
+FOLD={0x82:[],0x85:[(7,0)],0x88:[(6,0),(7,0),(7,1)]}
+HERO={0x1c000+16*(t-0x40):t for t in [*W,*FOLD]}
 def enc(g):
     o=bytearray()
     for r in g: o+=bytes([sum((int(v)&1)<<(7-i) for i,v in enumerate(r)),sum((int(v)>>1)<<(7-i) for i,v in enumerate(r))])
     return bytes(o)
 def hero(t):
     g=gfx(0x1c000+16*(t-0x40)).copy()
+    if t in FOLD:
+        for y in range(8):
+            for x in range(8):
+                if g[y,x]==2 and (y,x) not in FOLD[t]: g[y,x]=1
+        return g
     for y in range(8):
         for x in range(8):
             if g[y,x]>=2: g[y,x]=3 if W[t](y,x) else 2
     return g
+RIM=0x1d380     # rim of the holes the flames come out of: the game draws it now before, now behind his feet; only its grey dots stay
 def picture(rows): return np.vstack([np.hstack([np.vstack([np.hstack([gfx(a),gfx(a+16)]),np.hstack([gfx(a+32),gfx(a+48)])]) for a in r]) for r in rows])
 BUILD=[[[0x1e400,0x1e440],[0x1e480,0x1e4c0]],[[0x1e500,0x1e540],[0x1e580,0x1e5c0]],[[0x1e200]],[[0x1e2c0]],[[0x1e680]]]
 IDX=lambda a:0x100+(a-0x1e000)//16      # the world tiles are loaded to 9000 from 1e000 on
@@ -70,19 +78,70 @@ def clean(a):
     return q
 SPIKES={}
 for a in (0x1fc00,0x1fc40): _q=clean(a); SPIKES.update({a+16*k:_q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for k in range(4)})
+# dots of the ground or wall texture inside the block of an object take the object's palette and look like stray dots: they go.
+# trees of the stages, hedges and trees of the towns, mountains, trees, statue and skulls of the map
+SH=np.array([0x6c>>2*i&3 for i in range(4)])
+def undot(p):       # colour numbers; loose groups of up to four dots of one shade become ground
+    s=SH[p]; seen=np.zeros((16,16),bool); q=p.copy()
+    for y in range(16):
+        for x in range(16):
+            if s[y,x]==0 or seen[y,x]: continue
+            c=[(y,x)]; seen[y,x]=True
+            for u,v in c:
+                for m,k in((u,v+1),(u+1,v),(u,v-1),(u-1,v)):
+                    if 0<=m<16 and 0<=k<16 and s[m,k] and not seen[m,k]: seen[m,k]=True; c.append((m,k))
+            if len(c)<=4 and len({int(s[z]) for z in c})==1:
+                for z in c: q[z]=0
+    return q
+# the burning city's dead tree: branches in the trunk's palette, black around them (white in the original); the trunk's left edge without its white rests
+def branch(a):
+    p=picture([[a]]); s=SH[p]; q=p.copy(); out=np.zeros((16,16),bool); todo=[(15,x) for x in range(16)]
+    while todo:
+        y,x=todo.pop()
+        if 0<=y<16 and 0<=x<16 and not out[y,x] and s[y,x]==0: out[y,x]=True; todo+=[(y+1,x),(y-1,x),(y,x+1),(y,x-1)]
+    for c in ((0,0),(0,15)):
+        if s[c]==0: out[c]=True
+    q[out]=1; return q
+def trunk(a):
+    p=picture([[a]]); s=SH[p]; q=p.copy()
+    for y in range(16):
+        if s[y,0]<2 and s[y,1]==3: q[y,0]=1
+    return q
+TREE={a:branch(a) for a in (0x1ec80,0x1ecc0,0x1ed40)}; TREE.update({a:trunk(a) for a in(0x1ec00,0x1ec40)})
+DOTS=[0x1fb00,0x19d00,0x19d80,0x19dc0,0x1e000,0x1e040,0x1e240,0x1e600,0x1e500,0x1e540,0x1e580,0x1e5c0,0x1e680,0x1e700,0x1e740,0x1e780,0x1e7c0]
+NEW={a:g for a,(t,g) in PLACES.items()}; NEW.update(SPIKES); NEW.update(zip(WINDOW,window())); NEW.update({a+16*k:g[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for a,g in TREE.items() for k in range(4)})      # rom address of a tile -> how it is drawn in colour
+for a in DOTS:
+    _o=np.vstack([np.hstack([NEW.get(a+16*(2*r+c),gfx(a+16*(2*r+c))) for c in(0,1)]) for r in(0,1)]); _n=undot(_o)
+    for k in range(4):
+        g=_n[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8]
+        if a+16*k in NEW or (g!=gfx(a+16*k)).any(): NEW[a+16*k]=g
+_want=None
+def want():         # palette set -> {tile number of video bank 1: 16 bytes}
+    global _want
+    if _want is None:
+        import colors as C; from gqmap import tileset,region,ACTION,TOWNS
+        _want={}
+        for t,n,sub in ACTION+TOWNS+[(0,0x21,0)]:
+            w=_want.setdefault(C.setof(n+(0x30 if t else 0x60 if sub else 0)),{})
+            if (t,n)==(0,0x22): continue
+            on={int(v) if v>=128 else int(v)+256 for v in np.unique(region(t,n,sub))}      # only what stands on the map: some sets are loaded with tiles that are not used
+            for v,a in tileset(t,n,sub).items():
+                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in HERO.values()) and w.get(v,b'')in(b'',enc(NEW[a])),(hex(a),v); w[v]=enc(NEW[a])
+    return _want
+def split():        # numbers with one content everywhere are written once at the start, the others with the tile set of the stage
+    import collections; c=collections.defaultdict(set)
+    for w in want().values():
+        for v,g in w.items(): c[v].add(g)
+    return {v:next(iter(g)) for v,g in c.items() if len(g)==1},{n:{v:g for v,g in w.items() if len(c[v])>1} for n,w in want().items()}
 def extra():
     import colors as C; from gqmap import tileset
-    ent=lambda t,g:bytes([0x80+(t>>4),(t&15)<<4])+enc(g)
     num=lambda s,f:sorted(v for v,a in tileset(0,s).items() if v>=128 and a>=0x18000 and f(a))
-    w0,w5=(sorted(v for v,a in tileset(0,s).items() if a in WINDOW) for s in(0,5)); W_=window(); own={t:g for t,g in PLACES.values()}
-    sp={v:SPIKES[a] for v,a in tileset(0,2).items() if a in SPIKES}; assert len(sp)==8 and all(v in own for v in sp)     # numbers shared with the castles of the world
-    wall=[a+16*k for a in(0x1ea80,0x1eb00) for k in range(4)]
-    cl=lambda c,l:bytes([c,len(l)]+[v&255 for v in l])
-    city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall))      # the city: grey building in palette 5; its white spikes look the same in 0
-    for s in(0x22,): assert num(s,lambda a:a in wall)==num(0,lambda a:a in wall)
-    return dict(city=b''.join(ent(t,g) for t,g in zip(w0,W_))+b'\0'+city+b'\0\0', hollow=b''.join(ent(t,g) for t,g in zip(w5,W_))+b'\0\0\0',
-                world=b''.join(ent(t,own[t]) for t in w0+sorted(sp))+b'\0\0\0', forest=b''.join(ent(t,own[t]) for t in w5)+b''.join(ent(t,g) for t,g in sp.items())+b'\0\0\0')
+    wall=[a+16*k for a in(0x1ea80,0x1eb00) for k in range(4)]; cl=lambda c,l:bytes([c,len(l)]+[v&255 for v in l])
+    pals=dict(city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall)))      # the city: grey building in palette 5; its white spikes look the same in 0
+    pals['tower']=cl(C.PLANT,num(1,lambda a:0x1ed40<=a<0x1ed80))      # a branch among the plants of the shore, before the sky, as first drawn
+    assert num(0x22,lambda a:a in wall)==num(0,lambda a:a in wall)
+    return {n:b''.join(bytes([0x80+(v>>4),(v&15)<<4])+g for v,g in sorted(w.items()))+b'\0'+pals.get(n,b'')+b'\0\0' for n,w in split()[1].items() if w or n in pals}
 def table():
-    L=[(t,hero(t)) for t in W]+list(PLACES.values())+[(0xc8,np.full((8,8),1)),(0xc9,np.full((8,8),2))]
+    L=[(t,enc(hero(t))) for t in HERO.values()]+[(0xe8,enc(np.where(gfx(RIM)>=2,2,0)))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
     assert len({t for t,_ in L})==len(L)
-    return b''.join(bytes([0x80+(t>>4),(t&15)<<4])+enc(g) for t,g in L)+b'\0'
+    return b''.join(bytes([0x80+(t>>4),(t&15)<<4])+g for t,g in L)+b'\0'
