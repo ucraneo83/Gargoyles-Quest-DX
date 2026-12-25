@@ -3,7 +3,7 @@ NES=[0x666666,0x002A88,0x1412A7,0x3B00A4,0x5C007E,0x6E0040,0x6C0600,0x561D00,0x3
 0xADADAD,0x155FD9,0x4240FF,0x7527FE,0xA01ACC,0xB71E7B,0xB53120,0x994E00,0x6B6D00,0x388700,0x0C9300,0x008F32,0x007C8D,0,0,0,
 0xFFFEFF,0x64B0FF,0x9290FF,0xC676FF,0xF36AFF,0xFE6ECC,0xFE8170,0xEA9E22,0xBCBE00,0x88D800,0x5CE430,0x45E082,0x48CDDE,0x4F4F4F,0,0,
 0xFFFEFF,0xC0DFFF,0xD3D2FF,0xE8C8FF,0xFBC2FF,0xFEC4EA,0xFEC8C5,0xF7D8A5,0xE4E594,0xCFEF96,0xBDF4AB,0xB3F3CC,0xB5EBF2,0xB8B8B8,0,0]
-rgb=lambda n:(NES[n]>>16,NES[n]>>8&255,NES[n]&255)
+WING=0x40; rgb=lambda n:(88,112,152) if n==WING else (NES[n]>>16,NES[n]>>8&255,NES[n]&255)      # 40: not a colour of the NES: his wings, a quiet slate blue
 # ---- class (= palette number) of every tile, by the rom address of its 16x16 block; default 2
 FAR,ROCK,STONE,PLANT,SPIKE,DARK,ICON=1,2,3,4,5,6,7
 CLASS={}
@@ -65,7 +65,7 @@ def setof(scene):
     return {0:'city',0x22:'city',1:'tower',8:'tower',9:'tower',0x20:'tower',0x21:'tower',2:'forest',4:'temple',5:'hollow',3:'cave',0xc:'cave'}.get(scene,'cave' if 0x11<=scene<=0x18 else 'road' if scene in(6,7,0xa,0xb,0xd,0xe) else 'forest')
 # ---- sprite palettes: colours 1 (black in the original), 2, 3. 0-5 follow OBP0, 6-7 follow OBP1
 WHITE,RED,BLUE,FIRE,PINK,GREEN,BOSS,MIXED=range(8)
-OBJ=[(0x0f,0x10,0x30),(0x0f,0x16,0x26),(0x0f,0x12,0x31),(0x0f,0x27,0x38),(0x0f,0x14,0x35),(0x0f,0x1a,0x38),(0x0f,0x1c,0x3c),(0x0f,0x16,0x31)]   # MIXED: red arm and pale wing edge in one tile
+OBJ=[(0x0f,0x10,0x30),(0x0f,0x16,0x26),(0x0f,0x12,0x31),(0x0f,0x27,0x38),(0x0f,0x14,0x35),(0x0f,0x1a,0x38),(0x0f,0x1c,0x3c),(0x0f,0x16,WING)]   # MIXED: his red arm and his wings, in one tile; nobody else uses it
 OCLASS={}   # sprite tile by rom address
 def oput(c,s):
     for x in s.split():
@@ -75,7 +75,7 @@ def oput(c,s):
 def fb(c,s):
     for x in s.split(): OCLASS[0x1c000+16*(int(x,16)-0x40)]=c
 for t in range(0x40,0xc0): OCLASS[0x1c000+16*(t-0x40)]=RED
-fb(BLUE,'82 85 88 60 61 62 63 80 8c a6 ba 4f 5f')   # wings alone; every other tile is red but those of redraw.py
+# the wings are redrawn (redraw.py), in palette MIXED
 fb(FIRE,'6a 70 71 72 77 78 79'); fb(RED,'cc cd ce'); fb(WHITE,'7a 7b 7c 7d 7e 7f c0 c1 c2 c3 c4 c5 c8 ca cb')
 oput(RED,'18800-1887f'); oput(PINK,'18880-188ff'); oput(FIRE,'18900-189ff'); oput(BLUE,'18a00-18a1f'); oput(FIRE,'18a20-18a5f'); oput(GREEN,'18a60-18a9f'); oput(WHITE,'18aa0-18aff')
 oput(GREEN,'18b00-18bff'); oput(FIRE,'18c00-18c5f'); oput(WHITE,'18c60-18caf'); oput(PINK,'18cb0-18d7f'); oput(BLUE,'18d80-18dff'); oput(GREEN,'18e00-18eff'); oput(FIRE,'18f00-18fff'); oput(PINK,'19000-190ff')
@@ -103,7 +103,7 @@ BAR.update({0x1c900+16*i:(ICON if i<0x15 or 0x20<=i<0x24 else 0) for i in range(
 
 def oklass(a):          # as a sprite; +8 = the redrawn tile of video bank 1
     import redraw
-    return MIXED|8 if a in redraw.HERO else WHITE|8 if a==redraw.RIM else OCLASS[a] if a in OCLASS else klass(a)&7
+    return MIXED|8 if a in redraw.HERO else RED|8 if a in redraw.EDGE else WHITE|8 if a==redraw.RIM else OCLASS[a] if a in OCLASS else klass(a)&7
 def bgklass(a):
     import redraw
     return klass(a)|(8 if a in redraw.NEW else 0)

@@ -1,5 +1,5 @@
 """Tiles drawn a second time for the colour machine (video bank 1); the grey game keeps the originals.
-HERO: arm and wing edge share a tile: arm greys and whites become red (colour 2), wing ones pale blue (colour 3).
+HERO: arm and wing edge share a tile: arm greys and whites become red (colour 2), wing ones slate blue (colour 3).
 PLACES: castles, caves and statues of the world map (their white is separated from the ground's), the doors of stage 2 (one shade darker)."""
 import sys,os; sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 import numpy as np
@@ -7,19 +7,29 @@ from gqmap import gfx
 # wing pixels: function of row y, column x
 W={0x92:lambda y,x:x>=4, 0x95:lambda y,x:x>=5, 0x98:lambda y,x:x>=5,
    0x9b:lambda y,x:x>=6 or y==7, 0x8b:lambda y,x:y<=5 or x>=5, 0xbe:lambda y,x:y<=6 or x>=6,
-   0x4e:lambda y,x:x>=6 or (y>=6 and x>=4), 0xa2:lambda y,x:y<=3 and x>=4, 0xa5:lambda y,x:y<=2 and x>=5,
-   0xa8:lambda y,x:y==0 and x>=4, 0x5e:lambda y,x:y<=2 and x>=4, 0xab:lambda y,x:y==0 and x>=3,
-   0xb8:lambda y,x:x>=3, 0x48:lambda y,x:x>=5, 0x58:lambda y,x:x>=5, 0xbb:lambda y,x:y>=4 and x>=3}
+   0x4e:lambda y,x:x>=6 or (y>=6 and x>=4), 0xa2:lambda y,x:y<=3 and x>=4, 0xa5:lambda y,x:y<=2 and x>=5 or y==3 and x>=2,
+   0xa8:lambda y,x:y==0 and x>=4 or y==1 and x>=3, 0x5e:lambda y,x:y<=2 and x>=(2,2,3)[y], 0xab:lambda y,x:y==0 and x>=3}    # b8 48 58 bb (holding on to a wall, his wings pressed flat on it) are not here: their few pale dots looked like stray blue on the wall, so they are red like the body
 # top of the folded wing, standing and walking: the few middle dots between its edges looked like stray blue dots on the shoulder: black, and those of the shoulder red
 FOLD={0x82:[],0x85:[(7,0)],0x88:[(6,0),(7,0),(7,1)]}
 SH_=np.array([0x6c>>2*i&3 for i in range(4)])
-HERO={0x1c000+16*(t-0x40):t for t in [*W,*FOLD]}
+WINGS=[0x60,0x61,0x62,0x63,0x80,0x8c,0xa6,0xba,0x4f,0x5f]      # open wings: one colour, and black
+HERO={0x1c000+16*(t-0x40):t for t in [*W,*FOLD,*WINGS]}
+# flying: the light outline of head, shoulder and arm lies on top of the wing and looked like red bleeding into it: those dots are left out (row, columns)
+EDGE_={0x8e:{5:[0],6:[1],7:[1,2]},0x9e:{0:[3,4,5],1:[6],**{y:[7] for y in range(2,8)}},0x45:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xb2:{3:[0],4:[1],5:[1],6:[2,3],7:[4,5]},
+       0x42:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xae:{0:[6]},0x8f:{2:[7],3:[6],4:[5],5:[5],6:[4]},0xaf:{1:[0,1,2]}}
+EDGE={0x1c000+16*(t-0x40):t for t in EDGE_}
+def edge(t):
+    g=gfx(0x1c000+16*(t-0x40)).copy()
+    for y,c in EDGE_[t].items():
+        for x in c: assert g[y,x]==3,(hex(t),y,x); g[y,x]=0
+    return g
 def enc(g):
     o=bytearray()
     for r in g: o+=bytes([sum((int(v)&1)<<(7-i) for i,v in enumerate(r)),sum((int(v)>>1)<<(7-i) for i,v in enumerate(r))])
     return bytes(o)
 def hero(t):
     g=gfx(0x1c000+16*(t-0x40)).copy()
+    if t in WINGS: g[g==2]=3; return g
     if t in FOLD:
         for y in range(8):
             for x in range(8):
@@ -29,7 +39,7 @@ def hero(t):
         for x in range(8):
             if g[y,x]>=2: g[y,x]=3 if W[t](y,x) else 2
     return g
-RIM=0x1d380     # rim of the holes the flames come out of: the game draws it now before, now behind his feet; only its grey dots stay
+RIM=0x1d380     # rim of the flames' hole, on one tree top of the first stage: the game draws it now before, now behind his feet, which blinks. Not shown in colour
 def picture(rows): return np.vstack([np.hstack([np.vstack([np.hstack([gfx(a),gfx(a+16)]),np.hstack([gfx(a+32),gfx(a+48)])]) for a in r]) for r in rows])
 BUILD=[[[0x1e400,0x1e440],[0x1e480,0x1e4c0]],[[0x1e500,0x1e540],[0x1e580,0x1e5c0]],[[0x1e200]],[[0x1e2c0]],[[0x1e680]]]
 IDX=lambda a:0x100+(a-0x1e000)//16      # the world tiles are loaded to 9000 from 1e000 on
@@ -139,7 +149,7 @@ def want():         # palette set -> {tile number of video bank 1: 16 bytes}
             if (t,n)==(0,0x22): continue
             on={int(v) if v>=128 else int(v)+256 for v in np.unique(region(t,n,sub))}      # only what stands on the map: some sets are loaded with tiles that are not used
             for v,a in tileset(t,n,sub).items():
-                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in HERO.values()) and w.get(v,b'')in(b'',enc(NEW[a])),(hex(a),v); w[v]=enc(NEW[a])
+                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in [*HERO.values(),*EDGE.values()]) and w.get(v,b'')in(b'',enc(NEW[a])),(hex(a),v); w[v]=enc(NEW[a])
     return _want
 def split():        # numbers with one content everywhere are written once at the start, the others with the tile set of the stage
     import collections; c=collections.defaultdict(set)
@@ -156,6 +166,6 @@ def extra():
     fw=[enc(q) for q in window()]       # the windows are written by src/fire.asm
     return {n:b''.join(bytes([0x80+(v>>4),(v&15)<<4])+g for v,g in sorted(w.items()) if g not in fw)+b'\0'+pals.get(n,b'')+b'\0\0' for n,w in split()[1].items() if w or n in pals}
 def table():
-    L=[(t,enc(hero(t))) for t in HERO.values()]+[(0xe8,enc(np.where(gfx(RIM)>=2,2,0)))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
+    L=[(t,enc(hero(t))) for t in HERO.values()]+[(t,enc(edge(t))) for t in EDGE.values()]+[(0xe8,bytes(16))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
     assert len({t for t,_ in L})==len(L)
     return b''.join(bytes([0x80+(t>>4),(t&15)<<4])+g for t,g in L)+b'\0'

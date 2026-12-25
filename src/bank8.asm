@@ -51,6 +51,33 @@ Init:                   ; b = boot value of a
     ldh [LCDC],a
 .o: ld a,1              ; the redrawn tiles go to video bank 1, where nothing else writes
     ldh [VBK],a
+    ld hl,Loader        ; they are in bank 9: read by a routine in work ram (the game has not started yet)
+    ld de,$c000
+    ld b,31
+.m: ld a,[hl+]
+    ld [de],a
+    inc de
+    dec b
+    jr nz,.m
+    call $c000
+    xor a
+    ldh [VBK],a
+    ld a,$80            ; white until the first palette comes
+    ldh [BCPS],a
+    ldh [OCPS],a
+    ld b,64
+    ld a,$ff
+.w: ldh [BCPD],a
+    ldh [OCPD],a
+    dec b
+    jr nz,.w
+    ld a,$91            ; on again: the game waits for a screen line next
+    ldh [LCDC],a
+    ret
+
+Loader:                 ; 31 bytes
+    ld a,9
+    ld [$3000],a
     ld hl,Redrawn
 .r: ld a,[hl+]
     and a
@@ -65,20 +92,10 @@ Init:                   ; b = boot value of a
     dec b
     jr nz,.s
     jr .r
-.q: xor a
-    ldh [VBK],a
-    ld a,$80            ; white until the first palette comes
-    ldh [BCPS],a
-    ldh [OCPS],a
-    ld b,64
-    ld a,$ff
-.w: ldh [BCPD],a
-    ldh [OCPD],a
-    dec b
-    jr nz,.w
-    ld a,$91            ; on again: the game waits for a screen line next
-    ldh [LCDC],a
+.q: ld a,8
+    ld [$3000],a
     ret
+LoaderEnd:
 
 Font:                   ; tiles $c0-$ff are letters and frames
     ldh a,[hCGB]

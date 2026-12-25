@@ -55,3 +55,7 @@ BUILDS
                               skulls and statues of the map
   8   37279ECD   2026-12-24   the fire in the windows moves (burning city and sixth stage). This is new:
                               the original's does not
+  9   A43C3995   2026-12-24   Firebrand: quieter wings (slate blue instead of pale blue); no red lines or
+                              dots on the wings when he flies, walks or shoots; all red, no blue dots,
+                              when he holds on to a wall; burning city: nothing blinks at his feet on top
+                              of the dead tree
