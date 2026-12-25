@@ -14,7 +14,7 @@ Colour version of Gargoyle's Quest (GB) with the palettes of Gargoyle's Quest II
 - `src/places.asm` + `PLACES` in `tools/colors.py`: spike blocks before an open sky borrow a palette while on the screen. `test/t_sky.py` checks them.
 - `src/fire.asm` + `FLAMES` in `tools/redraw.py`: the moving fire in the windows. `test/t_fire.py` checks it.
 - `HERO`, `WINGS`, `EDGE` in `tools/redraw.py`: Firebrand's redrawn tiles (wings, tiles with arm and wing, the arm's outline over the wing). The tiles written at the start are in bank 9. `test/t_hero.py` and `test/t_cling.py` check them.
-- `DrawOrder` in `src/bank0.asm`, `Count` in `src/bank8.asm`: one drawing order for the characters unless a line has more than ten sprites. `test/t_order.py` measures who trades places, `test/t_flick.py` and `test/t_rare.py` look for flicker of any kind.
+- `DrawOrder` in `src/bank0.asm`, `Count` in `src/bank8.asm`: one drawing order for the characters unless a line has more than ten sprites. `test/t_order.py` measures who trades places, `test/t_flick.py`, `test/t_rare.py` (stages) and `test/t_town.py` (towns, rooms, world map) look for flicker of any kind.
 - `STRIP`, `GRIP` in `tools/redraw.py`: Firebrand on a wall.
 - `src/extra.asm` + `extra()` in `tools/redraw.py`: palettes and redrawn tiles for one tile set only (the city's grey wall, window frames).
 - Arenas ($19-$21): $DF2D = 1 gives the story fight ($21 = last boss), 0 a random encounter (3 line-ups each). Object type 6 = invisible marker that loads graphics.
