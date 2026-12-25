@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 9, CRC32 A43C3995, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
+Build 10, CRC32 7686089C, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
 
@@ -9,10 +9,14 @@ Any Game Boy Color emulator (or a flash cartridge). If the picture is grey, the 
 
 The game has no battery save. Use its passwords or the emulator's save states. Save states of another build may show old colours until the next screen loads.
 
+## New in build 10
+- Characters that overlap no longer flicker through each other, in every stage. Firebrand is in front. When a screen line is overfull (more than ten sprites) they still take turns, as in the original: please report places where that is strong.
+- Holding on to a wall, still or shooting: the loose dots beside Firebrand are gone; a hand and a foot hold the wall.
+
 ## New in build 9
 - Firebrand's wings are a quiet slate blue, not pale blue.
 - No red lines or dots on the wings when he flies, walks or shoots.
-- Holding on to a wall he is all red: no blue dots on the wall. Try both sides, still and shooting.
+- Holding on to a wall he is all red: no blue dots on the wall.
 - Burning city, on top of the dead tree: nothing blinks at his feet and no grey dots.
 
 ## New in build 8
@@ -58,6 +62,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | The same scenes: video writes at a time a real console forbids | none |
 | Natural play from power-on: opening, first stage and back to the village, 4 random players each build | no wrong cell, no forbidden write |
 | Firebrand and all four shot levels, 12,700 sprites in play | no blue outside the wings |
+| Overlapping characters that trade places, 556,000 pictures of all stages and arenas | in 2,575 pictures; build 9 10,030, the original 7,668 |
 | Holding on to the dead tree from both sides, still and shooting; standing on top of it | no blue; the picture stands still |
 | Flight past every enemy of 13 stages and every arena: poses with mixed colours (148 poses) | none; build 2 has 10 |
 | The same flight, last boss room included: 9,098 screens of background | no wrong cell |

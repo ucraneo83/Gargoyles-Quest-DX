@@ -16,6 +16,7 @@ R[0x9c2:0xb10]=code0+b'\0'*(0xb10-0x9c2-len(code0))
 patch(0x101,'c35001',j('Boot')); patch(0x38,'000000',j('LcdOn')); patch(0x90,'afea67c276c9',j('FrameWait'))
 patch(0x9bb,'fa67c2a7c2100b',j('VBlankIn')); patch(0xb26,'fac5c3ea0030e1d1c1f1d9',j('VBlankOut'))
 patch(0x195b,'fa00df',j('SetScene')); patch(0x1988,'e118da',j('ChunkDone')); patch(0x198b,'21008c',j('FontIn')); patch(0x1ff0,'fab1c7ea0030',j('StreamSrc',0xcd))
+patch(0x8000+0x69c4-0x4000,'fa6ac2e604',j('DrawOrder',0xcd))
 for a in(0x267,0x80cc,0x81ba,0x821a,0x826c,0x8524): patch(a,'e040',b'\xff\0')
 B=0x20000-0x4000
 R[0x20000:0x20000+len(code8)]=code8

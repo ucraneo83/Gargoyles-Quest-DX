@@ -8,7 +8,7 @@ from gqmap import gfx
 W={0x92:lambda y,x:x>=4, 0x95:lambda y,x:x>=5, 0x98:lambda y,x:x>=5,
    0x9b:lambda y,x:x>=6 or y==7, 0x8b:lambda y,x:y<=5 or x>=5, 0xbe:lambda y,x:y<=6 or x>=6,
    0x4e:lambda y,x:x>=6 or (y>=6 and x>=4), 0xa2:lambda y,x:y<=3 and x>=4, 0xa5:lambda y,x:y<=2 and x>=5 or y==3 and x>=2,
-   0xa8:lambda y,x:y==0 and x>=4 or y==1 and x>=3, 0x5e:lambda y,x:y<=2 and x>=(2,2,3)[y], 0xab:lambda y,x:y==0 and x>=3}    # b8 48 58 bb (holding on to a wall, his wings pressed flat on it) are not here: their few pale dots looked like stray blue on the wall, so they are red like the body
+   0xa8:lambda y,x:y==0 and x>=4 or y==1 and x>=3, 0x5e:lambda y,x:y<=2 and x>=(2,2,3)[y], 0xab:lambda y,x:y==0 and x>=3}    # b8 48 58 bb (holding on to a wall, his wings pressed flat on it) are not here: see STRIP
 # top of the folded wing, standing and walking: the few middle dots between its edges looked like stray blue dots on the shoulder: black, and those of the shoulder red
 FOLD={0x82:[],0x85:[(7,0)],0x88:[(6,0),(7,0),(7,1)]}
 SH_=np.array([0x6c>>2*i&3 for i in range(4)])
@@ -17,10 +17,16 @@ HERO={0x1c000+16*(t-0x40):t for t in [*W,*FOLD,*WINGS]}
 # flying: the light outline of head, shoulder and arm lies on top of the wing and looked like red bleeding into it: those dots are left out (row, columns)
 EDGE_={0x8e:{5:[0],6:[1],7:[1,2]},0x9e:{0:[3,4,5],1:[6],**{y:[7] for y in range(2,8)}},0x45:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xb2:{3:[0],4:[1],5:[1],6:[2,3],7:[4,5]},
        0x42:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xae:{0:[6]},0x8f:{2:[7],3:[6],4:[5],5:[5],6:[4]},0xaf:{1:[0,1,2]}}
-EDGE={0x1c000+16*(t-0x40):t for t in EDGE_}
+# holding on to a wall: the wings pressed flat on it, a strip of loose dots beside him, are left out (row: first column)
+STRIP={0xb8:{1:0,2:1,3:1,4:1,5:4,6:4,7:4},0x48:{0:6,1:5,2:5,3:6,4:6,5:5,6:5,7:4},0x58:{0:4,1:5,2:5,3:5,4:4,5:4,6:4,7:4},0xbb:{1:0,2:0,3:1,4:1,5:3,6:3,7:5}}
+GRIP={0x48:{1:{5:2,6:2,7:2},2:{6:2,7:2}},0x58:{1:{5:2,6:2},2:{4:2,5:2,6:2,7:2},3:{4:2,5:2,6:2,7:2},4:{5:2,6:3,7:3},5:{6:3,7:3}}}      # without it he would hang three dots beside the wall: a hand and a foot, with light toes, reach it
+EDGE={0x1c000+16*(t-0x40):t for t in [*EDGE_,*STRIP]}
 def edge(t):
     g=gfx(0x1c000+16*(t-0x40)).copy()
-    for y,c in EDGE_[t].items():
+    for y,c in STRIP.get(t,{}).items(): g[y,c:]=0
+    for y,r in GRIP.get(t,{}).items():
+        for x,c in r.items(): g[y,x]=c
+    for y,c in EDGE_.get(t,{}).items():
         for x in c: assert g[y,x]==3,(hex(t),y,x); g[y,x]=0
     return g
 def enc(g):

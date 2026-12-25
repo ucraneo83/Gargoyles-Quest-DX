@@ -6,6 +6,7 @@ hSrc   = $ff90          ; class table address of the tile chunk waiting in $c770
 hSweep = $ff92          ; map rows still to refresh after streamed tiles
 hEnd   = $ff93
 hRow   = $ff94
+hBusy  = $ff95          ; not 0: a screen line has more than ten sprites
 TAO    = $d0            ; WRAM bank 2: palette of each sprite tile
 TAB    = $d1            ; WRAM bank 2: palette of each background tile number
 CLH    = $58            ; bank 8: class of every tile of banks 6 and 7
@@ -79,12 +80,32 @@ FrameWait:              ; before the halt of $0090: give the sprites their palet
     ld a,9
     ld [$c003],a
     ld [$c007],a
-.y: pop bc
+.y: ld a,[$c3c5]        ; is a line of the next picture overfull? (the interrupt restores the bank of $c3c5)
+    push af
+    ld a,8
+    ld [$c3c5],a
+    ld [$3000],a
+    call $400c
+    pop af
+    ld [$c3c5],a
+    ld [$3000],a
+    pop bc
     pop de
     pop hl
 .x: xor a
     ld [$c267],a
     halt
+    ret
+
+DrawOrder:              ; from 2:$69c4. The game draws its characters from first to last and from last to first in turns of four pictures, so that
+    ldh a,[hCGB]        ; those the console drops on a full line take turns. In colour that order also says who is in front, and every
+    and a               ; pair that overlaps would blink: one order, but for full lines. Returns a and z
+    jr z,.o
+    ldh a,[hBusy]
+    and a
+    ret z
+.o: ld a,[$c26a]
+    and $04
     ret
 
 SetScene:               ; from $195b: hl = table of tile sets

@@ -59,3 +59,7 @@ BUILDS
                               dots on the wings when he flies, walks or shoots; all red, no blue dots,
                               when he holds on to a wall; burning city: nothing blinks at his feet on top
                               of the dead tree
+ 10   7686089C   2026-12-24   characters that overlap no longer flicker through each other, in every stage;
+                              where a screen line has more than ten sprites they still take turns, as in the
+                              original. Firebrand on a wall: the loose dots beside him are gone, a hand and
+                              a foot hold the wall
