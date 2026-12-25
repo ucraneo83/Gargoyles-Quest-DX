@@ -34,7 +34,14 @@ def enc(g):
     o=bytearray()
     for r in g: o+=bytes([sum((int(v)&1)<<(7-i) for i,v in enumerate(r)),sum((int(v)>>1)<<(7-i) for i,v in enumerate(r))])
     return bytes(o)
-def hero(t):
+def hero(t):        # the wings the other way round (wish of the user): what is black in them has the colour, their light lines are black
+    g=lines(t)
+    for y in range(8):
+        for x in range(8):
+            if g[y,x] in(1,3) and (t in WINGS or t in FOLD or W[t](y,x)): g[y,x]=4-g[y,x]
+    for y,x in {0xa8:[(0,4)],0x4e:[(6,4)],0x8b:[(5,0),(5,1),(5,2)]}.get(t,[]): g[y,x]=1      # loose dots beside the wing
+    return g
+def lines(t):       # as in the original: light lines, black inside
     g=gfx(0x1c000+16*(t-0x40)).copy()
     if t in WINGS: g[g==2]=3; return g
     if t in FOLD:

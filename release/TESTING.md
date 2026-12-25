@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 11, CRC32 F23BF6BC, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
+Build 12, CRC32 B136DB15, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,11 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 12
+- Status bar: lost life is a white ring, full life a red dot.
+- Pause panel: the pictures of the four shots are red like the shots themselves, and Firebrand's has no blue in it.
+- Firebrand's wings: what was black in them is dark blue now and their light lines are black. Look at them standing, walking, shooting and flying.
 
 ## New in build 11
 - Menus: the arrow in TALK / USE / LVL / CHK, all numbers of the level and item screen, the arrow and the block of the password screen, and the arrows of the dialogue boxes (go on, YES / NO), and the square round the chosen shot in the pause panel can be seen. They were black on black in every build before.
@@ -88,6 +93,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Sprites that vanish into what is behind them, 540,000 pictures of stages, arenas, towns, menus, pause and ending | none; build 10 has the arrows, numbers and square |
 | 172 conversations and the exchange of vials, beside the original | same texts, no hidden arrow or number |
 | Eight correct passwords, two for each part of the story, typed in | accepted; same place, items and numbers as the original |
+| All four shots against enemies, walls, stone that Buster breaks and spikes the Claw holds on to, beside the original | same course, no wrong colour |
 | Opening, title, password entry, defeat and game over, and the whole ending, 22,000 pictures | no wrong cell, tile sets in the right order, moves as the original |
 | Holding on to the dead tree from both sides, still and shooting; standing on top of it | no blue; the picture stands still |
 | Flight past every enemy of 13 stages and every arena: poses with mixed colours (148 poses) | none; build 2 has 10 |
