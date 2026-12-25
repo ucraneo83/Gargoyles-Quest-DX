@@ -11,4 +11,4 @@ for i in range(1,241):
     fl()
 dt=time.time()-t0; print('fps',g.reg('frame')/dt, 'bad',g.bad())
 for k,v in sorted(H.items()): print(*k,v)
-sheet(ims,'/mnt/c/Users/ucran/AppData/Local/Temp/claude/s/290853397803/scratchpad/t1.png',8)
+sheet(ims,'build/t1.png',8)
