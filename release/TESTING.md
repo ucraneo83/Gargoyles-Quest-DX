@@ -9,6 +9,18 @@ Any Game Boy Color emulator (or a flash cartridge). If the picture is grey, the 
 
 The game has no battery save. Use its passwords or the emulator's save states. Save states of another build may show old colours until the next screen loads.
 
+## Passwords to start later
+Title screen, PASSWORD. Made with the game's own rules for testing, one for each of the four parts of the story:
+
+| Part | Password | Level (jump, wing, life) | Vials |
+|---|---|---|---|
+| 1 | HL9P-DM6B | 2 1 2 | 8 |
+| 2 | HZT6-JHBQ | 2 1 2 | 16 |
+| 3 | PEY6-IZCF | 3 3 3 | 24 |
+| 4 | GFM9-7QVC | see LVL | 32 |
+
+They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
 ## New in build 11
 - Menus: the arrow in TALK / USE / LVL / CHK, all numbers of the level and item screen, the arrow and the block of the password screen, and the arrows of the dialogue boxes (go on, YES / NO), and the square round the chosen shot in the pause panel can be seen. They were black on black in every build before.
 - Pause panel: the icon has its own colours from the first moment.
@@ -75,6 +87,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | 130 changes of screen (doors, battles, defeat), and fades with spikes before the sky | no stray picture, no wrong colour |
 | Sprites that vanish into what is behind them, 540,000 pictures of stages, arenas, towns, menus, pause and ending | none; build 10 has the arrows, numbers and square |
 | 172 conversations and the exchange of vials, beside the original | same texts, no hidden arrow or number |
+| Eight correct passwords, two for each part of the story, typed in | accepted; same place, items and numbers as the original |
 | Opening, title, password entry, defeat and game over, and the whole ending, 22,000 pictures | no wrong cell, tile sets in the right order, moves as the original |
 | Holding on to the dead tree from both sides, still and shooting; standing on top of it | no blue; the picture stands still |
 | Flight past every enemy of 13 stages and every arena: poses with mixed colours (148 poses) | none; build 2 has 10 |

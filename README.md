@@ -17,7 +17,7 @@ Colour version of Gargoyle's Quest (GB) with the palettes of Gargoyle's Quest II
 - `DrawOrder` in `src/bank0.asm`, `Count` in `src/bank8.asm`: one drawing order for the characters unless a line has more than ten sprites. `test/t_order.py` measures who trades places, `test/t_flick.py`, `test/t_rare.py` (stages) and `test/t_town.py` (towns, rooms, world map) look for flicker of any kind. `test/t_trans.py` films every change of screen, `test/t_fade.py` the fades with spikes before the sky, `test/t_title.py` the opening, title, password entry, defeat and the real ending (0:3466), `test/t_letters.py` READY and GAME OVER (`src/letters.asm`).
 - `src/cast.asm`: the scenes of the ending are loaded by lists of graphics, not as stages; the list tells the tile set.
 - `STRIP`, `GRIP` in `tools/redraw.py`: Firebrand on a wall.
-- `src/ink.asm`: white ink for black sprites on black boxes (maps, password screen). `test/t_ink.py` finds what cannot be seen in colour, `test/t_talk.py` talks to everybody.
+- `src/ink.asm`: white ink for black sprites on black boxes (maps, password screen). `test/t_ink.py` finds what cannot be seen in colour, `test/t_talk.py` talks to everybody, `test/t_pass.py` makes passwords and types them.
 - `src/extra.asm` + `extra()` in `tools/redraw.py`: palettes and redrawn tiles for one tile set only (the city's grey wall, window frames).
 - Arenas ($19-$21): $DF2D = 1 gives the story fight ($21 = last boss), 0 a random encounter (3 line-ups each). Object type 6 = invisible marker that loads graphics.
 - Stage numbers $1F and $22 up do not exist in the game; $20 and $21 need $DF2D = 1.
