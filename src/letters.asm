@@ -1,6 +1,6 @@
 ; Bank 8, before cast.asm: READY and GAME OVER. They are sprites, black on white boxes, and READY blinks by plain white tiles: on the dark
 ; scenes that was a white bar going on and off. White on black instead, as the text boxes: tiles $40-$48 are made again in video bank 1 with
-; black and white changed round, from what the game loaded in bank 0. Three of them are Firebrand's own redrawn ones ($42 $45 $48): put back
+; black and white changed round, from what the game loaded in bank 0. Four of them are Firebrand's own redrawn ones ($42 $44 $45 $48): put back
 ; when his graphics are. After Palettes, every vertical blank.
 Letters:
     ldh a,[LY]
@@ -31,7 +31,8 @@ Letters:
     ld de,EdgeTiles
     ld hl,$8420
     call .c
-    ld l,$50
+    ld l,$40
+    call .c
     call .c
     ld l,$80
     call .c

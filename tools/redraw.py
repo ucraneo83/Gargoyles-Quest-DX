@@ -20,7 +20,28 @@ EDGE_={0x8e:{5:[0],6:[1],7:[1,2]},0x9e:{0:[3,4,5],1:[6],**{y:[7] for y in range(
 # holding on to a wall: the wings pressed flat on it, a strip of loose dots beside him, are left out (row: first column)
 STRIP={0xb8:{1:0,2:1,3:1,4:1,5:4,6:4,7:4},0x48:{0:6,1:5,2:5,3:6,4:6,5:5,6:5,7:4},0x58:{0:4,1:5,2:5,3:5,4:4,5:4,6:4,7:4},0xbb:{1:0,2:0,3:1,4:1,5:3,6:3,7:5}}
 GRIP={0x48:{1:{5:2,6:2,7:2},2:{6:2,7:2}},0x58:{1:{5:2,6:2},2:{4:2,5:2,6:2,7:2},3:{4:2,5:2,6:2,7:2},4:{5:2,6:3,7:3},5:{6:3,7:3}}}      # without it he would hang three dots beside the wall: a hand and a foot, with light toes, reach it
-EDGE={0x1c000+16*(t-0x40):t for t in [*EDGE_,*STRIP]}
+# his outline: the original draws a light halo round him to part him from dark places. In colour its dots behind the head, behind the legs and between them were
+# loose red dots: they go (0 = nothing, 1 = black), and the legs, black with a few lights, are filled so that they join body and feet. tile: {(row, column): colour}
+def _f(zero="",black="",red=""): d={}; [d.__setitem__((int(q[0]),int(q[1])),v) for l,v in((zero,0),(black,1),(red,2)) for q in l.split()]; return d
+FIX={0x81:_f(black="25 36 47"), 0x84:_f(black="24 35 37 46"), 0x87:_f(black="14 25 27 36"), 0x8a:_f(black="14 25 27 36"), 0x8d:_f(black="45 56 67"), 0xb1:_f(black="25 36 47"),
+     0xaf:_f(black="23 25 34 36 45 47"), 0x44:_f(black="06 07"), 0xb7:_f(black="27 37 46"), 0xb9:_f(black="24 25 26 27 37"),
+     0xa1:_f("45 55 65 75",red="42 43 52 53 61 62 63"), 0xa2:_f("43 53 54 65 76",red="40 41 50 51 60 61 62"),                      # standing
+     0xa4:_f(red="42 43 52 53 61 62 63 45 46 55 56 57 66 67"), 0xa5:_f("41 51 61 72"),                                                  # walking
+     0xa7:_f(red="23 24 25 26 27 36 37 47 57"), 0xa8:_f("22 32 42 52 61"),
+     0xa9:_f(red="36 37 47"), 0xaa:_f("32 42 52 62",red="30 40 50"), 0xab:_f("15 26 36 46 56 65",red="23 33 42 22 24 34"),
+     0x5d:_f("35 45 55 65",red="42 43 52 53 61 62 63"), 0x5e:_f("33 42 53 64",red="40 50 51 60 61 62"),                                # shooting
+     0xac:_f(black="47 57",red="36 46 56"), 0xae:_f("14 15 24 34 44 53 63 72",red="11 21 32 40 41 42"), 0x53:_f(black="47 57",red="36 46 56"), 0x55:_f("14 24 34 44 53 63 72",red="11 21 32 40 41 42"),      # jumping, flying
+     0x57:_f("37"), 0x58:_f("40 50"), 0xb5:_f("47 56",black="37",red="17 26 27 36"),      # on a wall
+     0xb6:_f("36 37 41 42 43 44 45 46 47 53 54 55 56 57 65 66 67",black="30 31 32 33 34 35",red="11 12 13 14 15 16 20 21 22 23 24 25"),
+     0x50:_f(red="47"), 0x51:_f("45 54 63 72",black="60",red="40 41 50 51 52"), 0x52:_f("45 54 63 72",red="12 13 21 22 23 24 31 41")}
+# holding on to a wall: the folded wing between him and the wall, drawn as when he stands (S wing, # black); it ends one dot before the wall
+CLING=[".####...","#SSSS#..","SS##SS#.","SSS##S#.","SSSS#SS#","#SSS##S#","##SS##S#","###S##S#"]
+CLING2={0:"#S#",3:"#S#",4:"#S#",5:"SS#",6:"S#.",7:"#.."}      # tile 48, columns 5-7: its lower end, behind the hand
+EDGE={0x1c000+16*(t-0x40):t for t in [*EDGE_,*STRIP,*[t for t in FIX if t not in W and t not in FOLD and t not in WINGS]] if t not in(0xb8,0xbb,0x48)}
+HERO.update({0x1c000+16*(t-0x40):t for t in(0xb8,0xbb,0x48)})
+def fix(t,g):
+    for (y,x),v in FIX.get(t,{}).items(): g[y,x]=v
+    return g
 def edge(t):
     g=gfx(0x1c000+16*(t-0x40)).copy()
     for y,c in STRIP.get(t,{}).items(): g[y,c:]=0
@@ -28,19 +49,25 @@ def edge(t):
         for x,c in r.items(): g[y,x]=c
     for y,c in EDGE_.get(t,{}).items():
         for x in c: assert g[y,x]==3,(hex(t),y,x); g[y,x]=0
-    return g
+    return fix(t,g)
 FRAME=0x1ca40      # square round the chosen shot in the pause panel, loaded as sprite $94: black in the original, white here on the black panel
 def enc(g):
     o=bytearray()
     for r in g: o+=bytes([sum((int(v)&1)<<(7-i) for i,v in enumerate(r)),sum((int(v)>>1)<<(7-i) for i,v in enumerate(r))])
     return bytes(o)
 def hero(t):        # the wings the other way round (wish of the user): what is black in them has the colour, their light lines are black
+    if t==0x48:
+        g=edge(t); g[g==3]=2; g[6,4]=1
+        for y,l in CLING2.items():
+            for x,c in enumerate(l): g[y,5+x]={'.':0,'#':1,'S':3}[c]
+        return g
+    if t in(0xb8,0xbb): return np.array([[{'.':0,'#':1,'S':3}[c] for c in r] for r in CLING])
     g=lines(t)
     for y in range(8):
         for x in range(8):
             if g[y,x] in(1,3) and (t in WINGS or t in FOLD or W[t](y,x)): g[y,x]=4-g[y,x]
     for y,x in {0xa8:[(0,4)],0x4e:[(6,4)],0x8b:[(5,0),(5,1),(5,2)]}.get(t,[]): g[y,x]=1      # loose dots beside the wing
-    return g
+    return fix(t,g)
 def lines(t):       # as in the original: light lines, black inside
     g=gfx(0x1c000+16*(t-0x40)).copy()
     if t in WINGS: g[g==2]=3; return g

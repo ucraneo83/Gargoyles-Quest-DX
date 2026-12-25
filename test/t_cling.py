@@ -1,6 +1,8 @@
 # the first stage's tree: holding on to its trunk (both sides, still and shooting) nothing of him is blue; standing on its top nothing blinks and the
-# hole's rim (placed there by the game) is not seen. t_cling.py rom out.png
+# hole's rim (placed there by the game) is not seen. Nothing of him is an enemy's blue; his folded wing is there, in its own colour, between him and the wall and never over it.
+# ceiling: the pale blocks of the second half are the grey of the wall. t_cling.py rom out.png
 import sys; sys.path[:0]=["core","test","tools"]; from route import *; from foes import put,lst
+import numpy as np
 from sprites import frame,anim
 def to(rom,n,sub,pos):      # flown through the open passages
     g=boot(rom,1); warp(g,0,n,sub,0)
@@ -12,8 +14,16 @@ def to(rom,n,sub,pos):      # flown through the open passages
         cx,cy=G(g,0xc364),G(g,0xc362); wx=max(0,min(x-0x58,O.shape[1]*8-160)); wy=max(0,min(y-0x58,O.shape[0]*8-128))
         setp(g,0xc364,cx+s(wx-cx)); setp(g,0xc362,cy+s(wy-cy)); x+=s(tx-x); y+=s(ty-y); setp(g,0xc206,x); setp(g,0xc203,y); alive(g); g.run(1); n0+=1
     return g
+def ceiling(rom):       # as after a lost life: the stage, then its second half
+    g=boot(rom,1); warp(g,0,0,0,280); warp(g,0,0,1,200); t=__import__("ctypes").string_at(L.gb_wram(g.p),0x8000)[0x2100:0x2200]; v0,v1=g.vram(0),g.vram(1); from gqmap import R
+    bad=[] if v0[0x1740:0x1780]==R[0x1ef40:0x1ef80] else ["the second half's tiles are not there"]; n=0
+    for m in range(0x1800,0x1c00):
+        if 0x74<=v0[m]<0x78: n+=1; v1[m]&7!=5 and bad.append("palette %d"%(v1[m]&7))
+    return "ceiling",n,sorted(set(bad+[] if n else ["no block seen"])),[("ceiling",g.img())]*4,1
 def job(a):
-    rom,what=a; pos={"left":(0x174,0x118),"right":(0x1c4,0x138),"top":(0x198,0xf0)}[what]; g=to(rom,0,0,pos); bad=set(); ims=[]; n=0; poses=set()
+    rom,what=a
+    if what=="ceiling": return ceiling(rom)
+    pos={"left":(0x174,0x118),"right":(0x1c4,0x138),"top":(0x198,0xf0)}[what]; g=to(rom,0,0,pos); bad=set(); ims=[]; n=0; poses=set()
     if what=="top":
         g.run(60); r=lst(g)[(4,2)]; b=put(g,r,4,2,r[4]|r[5]<<8,r[2]|r[3]<<8); rim=0; seen={}
         for f in range(240):
@@ -34,11 +44,17 @@ def job(a):
             x,y=G(g,0xc206)-G(g,0xc364),G(g,0xc203)-G(g,0xc362)
             for i in range(40):
                 yy,xx,t,at=o[i*4:i*4+4]
-                if abs(yy-16-y+4)<22 and abs(xx-8-x+4)<22 and 0x40<=t<0xc0 and at&7 in(2,7): bad.add("tile %02x palette %d"%(t,at&7))
+                if abs(yy-16-y+4)<22 and abs(xx-8-x+4)<22 and 0x40<=t<0xc0 and (at&7==2 or at&7==7 and t not in(0x48,0xb8,0xbb)): bad.add("tile %02x palette %d"%(t,at&7))
+        if same>4:
+            im=np.array(g.img()).astype(int); q=im[max(0,y-34):y+6,max(0,x-34):x+34]; near=lambda c:(np.abs(q-np.array(c)).sum(-1)<=14); w=near((90,115,156)); red=near((181,49,32))|near((254,129,112))
+            if w.sum()<18: bad.add("wing of %d dots"%w.sum())
+            elif red.any():
+                a,b=np.nonzero(w.any(0))[0],np.nonzero(red.any(0))[0]
+                if (a.max()>b.max() if what=="left" else a.min()<b.min()): bad.add("the wing is over the wall")
         if f in(58,62,63,66): ims.append((what+" %d"%f,g.img()))
     if poses!={8,9}: bad.add("poses met %s"%sorted(poses))
     return what,n,sorted(bad),ims,poses
 if __name__=="__main__":
-    with ProcessPoolExecutor(3) as e: R=list(e.map(job,[(sys.argv[1],w) for w in("left","right","top")]))
+    with ProcessPoolExecutor(3) as e: R=list(e.map(job,[(sys.argv[1],w) for w in("left","right","top","ceiling")]))
     for w,n,b,i,p in R: print(w,n,"pictures",b or "ok",p)
     sheet(sum([r[3] for r in R],[]),sys.argv[2],4,3); print("FAIL" if any(r[2] for r in R) else "PASS")

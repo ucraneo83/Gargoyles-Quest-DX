@@ -104,6 +104,7 @@ BAR.update({0x1c900+16*i:(ICON if i<0x15 or 0x20<=i<0x24 else 0) for i in range(
 
 FLASH={('title',5):(0x30,0x16,0x0f,0x0f)}      # when the title flashes (its shades turned round) the letters stand on the red of the ground, not on grey boxes
 CLASS.update({0x1bf00+16*i:0 for i in range(4)})      # D E F G of FIREBRAND in the ending
+CLASS.update({0x1ef40+16*i:SPIKE for i in range(4)})     # second half of the burning city: the pale blocks under the ceiling, as the grey wall below them
 CLASS.update({0x1df40+16*i:0 for i in range(6)})      # CAPCOM on the last page: ink on paper as the other letters
 def oklass(a):          # as a sprite; +8 = the redrawn tile of video bank 1
     import redraw

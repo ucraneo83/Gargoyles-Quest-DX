@@ -11,5 +11,7 @@ for j,(t,i,sub) in enumerate(ACTION+TOWNS):
         if z%5: continue
         wa,wb=A.wram(),B_.wram()
         d=[hex(0xc000+q) for q in range(0x2000) if wa[q]!=wb[q] and not 0xa0<=q<0x100]
-        if d or A.vram()!=B_.vram() or A.oam()!=B_.oam(): bad.append(('%d:%02x.%d'%(t,i,sub),z,d[:6])); break
+        va,vb=A.vram(),B_.vram()
+        if va[0x1988:0x198d]==bytes.fromhex('9091929391'): va,vb=[v[:0x1980]+v[0x19e0:] for v in(va,vb)]      # the title: its menu lines stand elsewhere on purpose
+        if d or va!=vb or A.oam()!=B_.oam(): bad.append(('%d:%02x.%d'%(t,i,sub),z,d[:6])); break
 print(bad if bad else 'ok')

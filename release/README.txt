@@ -14,6 +14,12 @@ WHAT CHANGED
     (the story is on white paper).
   - On an original (grey) Game Boy it still runs, in the original shades.
   - Levels, music, controls, difficulty and passwords are untouched.
+  - AUTOSAVE (not in the original): the game saves by itself whenever you leave a stage, a town, a room or
+    a battle of the map. CONTINUE then stands on the title screen, below START and PASSWORD, and brings
+    you back to that place with everything you had. It does not save on entering a stage or after losing
+    all lives. There is one save: a new game replaces it the first time it saves.
+    It is an ordinary battery save (.sav / .srm). RetroArch writes it to the memory card when the game is
+    closed: use "Close Content", or set Settings > Saving > SaveRAM Autosave Interval.
   - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, trees, slopes, spikes and others); the grey
     version keeps the original drawings.
   - The fire in the burning windows moves (only in colour; the original's stands still).
@@ -77,3 +83,8 @@ BUILDS
  13   75E96C88   2026-12-25   burning city: Firebrand's wings a little lighter, before its grey bricks
                               ending: FIREBRAND can be read (it was "_IR_BRAN_" in a white box) and the city
                               keeps its colours after the lightning
+ 14   FEDCB123   2026-12-25   autosave and CONTINUE; title menu: START and PASSWORD in one row;
+                              Firebrand: no loose red dots behind his head, behind his legs and between them,
+                              standing, walking, shooting, jumping and flying: his legs are solid; on a wall
+                              his folded wing is there again; burning city, second half: the pale yellow
+                              blocks under the ceiling are the grey of the wall

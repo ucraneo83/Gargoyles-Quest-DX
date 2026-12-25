@@ -1,13 +1,13 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 13, CRC32 75E96C88, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
+Build 14, CRC32 FEDCB123, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
 
-The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
+The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
 ## How to run it
 Any Game Boy Color emulator (or a flash cartridge). If the picture is grey, the emulator is in Game Boy mode: set it to Game Boy Color or automatic.
 
-The game has no battery save. Use its passwords or the emulator's save states. Save states of another build may show old colours until the next screen loads.
+The game saves by itself (see below); its passwords and the emulator's save states work too. Save states of another build may show old colours until the next screen loads.
 
 ## Passwords to start later
 Title screen, PASSWORD. Made with the game's own rules for testing, one for each of the four parts of the story:
@@ -20,6 +20,15 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 14
+- **Autosave.** Leave a stage, a town, a room or a battle of the map, switch off, switch on: CONTINUE stands on the title screen and brings you back to the place you had just reached, with vials, items, lives and deeds. Please try it in many places, and after bosses.
+  - It does not save on entering a stage, nor after losing all lives: CONTINUE then takes you to before that stage.
+  - There is one save. A new game replaces it at its first save, not at once.
+  - RetroArch writes the save when the content is closed (Close Content), or every few seconds with Settings > Saving > SaveRAM Autosave Interval. If the app is simply killed the save may be lost. This is the emulator, not the game.
+- **Title menu:** START on the left, PASSWORD on the right, CONTINUE below them once there is a save. Left and right change between the first two, down goes to CONTINUE, SELECT goes round.
+- **Firebrand:** the loose red dots behind his head, behind his legs and between them are gone and his legs are solid, in every pose. On a wall his folded wing is there again, beside the wall and not over it.
+- **Burning city, second half:** the pale yellow blocks under the ceiling are grey like the wall below them.
 
 ## New in build 13
 - Burning city only: Firebrand's wings are a little lighter, so that they stand out from the grey bricks.
@@ -72,7 +81,7 @@ They hold only what the story requires by then, so somebody may speak of a thing
 
 ## What to look for
 1. A block, enemy or person whose colour does not fit the place.
-2. One character in two colours that do not belong together. Firebrand is meant to be red with slate blue wings, and all red while he holds on to a wall.
+2. One character in two colours that do not belong together. Firebrand is meant to be red with slate blue wings.
 3. Bosses while they are hit or change attack.
 4. Wrong colours for a moment when an area scrolls in, a door opens or a conversation box closes.
 5. Text or status bar that is hard to read.
@@ -106,6 +115,9 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Story and title pages, 1,950 screens | no wrong cell |
 | Spikes before the sky, 50,000 frames of flights around them | right from every side |
 | Fire in the windows, 1,200 frames in each stage that has it | pictures in order, nothing moves elsewhere |
+| Autosave: 18 saves made in play (doors, battles), each continued on a second machine; a save cut off, a spoilt one, a defeat; colour and grey | same place, same spot, same items and music; the save before is used |
+| Autosave after every boss (14 bosses, 15 fights entered from towns, rooms, the map and stages): beaten, left, switched off, continued | same place, spot, items and story; the vials won are there once |
+| Autosave in Mesen: read, continued, saved again, continued again | right |
 | Mesen, opening and first stage | same colours |
 | On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then |
 

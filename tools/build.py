@@ -6,7 +6,7 @@ def patch(a,old,new):
     old=bytes.fromhex(old); assert ORG[a:a+len(old)]==old,hex(a); new=new+b'\0'*(len(old)-len(new)); assert len(new)==len(old); R[a:a+len(old)]=new
 src0=open('src/bank0.asm').read(); defs='\n'.join(l for l in src0.split('\n') if ' = ' in l.split(';')[0])
 code0,S=assemble(src0,0x9c2); assert 0x9c2+len(code0)<=0xb10,'bank 0 full: %x'%(0x9c2+len(code0))
-tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000,Redrawn=0x4000,Extra=0x7a00,Over=0x7d40,Cast=0x7cb0,Letters=0x7c20,EdgeTiles=0x7bf0,Ink=0x7ba0,InkPal=0x7b80,Wing=0x7b40,WingPal=0x7b38,Fire=0x7f00-0x6b,Flames=0x7f00,ExtraTab=0x7a50)
+tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000,Redrawn=0x4000,Extra=0x7a00,Over=0x7d40,Cast=0x7cb0,Letters=0x7c20,EdgeTiles=0x57b0,Ink=0x7ba0,InkPal=0x7b80,Wing=0x7b40,WingPal=0x7b38,Fire=0x7f00-0x6b,Flames=0x7f00,ExtraTab=0x7a50)
 code8,S8=assemble(defs+'\n'+open('src/bank8.asm').read(),0x4000,tab); assert S['CLH']==0x58; assert S8['LoaderEnd']-S8['Loader']==31,S8['LoaderEnd']-S8['Loader']
 j=lambda n,op=0xc3:bytes([op,S[n]&255,S[n]>>8])
 # the original interrupt body, for the mono machine: one absolute jump inside it has to move along
@@ -61,12 +61,20 @@ lay(P0,heads+b'\xff'+body); at+=len(body); assert at<=tab['WingPal'],hex(at)
 lay(tab['WingPal'],b''.join(col(lv([(255,255,255),C.rgb(C.WING2),C.rgb(0x16),C.rgb(0x0f)],l)[3]) for l in range(4)))
 codeW,_=assemble(defs+'\n'+open('src/wing.asm').read(),tab['Wing'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink','Wing')}); assert tab['Wing']+len(codeW)<=tab['InkPal'],len(codeW); lay(tab['Wing'],codeW)
 lay(tab['InkPal'],b''.join(col(x) for l in range(4) for x in (lambda k,a,b:lv([(255,255,255),b,a,k],l))(*map(C.rgb,C.INK))))
-codeI,_=assemble(defs+'\n'+open('src/ink.asm').read(),tab['Ink'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink')}); assert tab['Ink']+len(codeI)<=tab['EdgeTiles'],len(codeI); lay(tab['Ink'],codeI)
-lay(tab['EdgeTiles'],b''.join(redraw.enc(redraw.edge(t)) for t in(0x42,0x45,0x48)))
+codeI,_=assemble(defs+'\n'+open('src/ink.asm').read(),tab['Ink'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink')}); assert tab['Ink']+len(codeI)<=tab['Letters'],len(codeI); lay(tab['Ink'],codeI)
+lay(tab['EdgeTiles'],b''.join(redraw.enc(redraw.hero(t) if t in redraw.HERO.values() else redraw.edge(t)) for t in(0x42,0x44,0x45,0x48))); assert {t for t in [*redraw.HERO.values(),*redraw.EDGE.values()] if t<0x49}=={0x42,0x44,0x45,0x48}     # src/letters.asm puts back these
 codeL,_=assemble(defs+'\n'+open('src/letters.asm').read(),tab['Letters'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters')}); assert tab['Letters']+len(codeL)<=tab['Cast'],len(codeL); lay(tab['Letters'],codeL)
 codeC,_=assemble(defs+'\n'+open('src/cast.asm').read(),tab['Cast'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames')}); assert tab['Cast']+len(codeC)<=tab['Over'],len(codeC); lay(tab['Cast'],codeC)
 codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),tab['Over'],{**{k:v for k,v in tab.items() if k not in('Over','Fire','Flames')},'Palettes':S8['Palettes'],'Places':P0}); assert tab['Over']+len(codeP)<=tab['Fire'],len(codeP); lay(tab['Over'],codeP); at=tab['Over']+len(codeP)
 codeF,_=assemble(defs+'\n'+open('src/fire.asm').read(),tab['Fire'],{k:v for k,v in tab.items() if k!='Fire'}); assert len(codeF)<=0x6b,len(codeF); assert at<=tab['Fire'],hex(at); lay(tab['Fire'],codeF); lay(0x7f00,redraw.fire())
+# the autosave (src/save.asm), bank 10, and battery RAM. The ways to it lie in the gaps between the first routines of bank 0
+Ug=bytes(v&0xfe|w&1 if i>=10 else v for i,(v,w) in enumerate(zip(ORG[0x143b0:0x143c0],ORG[0x1430e:0x14310]*8)))       # the U of U.S.A. without the dot at its foot (the ground is that of the T's last row)
+codeS,SS=assemble(defs+'\n'+open('src/save.asm').read(),0x4000,dict(Text=0x4400,U=0x4410)); assert len(codeS)<=0x400
+R[0x28000:0x28000+len(codeS)]=codeS; R[0x28400:0x28420]=bytes.fromhex('8d8898919698af97')+bytes(8)+Ug
+patch(0x76,'00'*11,bytes.fromhex('3e0aeac5c3ea0030c30040')); patch(0x96,'00'*10,bytes.fromhex('0e01c376000e00c37600')); patch(0xf6,'00'*10,bytes.fromhex('0e02cd7600c3ed00'))
+patch(0x570,'fa06dfe601ea06df',bytes.fromhex('fac5c347cd9b0000')); patch(0x1de,'cdff25',bytes.fromhex('cd9600')); patch(0x8051,'cd4900',bytes.fromhex('cdf600'))
+patch(0x8054,'218899',bytes.fromhex('218299')); patch(0x805c,'21c899',bytes.fromhex('218b99')); patch(0x80dc,'fac0c7e601cb37c670ea00c03e38ea01c0',bytes.fromhex('0e03cdf800')); patch(0x8111,'2808',bytes.fromhex('1808')); patch(0x813b,'fac0c70fd0c32444',bytes.fromhex('fac0c73dc0c32444'))
+R[0x147]=3; R[0x149]=2
 lay(0x5800,bytes(C.oklass(a)<<4|C.bgklass(a) for a in range(0x18000,0x20000,16)))
 R[0x143]=0x80; R[0x148]=3
 x=0
