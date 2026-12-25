@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 10, CRC32 7686089C, 2026-12-24. File: `gargoyles-quest-dx.gbc`.
+Build 11, CRC32 F23BF6BC, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
 
@@ -8,6 +8,14 @@ The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of it
 Any Game Boy Color emulator (or a flash cartridge). If the picture is grey, the emulator is in Game Boy mode: set it to Game Boy Color or automatic.
 
 The game has no battery save. Use its passwords or the emulator's save states. Save states of another build may show old colours until the next screen loads.
+
+## New in build 11
+- Menus: the arrow in TALK / USE / LVL / CHK, all numbers of the level and item screen, the arrow and the block of the password screen, and the arrows of the dialogue boxes (go on, YES / NO), and the square round the chosen shot in the pause panel can be seen. They were black on black in every build before.
+- Pause panel: the icon has its own colours from the first moment.
+- The ending, after the last boss: the story and the last page are white paper with brown letters, every boss appears in the colours of his own place, and the burning city is grey with fire in its windows. Until build 10 all of it had the colours of the last boss's room; the tests had never reached it.
+- Title screen: when it flashes (every few seconds) the letters have no grey boxes behind them.
+- READY and GAME OVER are white letters on black. READY used to blink as a white bar.
+- When a scene fades to white or back, spikes before an open sky no longer get a dark or green box behind them. Look at the end of a battle in the cliff caves of the map.
 
 ## New in build 10
 - Characters that overlap no longer flicker through each other, in every stage. Firebrand is in front. When a screen line is overfull (more than ten sprites) they still take turns, as in the original: please report places where that is strong.
@@ -63,11 +71,16 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Natural play from power-on: opening, first stage and back to the village, 4 random players each build | no wrong cell, no forbidden write |
 | Firebrand and all four shot levels, 12,700 sprites in play | no blue outside the wings |
 | Overlapping characters that trade places, 556,000 pictures of all stages and arenas | in 2,575 pictures; build 9 10,030, the original 7,668 |
+| Towns, rooms and world map, 204,000 pictures of walking and talking | no flicker |
+| 130 changes of screen (doors, battles, defeat), and fades with spikes before the sky | no stray picture, no wrong colour |
+| Sprites that vanish into what is behind them, 540,000 pictures of stages, arenas, towns, menus, pause and ending | none; build 10 has the arrows, numbers and square |
+| 172 conversations and the exchange of vials, beside the original | same texts, no hidden arrow or number |
+| Opening, title, password entry, defeat and game over, and the whole ending, 22,000 pictures | no wrong cell, tile sets in the right order, moves as the original |
 | Holding on to the dead tree from both sides, still and shooting; standing on top of it | no blue; the picture stands still |
 | Flight past every enemy of 13 stages and every arena: poses with mixed colours (148 poses) | none; build 2 has 10 |
 | The same flight, last boss room included: 9,098 screens of background | no wrong cell |
 | 14 bosses and arena enemies killed by Firebrand's shots, beside the original | same course, no mixed colours |
-| Story, title and ending pages, 1,950 screens | no wrong cell |
+| Story and title pages, 1,950 screens | no wrong cell |
 | Spikes before the sky, 50,000 frames of flights around them | right from every side |
 | Fire in the windows, 1,200 frames in each stage that has it | pictures in order, nothing moves elsewhere |
 | Mesen, opening and first stage | same colours |

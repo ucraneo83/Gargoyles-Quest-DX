@@ -63,3 +63,10 @@ BUILDS
                               where a screen line has more than ten sprites they still take turns, as in the
                               original. Firebrand on a wall: the loose dots beside him are gone, a hand and
                               a foot hold the wall
+ 11   F23BF6BC   2026-12-25   menus: the arrow (TALK USE LVL CHK), the numbers of the level screen, the arrows of the
+                              dialogue boxes (go on, YES / NO), arrow and block of the password screen and the square round the chosen shot were black on black;
+                              the ending: every scene in the colours of its place (all had those of the last
+                              boss's room), the story and the last page on white paper, the burning city grey
+                              with fire in its windows; title: no grey boxes behind the letters when it
+                              flashes; READY and GAME OVER are white on black (READY blinked as a white bar);
+                              spikes before an open sky keep the sky behind them while a scene fades

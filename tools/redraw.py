@@ -29,6 +29,7 @@ def edge(t):
     for y,c in EDGE_.get(t,{}).items():
         for x in c: assert g[y,x]==3,(hex(t),y,x); g[y,x]=0
     return g
+FRAME=0x1ca40      # square round the chosen shot in the pause panel, loaded as sprite $94: black in the original, white here on the black panel
 def enc(g):
     o=bytearray()
     for r in g: o+=bytes([sum((int(v)&1)<<(7-i) for i,v in enumerate(r)),sum((int(v)>>1)<<(7-i) for i,v in enumerate(r))])
@@ -45,7 +46,7 @@ def hero(t):
         for x in range(8):
             if g[y,x]>=2: g[y,x]=3 if W[t](y,x) else 2
     return g
-RIM=0x1d380     # rim of the flames' hole, on one tree top of the first stage: the game draws it now before, now behind his feet, which blinks. Not shown in colour
+RIM=0x1d380     # rim of the flames' hole on one tree top of the first stage: drawn now before, now behind his feet, which blinks. Not shown in that tile set; elsewhere it is a corner of the digger's shots
 def picture(rows): return np.vstack([np.hstack([np.vstack([np.hstack([gfx(a),gfx(a+16)]),np.hstack([gfx(a+32),gfx(a+48)])]) for a in r]) for r in rows])
 BUILD=[[[0x1e400,0x1e440],[0x1e480,0x1e4c0]],[[0x1e500,0x1e540],[0x1e580,0x1e5c0]],[[0x1e200]],[[0x1e2c0]],[[0x1e680]]]
 IDX=lambda a:0x100+(a-0x1e000)//16      # the world tiles are loaded to 9000 from 1e000 on
@@ -155,7 +156,7 @@ def want():         # palette set -> {tile number of video bank 1: 16 bytes}
             if (t,n)==(0,0x22): continue
             on={int(v) if v>=128 else int(v)+256 for v in np.unique(region(t,n,sub))}      # only what stands on the map: some sets are loaded with tiles that are not used
             for v,a in tileset(t,n,sub).items():
-                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in [*HERO.values(),*EDGE.values()]) and w.get(v,b'')in(b'',enc(NEW[a])),(hex(a),v); w[v]=enc(NEW[a])
+                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in [*HERO.values(),*EDGE.values(),0x94]) and w.get(v,b'')in(b'',enc(NEW[a])),(hex(a),v); w[v]=enc(NEW[a])
     return _want
 def split():        # numbers with one content everywhere are written once at the start, the others with the tile set of the stage
     import collections; c=collections.defaultdict(set)
@@ -169,9 +170,11 @@ def extra():
     pals=dict(city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall)))      # the city: grey building in palette 5; its white spikes look the same in 0
     pals['tower']=cl(C.PLANT,num(1,lambda a:0x1ed40<=a<0x1ed80))      # a branch among the plants of the shore, before the sky, as first drawn
     assert num(0x22,lambda a:a in wall)==num(0,lambda a:a in wall)
+    sets=split()[1]
+    for n in('city','tower','forest','cave','temple','hollow','road'): sets.setdefault(n,{})[0xe8]=bytes(16) if n=='city' else enc(gfx(RIM))
     fw=[enc(q) for q in window()]       # the windows are written by src/fire.asm
-    return {n:b''.join(bytes([0x80+(v>>4),(v&15)<<4])+g for v,g in sorted(w.items()) if g not in fw)+b'\0'+pals.get(n,b'')+b'\0\0' for n,w in split()[1].items() if w or n in pals}
+    return {n:b''.join(bytes([0x80+(v>>4),(v&15)<<4])+g for v,g in sorted(w.items()) if g not in fw)+b'\0'+pals.get(n,b'')+b'\0\0' for n,w in sets.items() if w or n in pals}
 def table():
-    L=[(t,enc(hero(t))) for t in HERO.values()]+[(t,enc(edge(t))) for t in EDGE.values()]+[(0xe8,bytes(16))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
+    L=[(t,enc(hero(t))) for t in HERO.values()]+[(t,enc(edge(t))) for t in EDGE.values()]+[(0xe8,enc(gfx(RIM))),(0x94,enc(gfx(FRAME)*3))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
     assert len({t for t,_ in L})==len(L)
     return b''.join(bytes([0x80+(t>>4),(t&15)<<4])+g for t,g in L)+b'\0'

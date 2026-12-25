@@ -1,7 +1,13 @@
-; Bank 8, $5700: palettes that depend on the place. Some spikes hang before an open sky, others of the same tile are in the dark.
+; Bank 8, behind the lists: palettes that depend on the place. Some spikes hang before an open sky, others of the same tile are in the dark.
 ; The spike blocks listed in Places take a borrowed palette while they are on the screen (one whose own tiles cannot be there), which
-; gets the colours of the list. Bit 1 of hCGB: a palette is borrowed.
-Over:
+; gets the colours of the list, at the level of the fade. Bit 1 of hCGB: a palette is borrowed.
+Over:                   ; the spikes first, they need the most time
+    call Spikes
+    call Letters
+    call Ink
+    jp Cast
+
+Spikes:
     call Palettes
     ldh a,[hScene]
     ld hl,Places
@@ -20,7 +26,7 @@ Over:
     ldh a,[LY]
     sub 144             ; up to eleven blocks take almost four lines: only with time to spare, else in the next frame
     cp 3
-    ret nc
+    jp nc,.late
     ld a,[hl+]
     ld h,[hl]
     ld l,a
@@ -49,16 +55,24 @@ Over:
     ld a,[hl+]
     ld d,a              ; the spikes' own
     jr c,.own
-    ld a,[$c669]        ; in fades the spikes are as everywhere
-    cp $6c
-    jr z,.go
+    push hl
+    call Level
+    pop hl
+    jr nc,.go
 .own:
     ld e,d
+    xor a
 .go:
+    ld d,a
     ld a,e
     ldh [hEnd],a
-    push hl             ; the eight bytes of colours
-    ld de,8
+    ld e,d
+    ld d,0
+    push hl             ; colours: eight bytes for each level of a fade
+    add hl,de
+    pop de
+    push hl
+    ld hl,32
     add hl,de
     xor a
     ldh [hRow],a
@@ -152,6 +166,7 @@ Over:
     and 7
     cp 5
     jr z,.back
+.put:
     add a,a
     add a,a
     add a,a
@@ -174,4 +189,43 @@ Over:
 .none:
     ld a,1
     ldh [hCGB],a
+    ret
+.late:                  ; no time for the blocks, but in a fade all palettes were just written, the borrowed one with its owner's colours
+    cp 9
+    ret nc
+    ldh a,[hCGB]
+    cp 3
+    ret nz
+    ld a,[hl+]
+    ld h,[hl]
+    ld l,a
+    inc hl
+    ld a,[hl+]
+    and 7
+    ldh [hEnd],a
+    inc hl
+    push hl
+    call Level
+    pop hl
+    ret c
+    ld e,a
+    ld d,0
+    add hl,de
+    ldh a,[hEnd]
+    jr .put
+
+Level:                  ; a = 8 * step of the fade (0-3); carry: another change of colours
+    ld a,[$c669]
+    ld l,a
+    ld h,hi(LevelBg)
+    ld a,[hl]
+    ld l,a
+    and $3f
+    scf
+    ret nz
+    ld a,l
+    rrca
+    rrca
+    rrca
+    and $18
     ret

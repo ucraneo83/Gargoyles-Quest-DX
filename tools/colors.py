@@ -66,6 +66,7 @@ def setof(scene):
 # ---- sprite palettes: colours 1 (black in the original), 2, 3. 0-5 follow OBP0, 6-7 follow OBP1
 WHITE,RED,BLUE,FIRE,PINK,GREEN,BOSS,MIXED=range(8)
 OBJ=[(0x0f,0x10,0x30),(0x0f,0x16,0x26),(0x0f,0x12,0x31),(0x0f,0x27,0x38),(0x0f,0x14,0x35),(0x0f,0x1a,0x38),(0x0f,0x1c,0x3c),(0x0f,0x16,WING)]   # MIXED: his red arm and his wings, in one tile; nobody else uses it
+INK=(0x30,0x10,0x0f)      # palette 7 on the maps, title and password screen (src/ink.asm): what is a black sprite in the original
 OCLASS={}   # sprite tile by rom address
 def oput(c,s):
     for x in s.split():
@@ -80,7 +81,7 @@ fb(FIRE,'6a 70 71 72 77 78 79'); fb(RED,'cc cd ce'); fb(WHITE,'7a 7b 7c 7d 7e 7f
 oput(RED,'18800-1887f'); oput(PINK,'18880-188ff'); oput(FIRE,'18900-189ff'); oput(BLUE,'18a00-18a1f'); oput(FIRE,'18a20-18a5f'); oput(GREEN,'18a60-18a9f'); oput(WHITE,'18aa0-18aff')
 oput(GREEN,'18b00-18bff'); oput(FIRE,'18c00-18c5f'); oput(WHITE,'18c60-18caf'); oput(PINK,'18cb0-18d7f'); oput(BLUE,'18d80-18dff'); oput(GREEN,'18e00-18eff'); oput(FIRE,'18f00-18fff'); oput(PINK,'19000-190ff')
 oput(PINK,'1a800-1a9ff'); oput(BLUE,'1aa00-1aaff'); oput(GREEN,'1af00-1afff'); oput(PINK,'1b200-1b3ff'); oput(PINK,'1b400-1b6ff'); oput(FIRE,'1b700-1b8ff'); oput(GREEN,'1b900-1baff'); oput(RED,'1bb00-1bdff'); oput(FIRE,'1be00-1beff'); oput(GREEN,'1bf00-1bf8f'); oput(PINK,'1bf90-1bfff')
-oput(WHITE,'1cc00-1cc8f'); oput(FIRE,'1cc90-1ccff'); oput(FIRE,'1cd00-1cdff'); oput(WHITE,'1d000-1d0ff'); oput(BOSS,'1d100-1d2ff 1d600-1d6ff'); oput(FIRE,'1d300-1d38f'); oput(BLUE,'1d390-1d3ff'); oput(GREEN,'1d400-1d4ff'); oput(GREEN,'1d500-1d5ef'); oput(BLUE,'1d5f0-1d5ff')
+oput(WHITE|8,'1cc00-1cc8f'); oput(FIRE,'1cc90-1ccff'); oput(FIRE,'1cd00-1cdff'); oput(WHITE,'1d000-1d0ff'); oput(BOSS,'1d100-1d2ff 1d600-1d6ff'); oput(FIRE,'1d300-1d38f'); oput(BLUE,'1d390-1d3ff'); oput(GREEN,'1d400-1d4ff'); oput(GREEN,'1d500-1d5ef'); oput(BLUE,'1d5f0-1d5ff')
 oput(PINK,'1d700-1d7ff'); oput(FIRE,'1f800-1f83f'); oput(FIRE,'1f900-1f9ff')
 # people of the towns, whole characters (made from the animation tables)
 PEOPLE='080108110821083108410851086108710884089408a408b408c508d508e508f5090109110921093109410951096109710984099409a409b409c509d509e509f50a020a120a250a350a450a550a650a750a820a920aa00ab00ac30ad30ae30af30b020b120b250b350b450b550b650b750b820b920ba00bb00bc30bd30be30bf30c030c130c250c350c440c540c640c740c840c940ca40cb40cc40cd20ce40cf40d450d550d640d720d820d920da20db20dc20dd20de20df50e050e150e250e350e450e550e650e740e840e940ea40eb40ec40ed30ee30ef5'
@@ -101,9 +102,11 @@ oput(FIRE,'19380-193af')                    # torn edge of the story page: paper
 BAR={0x1c800+16*i:(ICON if i in(6,7,9) else 0) for i in range(16)}   # c8 is also the blink of READY and the middle of explosions
 BAR.update({0x1c900+16*i:(ICON if i<0x15 or 0x20<=i<0x24 else 0) for i in range(0x30)})   # items, lives; letters
 
+FLASH={('title',5):(0x30,0x16,0x0f,0x0f)}      # when the title flashes (its shades turned round) the letters stand on the red of the ground, not on grey boxes
+CLASS.update({0x1df40+16*i:0 for i in range(6)})      # CAPCOM on the last page: ink on paper as the other letters
 def oklass(a):          # as a sprite; +8 = the redrawn tile of video bank 1
     import redraw
-    return MIXED|8 if a in redraw.HERO else RED|8 if a in redraw.EDGE else WHITE|8 if a==redraw.RIM else OCLASS[a] if a in OCLASS else klass(a)&7
+    return MIXED|8 if a in redraw.HERO else RED|8 if a in redraw.EDGE else FIRE|8 if a==redraw.RIM else WHITE|8 if a==redraw.FRAME else OCLASS[a] if a in OCLASS else klass(a)&7
 def bgklass(a):
     import redraw
     return klass(a)|(8 if a in redraw.NEW else 0)

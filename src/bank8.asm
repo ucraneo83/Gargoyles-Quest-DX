@@ -175,10 +175,11 @@ Font:                   ; tiles $c0-$ff are letters and frames
     ldh [SVBK],a
     ld hl,$d0c0
     ld b,64
-    xor a
+    ld a,7              ; as sprites: white ink (src/ink.asm)
 .a: ld [hl+],a
     dec b
     jr nz,.a
+    xor a
     ld hl,$d1c0
     ld b,64
 .b: ld [hl+],a
@@ -608,9 +609,13 @@ SweepRow:               ; two map rows take the palettes of their tiles again: f
     ldh [hSweep],a
     cp 16
     jr c,.map
-    ld b,a              ; 20...16: window rows 0...9
-    ld a,20
-    sub b
+    ld hl,$d2f3         ; 20...16: window rows 0...9, two at a time, going on where it was: while tiles come in the count starts anew each time
+    ld a,[hl]
+    inc a
+    cp 5
+    jr c,.k
+    xor a
+.k: ld [hl],a
     ld l,a
     ld h,0
     add hl,hl
