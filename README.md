@@ -38,3 +38,6 @@ What changed, and the list of builds: [release/README.txt](release/README.txt).
 - `src/extra.asm` + `extra()` in `tools/redraw.py`: palettes and redrawn tiles for one tile set only (the city's grey wall, window frames).
 - Arenas ($19-$21): $DF2D = 1 gives the story fight ($21 = last boss), 0 a random encounter (3 line-ups each). Object type 6 = invisible marker that loads graphics.
 - Stage numbers $1F and $22 up do not exist in the game; $20 and $21 need $DF2D = 1.
+
+## License
+The code of this project is under the [MIT License](LICENSE). That does not cover the original game: Gargoyle's Quest, its graphics, characters and name belong to Capcom, also where they appear in the pictures and the patch. This is a fan project, not connected with Capcom.
