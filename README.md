@@ -18,6 +18,7 @@ Colour version of Gargoyle's Quest (GB) with the palettes of Gargoyle's Quest II
 - `src/cast.asm`: the scenes of the ending are loaded by lists of graphics, not as stages; the list tells the tile set.
 - `STRIP`, `GRIP` in `tools/redraw.py`: Firebrand on a wall.
 - `src/ink.asm`: white ink for black sprites on black boxes (maps, password screen). `test/t_ink.py` finds what cannot be seen in colour, `test/t_talk.py` talks to everybody, `test/t_pass.py` makes passwords and types them, `test/t_shots.py` tries the four shots on the scenery.
+- `src/wing.asm`: the lighter wings of the burning city, and the end of the lightning in the ending.
 - `src/extra.asm` + `extra()` in `tools/redraw.py`: palettes and redrawn tiles for one tile set only (the city's grey wall, window frames).
 - Arenas ($19-$21): $DF2D = 1 gives the story fight ($21 = last boss), 0 a random encounter (3 line-ups each). Object type 6 = invisible marker that loads graphics.
 - Stage numbers $1F and $22 up do not exist in the game; $20 and $21 need $DF2D = 1.

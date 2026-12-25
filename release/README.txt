@@ -71,5 +71,9 @@ BUILDS
                               flashes; READY and GAME OVER are white on black (READY blinked as a white bar);
                               spikes before an open sky keep the sky behind them while a scene fades
  12   B136DB15   2026-12-25   status bar: lost life is a white ring, not a red one with a blue middle; the
-                              pictures of the shots are red as the shots, Firebrand's has no blue in it; his wings are filled with a dark blue and their lines
+                              pictures of the shots are red as the shots, Firebrand's has no blue
+                              in it; his wings are filled with a dark blue and their lines
                               are black (it was the other way round)
+ 13   75E96C88   2026-12-25   burning city: Firebrand's wings a little lighter, before its grey bricks
+                              ending: FIREBRAND can be read (it was "_IR_BRAN_" in a white box) and the city
+                              keeps its colours after the lightning

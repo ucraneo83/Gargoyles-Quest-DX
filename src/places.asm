@@ -3,6 +3,7 @@
 ; gets the colours of the list, at the level of the fade. Bit 1 of hCGB: a palette is borrowed.
 Over:                   ; the spikes first, they need the most time
     call Spikes
+    call Wing
     call Letters
     call Ink
     jp Cast

@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 12, CRC32 B136DB15, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
+Build 13, CRC32 75E96C88, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. Only the colours are new: levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,10 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 13
+- Burning city only: Firebrand's wings are a little lighter, so that they stand out from the grey bricks.
+- Ending, last scene: after the lightning the box is black with FIREBRAND in white, as the names of the bosses, and the city keeps its colours.
 
 ## New in build 12
 - Status bar: lost life is a white ring, full life a red dot.

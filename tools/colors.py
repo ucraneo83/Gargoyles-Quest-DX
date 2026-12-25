@@ -3,7 +3,7 @@ NES=[0x666666,0x002A88,0x1412A7,0x3B00A4,0x5C007E,0x6E0040,0x6C0600,0x561D00,0x3
 0xADADAD,0x155FD9,0x4240FF,0x7527FE,0xA01ACC,0xB71E7B,0xB53120,0x994E00,0x6B6D00,0x388700,0x0C9300,0x008F32,0x007C8D,0,0,0,
 0xFFFEFF,0x64B0FF,0x9290FF,0xC676FF,0xF36AFF,0xFE6ECC,0xFE8170,0xEA9E22,0xBCBE00,0x88D800,0x5CE430,0x45E082,0x48CDDE,0x4F4F4F,0,0,
 0xFFFEFF,0xC0DFFF,0xD3D2FF,0xE8C8FF,0xFBC2FF,0xFEC4EA,0xFEC8C5,0xF7D8A5,0xE4E594,0xCFEF96,0xBDF4AB,0xB3F3CC,0xB5EBF2,0xB8B8B8,0,0]
-WING=0x40; rgb=lambda n:(76,98,130) if n==WING else (NES[n]>>16,NES[n]>>8&255,NES[n]&255)      # 40: not a colour of the NES: his wings, a quiet slate blue
+WING=0x40; WING2=0x41; rgb=lambda n:(76,98,130) if n==WING else (90,115,156) if n==WING2 else (NES[n]>>16,NES[n]>>8&255,NES[n]&255)      # 40: not a colour of the NES: his wings, a quiet slate blue; 41: a little lighter, before the grey bricks of the burning city (src/wing.asm)
 # ---- class (= palette number) of every tile, by the rom address of its 16x16 block; default 2
 FAR,ROCK,STONE,PLANT,SPIKE,DARK,ICON=1,2,3,4,5,6,7
 CLASS={}
@@ -103,6 +103,7 @@ BAR={0x1c800+16*i:(ICON if i in(7,9) else 0) for i in range(16)}  # c6, the empt
 BAR.update({0x1c900+16*i:(ICON if i<0x15 or 0x20<=i<0x24 else 0) for i in range(0x30)})   # items, lives; letters
 
 FLASH={('title',5):(0x30,0x16,0x0f,0x0f)}      # when the title flashes (its shades turned round) the letters stand on the red of the ground, not on grey boxes
+CLASS.update({0x1bf00+16*i:0 for i in range(4)})      # D E F G of FIREBRAND in the ending
 CLASS.update({0x1df40+16*i:0 for i in range(6)})      # CAPCOM on the last page: ink on paper as the other letters
 def oklass(a):          # as a sprite; +8 = the redrawn tile of video bank 1
     import redraw
