@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 18, CRC32 AA3C42E1, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
+Build 19, CRC32 E7B9E4CA, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,11 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 19
+- **Lava:** the ground that costs two points of life at one touch looks like it, red and orange and moving. It was purple on the roads, and blue like ice in two other stages. It always hurt; only the colours are new.
+- **Bridge stones over the lava** on the first roads are grey, as everywhere else, and no bridge has a black outline any more. They had the spikes' pink since build 16. They do not carry you, in the original neither.
+- The save of build 18 goes on working.
 
 ## New in build 18
 - **START and PASSWORD with an autosave there** ask first: YOUR AUTOSAVE WILL BE ERASED, NO or YES. NO is chosen at the beginning; START or A answers, B goes back. The save is still there until the new game's first change of place, so switching off before that keeps it.
@@ -161,6 +166,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Speed: the same inputs on build 16 and 17, six stages | the same in every picture |
 | Question before a new game: every button, NO, B, YES, for START and PASSWORD; no save, CONTINUE; colour and grey | as described; save whole |
 | Blocks of all stages (160): the spikes' colours on those that hurt, and on no other | no wrong one |
+| Lava on the roads and in both other stages, every step of its movement; the same tiles in stages 1 and 3 | lava only where it hurts |
 | Stone bridges in both stages: outline, stones, sky round and below | as they should be |
 | Autosave at the end of every stage (five ways out) | same place, spot, items, story and words |
 | Autosave from the last boss to THE END: continued from both saves on the way, after a defeat by him, and after THE END | the ending comes, as when played through |

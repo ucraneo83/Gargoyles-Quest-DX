@@ -6,6 +6,7 @@ Over:                   ; the spikes first, they need the most time
     call Wing
     call Letters
     call Ink
+    call Lava
     jp Cast
 
 Spikes:

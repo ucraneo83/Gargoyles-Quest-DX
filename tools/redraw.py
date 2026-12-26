@@ -223,9 +223,10 @@ def trunk(a):
     return q
 TREE={a:branch(a) for a in (0x1ec80,0x1ecc0,0x1ed40)}; TREE.update({a:trunk(a) for a in(0x1ec00,0x1ec40)})
 DOTS=[0x1fb00,0x19d00,0x19d80,0x19dc0,0x1e000,0x1e040,0x1e240,0x1e600,0x1e500,0x1e540,0x1e580,0x1e5c0,0x1e680,0x1e700,0x1e740,0x1e780,0x1e7c0]
-# the stone bridge of the third road (palette 6 there) and of the first stage: there in the light greys of the text's palette, whose fourth colour is white, so without its outline; the sky is black anyway
+# the stone bridge over the pits, on the roads (palette 6, light and dark changed round) and in the first stage (the light greys of the text's palette): without its black outline, the sky
+# of the stage right round the stones (wish of the user)
 BRIDGE=[0x1d000,0x1d010]
-NEW={a:g for a,(t,g) in PLACES.items()}; NEW.update(RAMP); NEW.update({a:np.array([0,1,3,2])[gfx(a)] for a in BRIDGE}); NEW.update(SPIKES); NEW.update(zip(WINDOW,window())); NEW.update({a+16*k:g[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for a,g in TREE.items() for k in range(4)})      # rom address of a tile -> how it is drawn in colour
+NEW={a:g for a,(t,g) in PLACES.items()}; NEW.update(RAMP); NEW.update({a:np.array([0,0,3,2])[gfx(a)] for a in BRIDGE}); NEW.update(SPIKES); NEW.update(zip(WINDOW,window())); NEW.update({a+16*k:g[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for a,g in TREE.items() for k in range(4)})      # rom address of a tile -> how it is drawn in colour
 for a in DOTS:
     _o=np.vstack([np.hstack([NEW.get(a+16*(2*r+c),gfx(a+16*(2*r+c))) for c in(0,1)]) for r in(0,1)]); _n=undot(_o)
     for k in range(4):
@@ -255,13 +256,15 @@ def extra():
     import colors as C; from gqmap import tileset
     num=lambda s,f:sorted(v for v,a in tileset(0,s).items() if v>=128 and a>=0x18000 and f(a))
     wall=[a+16*k for a in(0x1ea80,0x1eb00) for k in range(4)]; cl=lambda c,l:bytes([c,len(l)]+[v&255 for v in l])
-    pals=dict(city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall))+cl(8,num(0,lambda a:a in BRIDGE)))      # the city: grey building in palette 5; its white spikes look the same in 0
+    pals=dict(city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall))+cl(8,num(0,lambda a:a in BRIDGE))+cl(0,num(0,lambda a:0x1d020<=a<0x1d040)))      # the city: grey building in palette 5; its white spikes look the same in 0
     # a branch among the plants of the shore, before the sky, as first drawn. Only there (128, 2 = only before scene 2): the second half of that stage and the
     # room of the last boss have the same palettes and other things under these numbers, among them his right thigh, which was green until build 14
     pals['tower']=bytes([128,2])+cl(C.PLANT,num(1,lambda a:0x1ed40<=a<0x1ed80))
     n=num(0xd,lambda a:a in BRIDGE); assert len(n)==2
-    old=[{C.bgklass(tileset(0,q)[v]) for q in(6,7,0xa,0xb)} for v in n]; assert num(0xe,lambda a:a in BRIDGE)==n and old[0]==old[1] and len(old[0])==1,old
-    pals['road']=cl(6|8,n)+bytes([128,0xd])+cl(old[0].pop(),n)      # the first roads have other things under these numbers
+    deep=[v&255 for v,a in tileset(0,6).items() if 0x1ea80<=a<0x1eac0 and v>=256]; assert len(deep)==4 and all(deep==[v&255 for v,a in tileset(0,q).items() if 0x1ea80<=a<0x1eac0 and v>=256] for q in(7,0xa,0xb,0xd,0xe))      # the ground of the roads that costs two points: lava; the same tiles are a wall in the first stage
+    calm=[v&255 for v,a in tileset(0,3).items() if 0x1a6c0<=a<0x1a700]; assert len(calm)==4; pals['cave']=cl(C.DARK,calm)
+    assert num(0xe,lambda a:a in BRIDGE)==n      # the first roads load the bridge a little later, over something not shown (pink like the spikes there in builds 16 to 18)
+    pals['road']=cl(3,deep)+cl(6|8,n)
     assert num(0x22,lambda a:a in wall)==num(0,lambda a:a in wall)
     sets=split()[1]
     for n in('city','tower','forest','cave','temple','hollow','road'): sets.setdefault(n,{})[0xe8]=bytes(16) if n=='city' else enc(gfx(RIM))

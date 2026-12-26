@@ -117,3 +117,7 @@ BUILDS
                               him has its fingers and a dark border; his hand and foot are seen whole on
                               the wall; on the map, seen from the side: no loose dots at his leg
                               behind
+ 19   E7B9E4CA   2026-12-26   the ground that costs two points of life at once is lava: on the roads (it was
+                              purple) and in the two stages where it looked like blue ice; the stones of the
+                              bridge over it are grey on every road (pink on the first ones since build 16),
+                              without a black outline

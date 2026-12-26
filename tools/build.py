@@ -6,7 +6,7 @@ def patch(a,old,new):
     old=bytes.fromhex(old); assert ORG[a:a+len(old)]==old,hex(a); new=new+b'\0'*(len(old)-len(new)); assert len(new)==len(old); R[a:a+len(old)]=new
 src0=open('src/bank0.asm').read(); defs='\n'.join(l for l in src0.split('\n') if ' = ' in l.split(';')[0])
 code0,S=assemble(src0,0x9c2); assert 0x9c2+len(code0)<=0xb10,'bank 0 full: %x'%(0x9c2+len(code0))
-tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000,Redrawn=0x4000,Extra=0x7a00,Over=0x7d40,Cast=0x7cb0,Letters=0x7c20,EdgeTiles=0x57b0,Ink=0x7ba0,InkPal=0x7b80,Wing=0x7b40,WingPal=0x7b38,Fire=0x7f00-0x6b,Flames=0x7f00,ExtraTab=0x7a50)
+tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000,Redrawn=0x4000,Extra=0x7a00,Over=0x7d40,Cast=0x7cb0,Letters=0x7c20,EdgeTiles=0x57b0,Ink=0x7ba0,InkPal=0x7b80,Lava=0x7be1,LavaPal=0x7d20,Wing=0x7b40,WingPal=0x7b38,Fire=0x7f00-0x6b,Flames=0x7f00,ExtraTab=0x7a50)
 code8,S8=assemble(defs+'\n'+open('src/bank8.asm').read(),0x4000,{**tab,'MaskCall':S['MaskCall']}); assert S['CLH']==0x58; assert S8['LoaderEnd']-S8['Loader']==31,S8['LoaderEnd']-S8['Loader']
 j=lambda n,op=0xc3:bytes([op,S[n]&255,S[n]>>8])
 # the original interrupt body, for the mono machine: one absolute jump inside it has to move along
@@ -44,14 +44,15 @@ lay(0x5600,bytes(0x22 if 0x20<=i<0x27 else 0x45 for i in range(256)))
 import redraw; T1=redraw.table(); assert len(T1)<=0x4000; R[0x24000:0x24000+len(T1)]=T1       # bank 9, read once at the start (Loader)
 codeX,_=assemble(defs+'\n'+open('src/extra.asm').read(),0x7a00,{k:v for k,v in tab.items() if k not in('Extra','Fire','Flames')}); assert len(codeX)<=0x50 and len(C.ORDER)<=13
 X=redraw.extra(); at=0x7a50+2*len(C.ORDER); lay(0x7a00,codeX); lay(0x7a50,b'\0'*(2*len(C.ORDER)))
-done={}; low=0x4000+len(code8); page=0x5700; rest=0x5070      # rest: the scene table's end, there are no scenes after 64
-for n,b in sorted(X.items(),key=lambda z:-len(z[1])):        # sets with the same list share it
-    if b in done: pass
-    elif low+len(b)<=0x5000: done[b]=low; lay(low,b); low+=len(b)       # behind the code while there is room
-    elif page+len(b)<=tab['EdgeTiles']: done[b]=page; lay(page,b); page+=len(b)       # the free page before the tiles for letters.asm
-    elif rest+len(b)<=0x5100: done[b]=rest; lay(rest,b); rest+=len(b)
-    else: done[b]=at; lay(at,b); at+=len(b)
+done={}; gap=[[0x4000+len(code8),0x5000],[0x5700,tab['EdgeTiles']],[0x5070,0x5100]]      # behind the code; the free page before the tiles for letters.asm; the scene table's end (there are no scenes after 64)
+for n,b in sorted(X.items(),key=lambda z:-len(z[1])):        # sets with the same list share it; each goes where it fits best, or behind the table of lists
+    if b not in done:
+        g=min((g for g in gap if g[0]+len(b)<=g[1]),key=lambda g:g[1]-g[0],default=None)
+        if g: done[b]=g[0]; g[0]+=len(b)
+        else: done[b]=at; at+=len(b)
+        lay(done[b],b)
     lay(0x7a50+2*C.ORDER.index(n),bytes([done[b]&255,done[b]>>8]))
+low=gap[0][0]
 print('bank 1 tiles: %d bytes at the start, lists up to %04x and %04x'%(len(redraw.table()),low,at))
 assert at<=0x8000
 # places with a palette of their own (src/places.asm): the lists lie after the last tile set list
@@ -60,12 +61,14 @@ for lo,hi,maxrow,pal,cols,mask,recs in C.PLACES:
     heads+=bytes([lo,hi,(at+len(body))&255,(at+len(body))>>8]); body+=bytes([maxrow-1,pal,5|pal&8])+b''.join(col(x) for l in range(4) for x in lv([C.rgb(v) for v in cols],l))+b''.join(bytes([y,x,w,mask]) for y,x,w in recs)+b'\xff'
 lay(P0,heads+b'\xff'+body); at+=len(body); assert at<=tab['WingPal'],hex(at)
 lay(tab['WingPal'],b''.join(col(lv([(255,255,255),C.rgb(C.WING2),C.rgb(0x16),C.rgb(0x0f)],l)[3]) for l in range(4)))
-codeW,_=assemble(defs+'\n'+open('src/wing.asm').read(),tab['Wing'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink','Wing')}); assert tab['Wing']+len(codeW)<=tab['InkPal'],len(codeW); lay(tab['Wing'],codeW)
+codeW,_=assemble(defs+'\n'+open('src/wing.asm').read(),tab['Wing'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink','Wing','Lava')}); assert tab['Wing']+len(codeW)<=tab['InkPal'],len(codeW); lay(tab['Wing'],codeW)
 lay(tab['InkPal'],b''.join(col(x) for l in range(4) for x in (lambda k,a,b:lv([(255,255,255),b,a,k],l))(*map(C.rgb,C.INK))))
-codeI,_=assemble(defs+'\n'+open('src/ink.asm').read(),tab['Ink'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink')}); assert tab['Ink']+len(codeI)<=tab['Letters'],len(codeI); lay(tab['Ink'],codeI)
+codeI,_=assemble(defs+'\n'+open('src/ink.asm').read(),tab['Ink'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink','Lava')}); assert tab['Ink']+len(codeI)<=tab['Letters'],len(codeI); lay(tab['Ink'],codeI)
 lay(tab['EdgeTiles'],b''.join(redraw.enc(redraw.hero(t) if t in redraw.HERO.values() else redraw.edge(t)) for t in(0x42,0x44,0x45,0x48))); assert {t for t in [*redraw.HERO.values(),*redraw.EDGE.values()] if t<0x49}=={0x42,0x44,0x45,0x48}     # src/letters.asm puts back these
+assert tab['Ink']+len(codeI)<=tab['Lava'],len(codeI); codeV,_=assemble(defs+'\n'+open('src/lava.asm').read(),tab['Lava'],dict(LevelBg=tab['LevelBg'],LavaPal=tab['LavaPal'])); assert tab['Lava']+len(codeV)<=tab['Letters'],len(codeV); lay(tab['Lava'],codeV)
 codeL,_=assemble(defs+'\n'+open('src/letters.asm').read(),tab['Letters'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters')}); assert tab['Letters']+len(codeL)<=tab['Cast'],len(codeL); lay(tab['Letters'],codeL)
 codeC,_=assemble(defs+'\n'+open('src/cast.asm').read(),tab['Cast'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames')}); assert tab['Cast']+len(codeC)<=tab['Over'],len(codeC); lay(tab['Cast'],codeC)
+assert tab['Cast']+len(codeC)<=tab['LavaPal'],len(codeC); lay(tab['LavaPal'],b''.join(col(x) for l in range(4) for x in lv([C.rgb(v) for v in C.LAVA],l)))
 codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),tab['Over'],{**{k:v for k,v in tab.items() if k not in('Over','Fire','Flames')},'Palettes':S8['Palettes'],'Places':P0}); assert tab['Over']+len(codeP)<=tab['Fire'],len(codeP); lay(tab['Over'],codeP); at=tab['Over']+len(codeP)
 codeF,_=assemble(defs+'\n'+open('src/fire.asm').read(),tab['Fire'],{k:v for k,v in tab.items() if k!='Fire'}); assert len(codeF)<=0x6b,len(codeF); assert at<=tab['Fire'],hex(at); lay(tab['Fire'],codeF); lay(0x7f00,redraw.fire())
 # the autosave (src/save.asm), bank 10, and battery RAM. The ways to it lie in the gaps between the first routines of bank 0

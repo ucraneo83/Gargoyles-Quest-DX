@@ -1,4 +1,4 @@
-# the stone bridges (first stage, third road): the sky round and below them is the sky of the stage, their outline black, their body two greys, as seen on the screen. t_bridge.py rom [out.png]
+# the stone bridges (first stage, third road): the sky round and below them is the sky of the stage, no black outline (wish of the user), their body two greys, as seen on the screen. t_bridge.py rom [out.png]
 import sys; sys.path[:0]=["core","test","tools"]; from t_cling import *; import colors as C; from gqmap import gfx,region,tileset
 BR=(0x1d000,0x1d010); GREY=[C.rgb(c) for c in(0x2d,0x00,0x10)]
 def one(a):
@@ -10,7 +10,7 @@ def one(a):
         seen+=1; t=gfx(T[int(M[r,c])])
         for i in range(8):
             for j in range(8):
-                p=im[y+i,x+j]; v=t[i,j]; ok=close(p,sky) if v==0 else close(p,(0,0,0)) if v==1 else any(close(p,q) for q in GREY)
+                p=im[y+i,x+j]; v=t[i,j]; ok=close(p,sky) if v==0 else close(p,sky) if v==1 else any(close(p,q) for q in GREY)
                 if not ok: k=("sky","outline","dark","light")[v]; bad[k]=bad.get(k,0)+1
         for i in range(8,16):       # the empty tile below
             if y+i<120 and not close(im[y+i,x+4],sky): bad["below"]=bad.get("below",0)+1
@@ -19,6 +19,8 @@ def one(a):
     return "%x"%n,seen,bad,g.img()
 if __name__=="__main__":
     with ProcessPoolExecutor(2) as e: R=list(e.map(one,[(sys.argv[1],0xd,(0x1f0,0xc8)),(sys.argv[1],0,(0x420,0xd8))]))
+    # the first roads load the bridge a little later: grey there too (pink, the spikes' colours, in builds 16 to 18)
+    import colors as C; rom=open(sys.argv[1],"rb").read(); k=[rom[0x20000+0x1800+((a-0x18000)>>4)]&15 for a in BR]; k==[14,14] or R.append(("roads",99,{"class":k},R[0][3]))
     for n,s,b,_ in R: print("scene",n,"tiles",s,b or "ok")
     if len(sys.argv)>2: sheet([(n,i) for n,_,_,i in R],sys.argv[2],2,3)
     print("FAIL" if any(b or s<10 for _,s,b,_ in R) else "PASS")
