@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 14, CRC32 FEDCB123, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
+Build 15, CRC32 35BB35FC, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,22 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 15
+- **Enemies, bosses, townspeople and Firebrand on the map** no longer have a light line round them (the "trail" on their backs). Please look for a character that is hard to see now, or that lacks a piece. Shots, sparks and explosions keep it one shade darker, so that they are seen as well as before.
+- **Firebrand's legs** are the original's again in every pose, with a band round each ankle like the bracelets on his arms (build 14 had filled them with red). Only the light line outside him is gone, and the loose dots at hip and arm.
+- **Holding on to a wall:** what stands up behind his head is his raised arm with the bracelets, as in the original (build 14 had a big wing there); only a little of the wing is seen below it.
+- **Spitting fire at a wall:** the black shape below Firebrand is his other wing; it has the colour of his wings now.
+- **Townspeople** keep their colour when they turn to you: the ghosts stay white, the guards blue, the horned ones pink.
+- **Second stage:** the insect is pink when it flies too, as when it crawls.
+- **Boss of the third stage:** his wings are blue all the time (they changed to purple at every other flap). **Boss of the fourth stage:** all blue, no green part.
+- **After GAME OVER** the small arrow in the next conversation (press A to go on) can be seen; it was black on black since build 11.
+- **Pickups** (heart, jar, vial, extra life) have a dark red edge instead of a bright line round them; their size stays the same.
+- **Status bar and pause panel:** the life dots, the pictures of the shots and the small Firebrand are red only; they had an orange edge and orange specks.
+- **Title screen:** when it flashes, the logo is one picture; its three parts had different colours, with a frame round the lower one.
+- **Last boss:** his right thigh is gold like the rest of him (it was green), also in the ending. Second stage, second half: four tiles of the background that were green by the same mistake.
+- **Map:** the grey shadow at the right of the building, the statue and the caves is gone.
+- The save of build 14 goes on working.
 
 ## New in build 14
 - **Autosave.** Leave a stage, a town, a room or a battle of the map, switch off, switch on: CONTINUE stands on the title screen and brings you back to the place you had just reached, with vials, items, lives and deeds. Please try it in many places, and after bosses.
@@ -118,6 +134,12 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Autosave: 18 saves made in play (doors, battles), each continued on a second machine; a save cut off, a spoilt one, a defeat; colour and grey | same place, same spot, same items and music; the save before is used |
 | Autosave after every boss (14 bosses, 15 fights entered from towns, rooms, the map and stages): beaten, left, switched off, continued | same place, spot, items and story; the vials won are there once |
 | Autosave in Mesen: read, continued, saved again, continued again | right |
+| Fringe: every enemy, arena, town and room (83 places, 152 poses) | no tile shown with it |
+| Firebrand's 25 pictures: loose bits; anklets | none; in every pose |
+| 195 townspeople talked to from every side | none changes colour |
+| Bosses at the end of the third and fourth stage, fought for the first time by a test | one colour, no fringe |
+| Autosave at the end of every stage (five ways out) | same place, spot, items, story and words |
+| Autosave from the last boss to THE END: continued from both saves on the way, after a defeat by him, and after THE END | the ending comes, as when played through |
 | Mesen, opening and first stage | same colours |
 | On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then |
 

@@ -1,7 +1,8 @@
 # Firebrand and his shots, all levels: in play no hero or shot sprite tile may have the plain blue palette of the enemies; tiles with wing in them use palette 7, redrawn
 import sys,random; sys.path[:0]=['core','test','tools']; from gb import *; from warp import *; from gqmap import *; import redraw, colors as C
 IDX={}
-for a in list(range(0x1c000,0x1cc00,16))+[0x1d9e0,0x1d9f0]: IDX.setdefault(R[a:a+16],a)
+import fringe; M_,D_=fringe.load(),fringe.load(1)
+for a in list(range(0x1c000,0x1cc00,16))+[0x1d9e0,0x1d9f0]: IDX.setdefault(fringe.shown(a,M_,D_),a)      # as loaded: the edge of the shots is darker
 SHOT=[a for lo,hi in((0x1d9f0,0x1da00),(0x1cba0,0x1cbe0),(0x1c920,0x1c940),(0x1c9c0,0x1c9e0),(0x1c8e0,0x1c900),(0x1c960,0x1c980),(0x1ca00,0x1ca20),(0x1cbe0,0x1cc00)) for a in range(lo,hi,16)]
 RE={a:redraw.enc(redraw.hero(t)) for a,t in redraw.HERO.items()}; RE.update({a:redraw.enc(redraw.edge(t)) for a,t in redraw.EDGE.items()})
 ims=[]; bad=set(); n=0; shots=set()

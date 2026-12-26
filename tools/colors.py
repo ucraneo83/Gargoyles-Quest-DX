@@ -34,7 +34,7 @@ for _y in range(10):
         if _v<0x80: TITLE.setdefault(0x18000+16*_v,1 if _y<5 or _y==9 else 2 if _y<8 else 3)
 for _v in (0x71,0x72,0x73,0x74,0x75,0x77,0x0f): TITLE[0x18000+16*_v]=4
 # ---- background palettes: shade 0 (white in the original), 1, 2, 3 (black)
-TEXT=(0x0f,0x10,0x00,0x30); IC=(0x0f,0x26,0x27,0x16)
+TEXT=(0x0f,0x10,0x00,0x30); IC=(0x0f,0x26,0x06,0x16)      # the pictures of the status bar and the pause panel: reds only, as the shots themselves
 SETS=dict(
  title=[(0x30,0x10,0x00,0x07),(0x0f,0x16,0x06,0x12),(0x25,0x16,0x05,0x01),(0x38,0x16,0x06,0x01),(0x30,0x16,0x0f,0x0f),(0x30,0x10,0x0f,0x0f),(0x0f,0x38,0x27,0x0f),IC],   # 0: the story, brown ink on white paper; 5: the letters, 6: the edge of the page
  city =[TEXT,(0x0f,0x01,0x0c,0x0f),(0x37,0x27,0x17,0x0f),(0x10,0x00,0x0c,0x0f),(0x0f,0x09,0x19,0x0f),(0x0f,0x2d,0x00,0x0f),(0x27,0x00,0x06,0x0f),IC],
@@ -87,6 +87,8 @@ oput(PINK,'1d700-1d7ff'); oput(FIRE,'1f800-1f83f'); oput(FIRE,'1f900-1f9ff')
 PEOPLE='080108110821083108410851086108710884089408a408b408c508d508e508f5090109110921093109410951096109710984099409a409b409c509d509e509f50a020a120a250a350a450a550a650a750a820a920aa00ab00ac30ad30ae30af30b020b120b250b350b450b550b650b750b820b920ba00bb00bc30bd30be30bf30c030c130c250c350c440c540c640c740c840c940ca40cb40cc40cd20ce40cf40d450d550d640d720d820d920da20db20dc20dd20de20df50e050e150e250e350e450e550e650e740e840e940ea40eb40ec40ed30ee30ef5'
 for _i in range(0,len(PEOPLE),4): OCLASS[0x18000+16*int(PEOPLE[_i:_i+3],16)]=int(PEOPLE[_i+3])
 oput(PINK,'1d5f0'); oput(BOSS,'1d700-1d71f')
+# the people have pictures from the front, from behind and from the side: one person, one colour, whichever way he turns (test/t_people.py)
+oput(BLUE,'18a00-18a7f 18b00-18b7f'); oput(PINK,'18880-188ff 18980-189ff'); oput(WHITE,'18a80-18aff 18b80-18bff'); oput(FIRE,'18c00-18c5f 18d40-18d5f')
 oput(RED,'1d9e0-1d9ff 1cba0-1cbff 1c920-1c93f 1c9c0-1c9df 1c8e0-1c8ff 1c960-1c97f 1ca00-1ca1f')   # his shots, all levels
 oput(WHITE,'1aad0-1aaef')   # castle door
 # one character, one colour: seen by flying past every enemy and boss (test/t_foes.py)
@@ -98,11 +100,14 @@ oput(BLUE,'1bd50-1bdff 19000-190ff')        # the flying boss, blue in every pos
 oput(GREEN,'1d390-1d3af')                   # cap of the digger
 oput(FIRE,'1d7d0-1d7ff 1b2c0-1b2ef')        # head of the octopus; open pod
 oput(FIRE,'19380-193af')                    # torn edge of the story page: paper, as its margin (title set, 6)
+oput(PINK,'1bf40-1bf4f 1bf50-1bf5f 1bf60-1bf6f 1bf70-1bf7f 1bf80-1bf8f')      # the insect of the second stage, flying: pink as when it crawls
+oput(BLUE,'1af00-1af1f')      # the boss of the fourth stage: two tiles of him were green
+oput(BLUE,'1b200-1b2bf')      # the boss of the third stage: his wings were blue in one picture and purple in the next
 # status bar: background tiles c0-cf of the same set
 BAR={0x1c800+16*i:(ICON if i in(7,9) else 0) for i in range(16)}  # c6, the empty ring of a lost life: white, not to be taken for a full dot; c8 is also the blink of READY and the middle of explosions
 BAR.update({0x1c900+16*i:(ICON if i<0x15 or 0x20<=i<0x24 else 0) for i in range(0x30)})   # items, lives; letters
 
-FLASH={('title',5):(0x30,0x16,0x0f,0x0f)}      # when the title flashes (its shades turned round) the letters stand on the red of the ground, not on grey boxes
+FLASH={('title',5):(0x30,0x16,0x0f,0x0f),('title',2):(0x0f,0x16,0x06,0x30),('title',3):(0x0f,0x16,0x06,0x38)}      # when the title flashes (its shades turned round) the letters stand on the red of the ground, not on grey boxes; the wings are black and the ground dark red in all three parts of the picture, without a frame between them
 CLASS.update({0x1bf00+16*i:0 for i in range(4)})      # D E F G of FIREBRAND in the ending
 CLASS.update({0x1ef40+16*i:SPIKE for i in range(4)})     # second half of the burning city: the pale blocks under the ceiling, as the grey wall below them
 CLASS.update({0x1df40+16*i:0 for i in range(6)})      # CAPCOM on the last page: ink on paper as the other letters

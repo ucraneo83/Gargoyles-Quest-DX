@@ -52,13 +52,15 @@ def misc(a):
         for x,v in ((0x16,3),(0x17,0xff),(0x18,3),(0x19,7),(0x1a,1),(0x14,3)): g.wr(0xdf00+x,v)
         S=[("start",4),("",70),("right",4),("",20),("a",4),("",20),("start",4),("",60),("select",4),("",60)]*4
     elif k=="ending": g=START(rom,"21"); g.brk(-1); [g.wr(0xc200+q*256,0) for q in range(5,24)]; L.gb_setpc(g.p,0x3466); S=[("",9800)]
+    elif k=="defeat":      # the last life lost: GAME OVER, READY, and the talk that follows, whose arrow was black until build 14
+        g=BOOT(rom,1); warp(g,1,0,0,200); g.brk(-1); g.wr(0xdf02,0); g.wr(0xdf01,2); L.gb_setpc(g.p,0x570); g.run(400); g.wr(0xdf04,0); g.wr(0xdf17,0); g.wr(0xc3c5,1); g.wr(0x3000,1); g.brk(-1); L.gb_setpc(g.p,0x2558); S=[("",300)]+[("a",3),("",37)]*50
     else: g=GB(rom,1); S=[("",700),("start",5),("",200),("down",5),("",20),("start",5),("",170)]+[(b,5) if i%2==0 else ("",12) for i in range(80) for b in [["right","","a","","down","","a","","left","","down","","right","",'a',""][i%16]]]
     for b,c in S:
         for q in range(c): alive(g) if k[:5]=="pause" else 0; F.raw(g,1,b); W.see(g)
     return k,W.n,W.bad
 if __name__=="__main__":
     rom=sys.argv[1]; what=sys.argv[3] if len(sys.argv)>3 else "all"
-    A=[(misc,(rom,k)) for k in("ending","password","pause0","pause1","pause2","pause5")]+[(walk,(rom,x)) for x in TOWNS]
+    A=[(misc,(rom,k)) for k in("ending","password","defeat","pause0","pause1","pause2","pause5")]+[(walk,(rom,x)) for x in TOWNS]
     if what=="all": A+=[(fly,(1,rom,n,0,1)) for n in(5,4,1,2,3,0,6,8,0xa,0xc,0xd,0xf,0x11)]+[(fly,(0,rom,j,0,1)) for j in "19 1a 1b 1c 1d 1e 20 21".split()+["%x.%d"%(n,v) for n in range(0x19,0x1f) for v in range(3)]]
     with ProcessPoolExecutor(8) as e: Q=[x.result() for x in [e.submit(f,a) for f,a in A]]
     FINE={(0x1b4f0,4),(0x1b5c0,4),(0x1c700,1),(0x1aab0,2)}      # black fill inside a creature, on black

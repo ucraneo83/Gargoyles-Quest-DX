@@ -214,3 +214,10 @@ LcdOn:                  ; instead of ldh [LCDC],a: colour both maps while the sc
 .x: pop af
     ldh [LCDC],a
     ret
+
+MaskCall:               ; the routine of bank 11 (src/mask.asm); it puts the bank back itself
+    ld a,[$c3c5]
+    push af
+    ld a,11
+    call $00ef
+    jp $4000

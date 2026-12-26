@@ -22,6 +22,8 @@ WHAT CHANGED
     closed: use "Close Content", or set Settings > Saving > SaveRAM Autosave Interval.
   - A few tiles are redrawn for colour only (Firebrand's wing edge, map castles, trees, slopes, spikes and others); the grey
     version keeps the original drawings.
+  - The light line the original draws round its characters (white on white there) is left out in colour, where
+    it was a coloured fringe. Shots and explosions keep it, one shade darker.
   - The fire in the burning windows moves (only in colour; the original's stands still).
   - The game runs the GBC at double speed for the colour work, so heavy scenes may slow down less.
 
@@ -88,3 +90,14 @@ BUILDS
                               standing, walking, shooting, jumping and flying: his legs are solid; on a wall
                               his folded wing is there again; burning city, second half: the pale yellow
                               blocks under the ceiling are the grey of the wall
+ 15   35BB35FC   2026-12-25   no fringe round enemies, bosses, townspeople and the Firebrand of the map;
+                              Firebrand has his anklets again: his legs are the original's in every pose, no
+                              loose bits at his arms and hip; when he spits fire at a wall his other wing is
+                              seen below him; townspeople keep one colour whichever way they turn (white
+                              ghosts became yellow when they talked); the insect of the second stage is pink
+                              in every pose; boss of the third stage: his wings no longer change between
+                              blue and purple; boss of the fourth stage: no green part; pickups without a
+                              bright line; life dots and pictures of the pause panel without orange; title:
+                              no frame in the logo when it flashes; last boss: his right thigh is no longer
+                              green; after GAME OVER the arrow of the talk boxes can be seen again; map: no
+                              grey shadow beside the building, the statue and the caves

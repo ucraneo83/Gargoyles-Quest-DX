@@ -19,9 +19,15 @@ Letters:
     ld a,b
     jr z,.same
     ld [$d2f1],a
-    and a               ; the blank between the words, and of the blinking: black; else it is the middle of explosions, white
-    jr z,.w
+    and a               ; the blank between the words, and of the blinking: black; else it is the middle of explosions, white,
     ld a,8
+    jr nz,.w
+    ldh a,[hScene]      ; or on maps and in rooms the arrow of the talk box, in white ink (src/ink.asm)
+    sub $24
+    cp $3c
+    ld a,7
+    jr c,.w
+    xor a
 .w: ld [$d0c8],a
     ld a,1
     ldh [SVBK],a
@@ -51,8 +57,10 @@ Letters:
     ldh [SVBK],a
     bit 0,b
     ret z
-    ld a,[$c26a]        ; three tiles in each picture, all in turn, as long as the letters are there
+    ld a,[$c26a]        ; three tiles in each picture, all in turn, as long as the letters are there; not $49-$4b, these are pickups
     and 3
+    cp 3
+    ret z
     ld b,a
     add a,a
     add a,b

@@ -234,11 +234,18 @@ Chunk:                  ; hl = after a tile set entry: count|bank, vram page, so
     ld a,c
     and $f0
     ld b,a
+    push hl
+    push de
+    push bc
     ld a,2
     ldh [SVBK],a
     call Classes
     ld a,1
     ldh [SVBK],a
+    pop bc
+    pop de
+    pop hl
+    call MaskCall
     jp Extra
 
 Classes:                ; b tiles from number de take the classes at hl: high half as a sprite, low half as background

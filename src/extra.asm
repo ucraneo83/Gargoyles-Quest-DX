@@ -36,7 +36,14 @@ Extra:
 .d: ld a,[hl+]
     ld c,a
     ld a,[hl+]
-    and a
+    bit 7,c             ; 128, scene: what follows is for this scene only
+    jr z,.g
+    ld b,a
+    ldh a,[hScene]
+    cp b
+    jr nz,.e
+    jr .d
+.g: and a
     jr z,.e
     ld b,a
 .f: ld a,[hl+]

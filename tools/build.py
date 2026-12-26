@@ -7,7 +7,7 @@ def patch(a,old,new):
 src0=open('src/bank0.asm').read(); defs='\n'.join(l for l in src0.split('\n') if ' = ' in l.split(';')[0])
 code0,S=assemble(src0,0x9c2); assert 0x9c2+len(code0)<=0xb10,'bank 0 full: %x'%(0x9c2+len(code0))
 tab=dict(SceneSet=0x5000,LevelBg=0x5100,LevelOb0=0x5200,LevelOb1=0x5300,ObPal=0x5400,ClassTab=0x5800,Class5=0x5600,BgPal=0x6000,Redrawn=0x4000,Extra=0x7a00,Over=0x7d40,Cast=0x7cb0,Letters=0x7c20,EdgeTiles=0x57b0,Ink=0x7ba0,InkPal=0x7b80,Wing=0x7b40,WingPal=0x7b38,Fire=0x7f00-0x6b,Flames=0x7f00,ExtraTab=0x7a50)
-code8,S8=assemble(defs+'\n'+open('src/bank8.asm').read(),0x4000,tab); assert S['CLH']==0x58; assert S8['LoaderEnd']-S8['Loader']==31,S8['LoaderEnd']-S8['Loader']
+code8,S8=assemble(defs+'\n'+open('src/bank8.asm').read(),0x4000,{**tab,'MaskCall':S['MaskCall']}); assert S['CLH']==0x58; assert S8['LoaderEnd']-S8['Loader']==31,S8['LoaderEnd']-S8['Loader']
 j=lambda n,op=0xc3:bytes([op,S[n]&255,S[n]>>8])
 # the original interrupt body, for the mono machine: one absolute jump inside it has to move along
 body=bytearray(ORG[0x9c2:0xb10]); m=S8['VBlankMono']; d=m-0x9c2; k=0x9ef-0x9c2; assert body[k:k+3]==bytes.fromhex('c3950a'); t=0xa95+d; body[k+1:k+3]=bytes([t&255,t>>8]); body+=b'\xc9'
@@ -75,6 +75,10 @@ patch(0x76,'00'*11,bytes.fromhex('3e0aeac5c3ea0030c30040')); patch(0x96,'00'*10,
 patch(0x570,'fa06dfe601ea06df',bytes.fromhex('fac5c347cd9b0000')); patch(0x1de,'cdff25',bytes.fromhex('cd9600')); patch(0x8051,'cd4900',bytes.fromhex('cdf600'))
 patch(0x8054,'218899',bytes.fromhex('218299')); patch(0x805c,'21c899',bytes.fromhex('218b99')); patch(0x80dc,'fac0c7e601cb37c670ea00c03e38ea01c0',bytes.fromhex('0e03cdf800')); patch(0x8111,'2808',bytes.fromhex('1808')); patch(0x813b,'fac0c70fd0c32444',bytes.fromhex('fac0c73dc0c32444'))
 R[0x147]=3; R[0x149]=2
+# the fringe round the characters (src/mask.asm, tools/fringe.txt), bank 11
+import fringe; codeM,_=assemble(defs+'\n'+open('src/mask.asm').read(),0x4000,dict(Bases=0x57f0,Index=0x5800)); assert len(codeM)<=0x100,len(codeM)
+ix,bases,body=fringe.layout(); R[0x2c000:0x2c000+len(codeM)]=codeM; R[0x2c100:0x2c100+len(body)]=body; R[0x2d7f0:0x2d800]=bases; R[0x2d800:0x2e000]=ix; print('fringe masks end at %04x'%(0x4100+len(body)))
+patch(0x2021,'3e01ea9dc7c9',bytes.fromhex('3e01')+j('MaskCall')+b'\xc9'); patch(0x202b,'3e01ea9dc7eab0c7c9',bytes.fromhex('3e01eab0c7')+j('MaskCall')+b'\xc9')
 lay(0x5800,bytes(C.oklass(a)<<4|C.bgklass(a) for a in range(0x18000,0x20000,16)))
 R[0x143]=0x80; R[0x148]=3
 x=0
