@@ -6,7 +6,7 @@ You need your own copy of the original game. This repository only has the patch.
 
 1. Get the patch, `gargoyles-quest-dx.ips`, from the [latest release](https://github.com/ucraneo83/Gargoyles-Quest-DX/releases/latest).
 2. Check your ROM: "Gargoyle's Quest (USA, Europe)", 131,072 bytes, MD5 `63e3f5f4b90f17bdf6d2f2aed515e248`. Other versions will not work.
-3. Apply the patch with any IPS patcher and save the result as `gargoyles-quest-dx.gbc`. It must be 262,144 bytes, CRC32 `BB3791BE` (build 16).
+3. Apply the patch with any IPS patcher and save the result as `gargoyles-quest-dx.gbc`. It must be 262,144 bytes, CRC32 `E6E8106D` (build 17).
 4. Open it in a Game Boy Color emulator. On an original (grey) Game Boy it shows the original shades. It has not been tried on a real Game Boy Color yet.
 
 The game saves by itself when you leave a stage, a town, a room or a battle on the map; CONTINUE then appears on the title screen. There is one save, and a new game replaces it the first time it saves. In RetroArch use "Close Content" before you quit, or the save may not be written.
@@ -37,6 +37,7 @@ What changed, and the list of builds: [release/README.txt](release/README.txt).
 - `FIX`, `CLING` in `tools/redraw.py`: Firebrand's outline without the original's light halo, solid legs, the folded wing on a wall.
 - `src/mask.asm` (bank 11), `tools/fringe.py`, `tools/fringe.txt`: the light line round the characters is taken off their tiles as they are loaded, in colour only. `test/t_fringe.py` flies past everybody (and records the poses `fringe.py` works from); `test/t_people.py`: one person, one colour. `test/t_endboss.py`: the bosses of the third and fourth stage, who come by code of their own.
 - Firebrand's anklets look like holes in his legs: `test/t_limbs.py` fails when they are filled, and when a bit of him is loose or lies over the wall he holds on to.
+- `src/partner.asm` (bank 11), `PARTNER` in `tools/redraw.py`: where his arm and his folded wing share a tile, the arm has black and two reds and the wing comes as a second sprite behind it, added to the end of the list before every picture. `test/t_arms.py`.
 - `test/t_bridge.py`: the stone bridges have the sky of their stage round them.
 - `src/extra.asm` + `extra()` in `tools/redraw.py`: palettes and redrawn tiles for one tile set only (the city's grey wall, window frames).
 - Arenas ($19-$21): $DF2D = 1 gives the story fight ($21 = last boss), 0 a random encounter (3 line-ups each). Object type 6 = invisible marker that loads graphics.

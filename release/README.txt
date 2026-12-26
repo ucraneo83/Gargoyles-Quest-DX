@@ -106,3 +106,7 @@ BUILDS
                               both reds, no dots of his hand and foot over the rock; standing, walking and
                               shooting: no black dot below the tip of his wing; long step: no blue line at his
                               hip, both reds on the foot behind
+ 17   E6E8106D   2026-12-26   Firebrand's arms in both reds in every animation, as in the original: the arm
+                              beside his folded wing was one dark red (the wing keeps its blue, it is a sprite
+                              of its own behind the arm now); on a wall his raised arm goes from his head to his
+                              hand, it was two loose blocks before a black sky

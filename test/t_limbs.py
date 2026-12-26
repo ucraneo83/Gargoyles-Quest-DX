@@ -3,6 +3,7 @@
 import sys; sys.path[:0]=["core","test","tools"]; from sprites import *; import redraw, fringe
 rom=open(sys.argv[1],"rb").read(); T={}; p=0x24000        # bank 9: address (high, low), 16 bytes; 0 ends
 while rom[p]: T[(rom[p]&31)*16+(rom[p+1]>>4)]=rom[p+2:p+18]; p+=18
+for n in redraw.PARTNER.values(): T.pop(n,None)       # the wing's own tiles (test/t_arms.py): in bank 0 these numbers are other parts of him
 FB={0x40+i:0x1c000+16*i for i in range(0x90)}; WING=set(redraw.HERO.values())
 def dec(d): return np.array([[(d[2*y]>>(7-x)&1)|(d[2*y+1]>>(7-x)&1)<<1 for x in range(8)] for y in range(8)])
 # his anklets: a band (row, column of its dots) with black before and behind, in every pose; until build 14 the legs were filled with red. A band is no loose bit
@@ -17,6 +18,8 @@ if sum(int((dec(T[v])==3).sum()) for v in(0xb5,0xb6) if v in T and v in WING)<20
 for v in(0xb8,0xbb):
     g=dec(T[v]) if v in T else gfx(FB[v])
     if v in WING or int((g[2:5]>=2).sum())<{0xb8:9,0xbb:6}[v] or int((g[2:5]==3).sum())<1 or int((g[2:5]==2).sum())<4: gone.append('raised arm %02x'%v)
+# and it reaches his head, sideways (until build 16 it was two loose blocks before a black sky)
+if (dec(T[0xb7])[2:4,5:]<2).any() or (dec(T[0xb8])[2:4,:3]<2).any() or (dec(T[0xb9])[2,3:]<2).any() or (dec(T[0xb9])[1,4:]<2).any() or dec(T[0xaf])[2,5]: gone.append('arm not joined')
 # nothing of him ends as loose dots on the rock: the last column over the wall is empty, the one before it only outline (until build 15 there were bits of a hand and a foot)
 for v in(0x48,0x58):
     g=dec(T[v]) if v in T else gfx(FB[v])

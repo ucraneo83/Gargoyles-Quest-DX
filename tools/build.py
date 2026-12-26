@@ -78,7 +78,7 @@ patch(0x8054,'218899',bytes.fromhex('218299')); patch(0x805c,'21c899',bytes.from
 R[0x147]=3; R[0x149]=2
 # the fringe round the characters (src/mask.asm, tools/fringe.txt), bank 11
 import fringe; codeM,_=assemble(defs+'\n'+open('src/mask.asm').read(),0x4000,dict(Bases=0x57f0,Index=0x5800)); assert len(codeM)<=0x100,len(codeM)
-ix,bases,body=fringe.layout(); R[0x2c000:0x2c000+len(codeM)]=codeM; R[0x2c100:0x2c100+len(body)]=body; R[0x2d7f0:0x2d800]=bases; R[0x2d800:0x2e000]=ix; print('fringe masks end at %04x'%(0x4100+len(body)))
+ix,bases,body=fringe.layout(); R[0x2c000:0x2c000+len(codeM)]=codeM; R[0x2c100:0x2c100+len(body)]=body; R[0x2d7f0:0x2d800]=bases; R[0x2d800:0x2e000]=ix; assert 0x4100+len(body)<=0x4e00; codeN,_=assemble(defs+'\n'+open('src/partner.asm').read(),0x4e00,dict(Partner=0x4f00)); assert len(codeN)<=0x100,len(codeN); R[0x2ce00:0x2ce00+len(codeN)]=codeN; R[0x2cf00:0x2d000]=bytes(redraw.PARTNER.get(t,0) for t in range(256)); print('fringe masks end at %04x'%(0x4100+len(body)))
 patch(0x2021,'3e01ea9dc7c9',bytes.fromhex('3e01')+j('MaskCall')+b'\xc9'); patch(0x202b,'3e01ea9dc7eab0c7c9',bytes.fromhex('3e01eab0c7')+j('MaskCall')+b'\xc9')
 lay(0x5800,bytes(C.oklass(a)<<4|C.bgklass(a) for a in range(0x18000,0x20000,16)))
 R[0x143]=0x80; R[0x148]=3

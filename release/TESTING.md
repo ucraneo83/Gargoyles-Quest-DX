@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 16, CRC32 BB3791BE, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
+Build 17, CRC32 E6E8106D, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,12 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 17
+- **Firebrand's arms** have the light and the dark red in every animation, as the two greys of the original. Standing, walking and shooting, the arm beside his folded wing was one dark red.
+- **His folded wing** is a sprite of its own behind that arm now. Please look at it where many enemies are on the screen: on a very full line its lower part may be missing for a moment, never an enemy.
+- **On a wall** his raised arm goes sideways from his head to his hand, clinging and spitting fire. Before a black sky it was two loose blocks.
+- The save of build 16 goes on working. Start from power-on: a save state of an older build brings its old pictures back.
 
 ## New in build 16
 - **Stone bridge** (the road with the blue-purple sky, and the burning city): grey stones with the sky of the stage round and below them. It had a white outline on a black block.
@@ -144,6 +150,8 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Firebrand's 25 pictures: loose bits; anklets | none; in every pose |
 | 195 townspeople talked to from every side | none changes colour |
 | Bosses at the end of the third and fourth stage, fought for the first time by a test | one colour, no fringe |
+| Arms and wing, standing, walking, shooting, both directions, five stages: wing in its place behind each arm, none left over | every picture |
+| Speed: the same inputs on build 16 and 17, six stages | the same in every picture |
 | Stone bridges in both stages: outline, stones, sky round and below | as they should be |
 | Autosave at the end of every stage (five ways out) | same place, spot, items, story and words |
 | Autosave from the last boss to THE END: continued from both saves on the way, after a defeat by him, and after THE END | the ending comes, as when played through |

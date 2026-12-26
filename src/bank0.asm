@@ -80,12 +80,12 @@ FrameWait:              ; before the halt of $0090: give the sprites their palet
     ld a,9
     ld [$c003],a
     ld [$c007],a
-.y: ld a,[$c3c5]        ; is a line of the next picture overfull? (the interrupt restores the bank of $c3c5)
+.y: ld a,[$c3c5]        ; is a line of the next picture overfull? And the wing behind his arm: src/partner.asm (the interrupt restores the bank of $c3c5)
     push af
-    ld a,8
+    ld a,11
     ld [$c3c5],a
     ld [$3000],a
-    call $400c
+    call $4e00
     pop af
     ld [$c3c5],a
     ld [$3000],a
