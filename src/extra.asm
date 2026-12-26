@@ -36,12 +36,12 @@ Extra:
 .d: ld a,[hl+]
     ld c,a
     ld a,[hl+]
-    bit 7,c             ; 128, scene: what follows is for this scene only
+    bit 7,c             ; 128, scene: what follows is only for the scenes before this one
     jr z,.g
     ld b,a
     ldh a,[hScene]
     cp b
-    jr nz,.e
+    jr nc,.e
     jr .d
 .g: and a
     jr z,.e

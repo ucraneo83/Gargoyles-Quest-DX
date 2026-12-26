@@ -1,5 +1,5 @@
 # the first stage's tree: holding on to its trunk (both sides, still and shooting) nothing of him is blue; standing on its top nothing blinks and the
-# hole's rim (placed there by the game) is not seen. Nothing of him is an enemy's blue; of his wings only what shows below the raised arm and, when he spits fire, the other one below him; never over the wall.
+# hole's rim (placed there by the game) is not seen. Nothing of him is an enemy's blue; of his wings only the other one below him when he spits fire; never over the wall.
 # ceiling: the pale blocks of the second half are the grey of the wall. t_cling.py rom out.png
 import sys; sys.path[:0]=["core","test","tools"]; from route import *; from foes import put,lst
 import numpy as np
@@ -44,11 +44,13 @@ def job(a):
             x,y=G(g,0xc206)-G(g,0xc364),G(g,0xc203)-G(g,0xc362)
             for i in range(40):
                 yy,xx,t,at=o[i*4:i*4+4]
-                if abs(yy-16-y+4)<22 and abs(xx-8-x+4)<22 and 0x40<=t<0xc0 and (at&7==2 or at&7==7 and t not in(0xb8,0xbb,0xb5,0xb6)): bad.add("tile %02x palette %d"%(t,at&7))
+                if abs(yy-16-y+4)<22 and abs(xx-8-x+4)<22 and 0x40<=t<0xc0 and (at&7==2 or at&7==7 and t!=0xb6): bad.add("tile %02x palette %d"%(t,at&7))
         if same>4:
             im=np.array(g.img()).astype(int); q=im[max(0,y-34):y+6,max(0,x-34):x+34]; near=lambda c:(np.abs(q-np.array(c)).sum(-1)<=14); w=near((90,115,156)); red=near((181,49,32))|near((254,129,112))
-            if w.sum()<5: bad.add("wing of %d dots"%w.sum())
-            elif red.any():
+            if a==8:
+                if w.sum(): bad.add("blue while he clings")
+            elif w.sum()<5: bad.add("wing of %d dots"%w.sum())
+            if w.any() and red.any():
                 a,b=np.nonzero(w.any(0))[0],np.nonzero(red.any(0))[0]
                 if (a.max()>b.max() if what=="left" else a.min()<b.min()): bad.add("the wing is over the wall")
         if f in(58,62,63,66): ims.append((what+" %d"%f,g.img()))

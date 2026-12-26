@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 15, CRC32 35BB35FC, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
+Build 16, CRC32 BB3791BE, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -21,10 +21,16 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
 
+## New in build 16
+- **Stone bridge** (the road with the blue-purple sky, and the burning city): grey stones with the sky of the stage round and below them. It had a white outline on a black block.
+- **Holding on to a wall:** the raised arm has the light and the dark red of the rest of him; what is seen below it is black. His hand and foot end at the wall; until build 15 loose dots of them lay on the rock.
+- **Standing, walking, shooting:** no black dot hangs below the tip of his folded wing (seen only before a sky that is not black). In the longest step no blue line at his hip, and the foot behind has both reds.
+- The save of build 15 goes on working.
+
 ## New in build 15
 - **Enemies, bosses, townspeople and Firebrand on the map** no longer have a light line round them (the "trail" on their backs). Please look for a character that is hard to see now, or that lacks a piece. Shots, sparks and explosions keep it one shade darker, so that they are seen as well as before.
 - **Firebrand's legs** are the original's again in every pose, with a band round each ankle like the bracelets on his arms (build 14 had filled them with red). Only the light line outside him is gone, and the loose dots at hip and arm.
-- **Holding on to a wall:** what stands up behind his head is his raised arm with the bracelets, as in the original (build 14 had a big wing there); only a little of the wing is seen below it.
+- **Holding on to a wall:** what stands up behind his head is his raised arm with the bracelets, as in the original (build 14 had a big wing there).
 - **Spitting fire at a wall:** the black shape below Firebrand is his other wing; it has the colour of his wings now.
 - **Townspeople** keep their colour when they turn to you: the ghosts stay white, the guards blue, the horned ones pink.
 - **Second stage:** the insect is pink when it flies too, as when it crawls.
@@ -138,6 +144,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Firebrand's 25 pictures: loose bits; anklets | none; in every pose |
 | 195 townspeople talked to from every side | none changes colour |
 | Bosses at the end of the third and fourth stage, fought for the first time by a test | one colour, no fringe |
+| Stone bridges in both stages: outline, stones, sky round and below | as they should be |
 | Autosave at the end of every stage (five ways out) | same place, spot, items, story and words |
 | Autosave from the last boss to THE END: continued from both saves on the way, after a defeat by him, and after THE END | the ending comes, as when played through |
 | Mesen, opening and first stage | same colours |

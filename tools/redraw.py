@@ -8,7 +8,7 @@ from gqmap import gfx
 W={0x92:lambda y,x:x>=4, 0x95:lambda y,x:x>=5, 0x98:lambda y,x:x>=5,
    0x9b:lambda y,x:x>=6 or y==7, 0x8b:lambda y,x:y<=5 or x>=5, 0xbe:lambda y,x:y<=6 or x>=6,
    0x4e:lambda y,x:x>=6 or (y>=6 and x>=4), 0xa2:lambda y,x:y<=3 and x>=4, 0xa5:lambda y,x:y<=2 and x>=5 or y==3 and x>=2,
-   0xa8:lambda y,x:y==0 and x>=4 or y==1 and x>=3, 0x5e:lambda y,x:y<=2 and x>=(2,2,3)[y], 0xab:lambda y,x:y==0 and x>=3}    # b8 48 58 bb (holding on to a wall, his wings pressed flat on it) are not here: see STRIP
+   0xa8:lambda y,x:y==0 and x>=4 or y==1 and x>=3, 0x5e:lambda y,x:y<=2 and x>=(2,2,3)[y]}    # b8 48 58 bb (holding on to a wall, his wings pressed flat on it) are not here: see STRIP
 # top of the folded wing, standing and walking: the few middle dots between its edges looked like stray blue dots on the shoulder: black, and those of the shoulder red
 FOLD={0x82:[],0x85:[(7,0)],0x88:[(6,0),(7,0),(7,1)]}
 SH_=np.array([0x6c>>2*i&3 for i in range(4)])
@@ -17,10 +17,12 @@ HERO={0x1c000+16*(t-0x40):t for t in [*W,*FOLD,*WINGS]}
 # flying: the light outline of head, shoulder and arm lies on top of the wing and looked like red bleeding into it: those dots are left out (row, columns)
 EDGE_={0x8e:{5:[0],6:[1],7:[1,2]},0x9e:{0:[3,4,5],1:[6],**{y:[7] for y in range(2,8)}},0x45:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xb2:{3:[0],4:[1],5:[1],6:[2,3],7:[4,5]},
        0x42:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xae:{0:[6]},0x8f:{2:[7],3:[6],4:[5],5:[5],6:[4]},0xaf:{1:[0,1,2]}}
-# holding on to a wall: the wings pressed flat on it, a strip of loose dots beside him, are left out (row: first column)
-STRIP={0x48:{0:6,1:5,2:5,3:6,4:6,5:5,6:5,7:4},0x58:{0:4,1:5,2:5,3:5,4:4,5:4,6:4,7:4}}
+# holding on to a wall: the original draws the ends of his hand and foot over the wall, loose dots on the rock in colour (seen by the user). They end at the wall now, with
+# an outline, the band of the anklet before the foot. . nothing, # black, o red, * light red
+GRIP={0x48:["o#o*o#..","o#*#**#.","o#*#*o#.",None,None,None,None,None],
+      0x58:["o**###..","*#*#*o#.","o#*#*o#.","##o#oo#.",".######.","........","........","........"]}
+STRIP={0x48:{3:6,4:6,5:5,6:5,7:4}}      # and the strip of loose dots beside him goes (row: first column)
 # he wears anklets as he wears bracelets: a band between two black lines above each foot. They look like holes in the legs, and until build 14 they were filled: leave them
-GRIP={0x48:{1:{5:3,6:1,7:3},2:{5:2,6:1,7:2}},0x58:{1:{4:1,5:3,6:1},2:{4:1,5:3,6:1,7:2},3:{4:1,5:1,6:2,7:2},4:{5:2,6:3,7:3},5:{6:3,7:3}}}      # without it he would hang three dots beside the wall: a hand and a foot, with light toes, reach it
 # his outline: the original draws a light halo round him to part him from dark places. In colour its dots behind the head, behind the legs and between them were
 # loose red dots: they go (0 = nothing, 1 = black), and the legs, black with a few lights, are filled so that they join body and feet. tile: {(row, column): colour}
 def _f(zero="",black="",red=""): d={}; [d.__setitem__((int(q[0]),int(q[1])),v) for l,v in((zero,0),(black,1),(red,2)) for q in l.split()]; return d
@@ -32,12 +34,14 @@ FIX={0x81:_f(black="25 36 47"), 0x84:_f(black="24 35 37 46"), 0x87:_f(black="14 
      0xaa:_f("32 42 52 62"), 0xab:_f("15 26 36 46 56 65"),
      0x5d:_f("35 45 55 65"), 0x5e:_f("33 42 53 64"),                                # shooting
      0xae:_f("14 15 24 34 44 53 63 72"), 0x55:_f("14 24 34 44 53 63 72"),      # jumping, flying
-     0xb7:_f(black="27 37 46"), 0xb9:_f(black="24 25"), 0x57:_f("37"), 0x58:_f("40 50"), # on a wall
+     0xb7:_f(black="27 37 46"), 0xb9:_f(black="24 25"), 0x57:_f("37"), # on a wall
      }
 # hovering: only the light line outside goes
 FIX.update({0x51:_f("45 54 63 72"),0x52:_f("03 04 05 14 15 45 54 63 72")})
 # loose dots at hip, hand and arm
 FIX[0xa5].update(_f(black="22")); FIX.setdefault(0x96,{}).update(_f(red="37")); FIX.setdefault(0x4e,{}).update(_f(black="62 63"))
+# black dots hanging below the tip of the folded wing, to be seen before a sky that is not black; blue dots at his hip (shooting; the long step, whose back foot has both reds now)
+for t,z,b in((0xa2,"37",""),(0xa5,"17",""),(0xa8,"07",""),(0x5e,"26","03 04"),(0x9b,"74 75","70 71 72 73"),(0xab,"03 04","")): FIX.setdefault(t,{}).update(_f(z,b))
 # what is picked up (extra life, heart, jar, vial) blinks between two pictures, both with a light line round them. Without the line it would be a dot
 # smaller all round: the line becomes a dark red edge
 ITEMS={t:(a,i) for a,p in((0x17,((0x4b,0x59),(0x5a,0x5b))),(0x18,((0x64,0x65),(0x66,0x67))),(0x19,((0x6e,0x6f),(0x49,0x4a))),(0x1a,((0x68,0x69),(0x6c,0x6d)))) for i,l in enumerate(p) for t in l}
@@ -47,32 +51,26 @@ def item(t):
     for (y,x),(a,ty,tx) in o.items():
         if a==0x1c000+16*(t-0x40) and g[y,x]==3 and any(E[y+u,x+v] for u,v in F.N8): r[ty,tx]=2
     return r
-# holding on to a wall: what stands up behind his head is his right arm with the bracelets, not a wing (seen by the user); only the black gap below the arm shows the wing.
-# b8 clinging, bb spitting fire (o his arm, S wing, # black)
-CLING={0xb8:["........","######..","#oo#oo#.","#oo#oo#.","####oo#.","##SSS#..","##SS#...","#SSS#..."],
-       0xbb:["........","###.....","#oo#....","#oo#....","#oo#....","SS#.....","SSS#....","#SSS#..."]}
+# holding on to a wall: what stands up behind his head is his right arm with the bracelets, not a wing (seen by the user), in the two reds of the rest of him; so nothing in
+# these tiles can be blue, and the gap below the arm is black. b8 clinging, bb spitting fire, b5 the foot on the left when he spits fire
+ARM={0xb8:["........","######..","#**#o*#.","#oo#*o#.","####oo#.","######..","#####...","#####..."],
+     0xbb:["........","###.....","#o*#....","#oo#....","#oo#....","###.....","###.....","#####..."],
+     0xb5:["..#*o###","..#*o###","..######","..#o*o##","..#*oo#.","...###..","........","........"]}
 # spitting fire at the wall: the black shape below him, with a light rim, a rib and a tip, is his other wing (seen by the user): in the colours of the others, black and light
-# changed round. Left of it his foot with the anklet
-OTHER=dict(zip((0xb5,0xb6),zip(*[[l[k:k+8] for k in(0,8)] for l in (
-"..#oo##SSSS###oo",
-"..#oo##SSSSSSS##",
-"..#####SSSSSSS##",
-"..#ooo##SS##SSS#",
-"..#ooo#..SS##SS#",
-"...###.....SS##S",
-".............SSS",
-"................")])))
-EDGE={0x1c000+16*(t-0x40):t for t in [*EDGE_,*STRIP,*[t for t in [*FIX,*ITEMS] if t not in W and t not in FOLD and t not in WINGS]] if t not in(0xb8,0xbb)}
-HERO.update({0x1c000+16*(t-0x40):t for t in(*CLING,*OTHER)})
+# changed round (S wing)
+OTHER={0xb6:["SSS###oo","SSSSSS##","SSSSSS##","SS##SSS#",".SS##SS#","...SS##S",".....SSS","........"]}
+EDGE={0x1c000+16*(t-0x40):t for t in [*EDGE_,*GRIP,*ARM,*[t for t in [*FIX,*ITEMS] if t not in W and t not in FOLD and t not in WINGS]]}
+HERO.update({0x1c000+16*(t-0x40):t for t in OTHER})
 def fix(t,g):
     for (y,x),v in FIX.get(t,{}).items(): g[y,x]=v
     return g
 def edge(t):
     if t in ITEMS: return item(t)
+    if t in ARM: return np.array([['.#o*'.index(c) for c in l] for l in ARM[t]])
     g=gfx(0x1c000+16*(t-0x40)).copy()
     for y,c in STRIP.get(t,{}).items(): g[y,c:]=0
-    for y,r in GRIP.get(t,{}).items():
-        for x,c in r.items(): g[y,x]=c
+    for y,l in enumerate(GRIP.get(t,[])):
+        if l: g[y]=['.#o*'.index(c) for c in l]
     for y,c in EDGE_.get(t,{}).items():
         for x in c: assert g[y,x]==3,(hex(t),y,x); g[y,x]=0
     return fix(t,g)
@@ -83,7 +81,6 @@ def enc(g):
     return bytes(o)
 def hero(t):        # the wings the other way round (wish of the user): what is black in them has the colour, their light lines are black
     if t in OTHER: return np.array([['.#oS'.index(c) for c in l] for l in OTHER[t]])
-    if t in CLING: return np.array([['.#oS'.index(c) for c in l] for l in CLING[t]])
     g=lines(t)
     for y in range(8):
         for x in range(8):
@@ -211,12 +208,16 @@ def trunk(a):
     return q
 TREE={a:branch(a) for a in (0x1ec80,0x1ecc0,0x1ed40)}; TREE.update({a:trunk(a) for a in(0x1ec00,0x1ec40)})
 DOTS=[0x1fb00,0x19d00,0x19d80,0x19dc0,0x1e000,0x1e040,0x1e240,0x1e600,0x1e500,0x1e540,0x1e580,0x1e5c0,0x1e680,0x1e700,0x1e740,0x1e780,0x1e7c0]
-NEW={a:g for a,(t,g) in PLACES.items()}; NEW.update(SPIKES); NEW.update(zip(WINDOW,window())); NEW.update({a+16*k:g[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for a,g in TREE.items() for k in range(4)})      # rom address of a tile -> how it is drawn in colour
+# the stone bridge of the third road (palette 6 there) and of the first stage: there in the light greys of the text's palette, whose fourth colour is white, so without its outline; the sky is black anyway
+BRIDGE=[0x1d000,0x1d010]
+NEW={a:g for a,(t,g) in PLACES.items()}; NEW.update({a:np.array([0,1,3,2])[gfx(a)] for a in BRIDGE}); NEW.update(SPIKES); NEW.update(zip(WINDOW,window())); NEW.update({a+16*k:g[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for a,g in TREE.items() for k in range(4)})      # rom address of a tile -> how it is drawn in colour
 for a in DOTS:
     _o=np.vstack([np.hstack([NEW.get(a+16*(2*r+c),gfx(a+16*(2*r+c))) for c in(0,1)]) for r in(0,1)]); _n=undot(_o)
     for k in range(4):
         g=_n[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8]
         if a+16*k in NEW or (g!=gfx(a+16*k)).any(): NEW[a+16*k]=g
+def now(a,t,n):     # the bridge has no outline in the first stage
+    return np.where(gfx(a)==1,0,gfx(a)) if a in BRIDGE and (t,n)==(0,0) else NEW[a]
 _want=None
 def want():         # palette set -> {tile number of video bank 1: 16 bytes}
     global _want
@@ -228,7 +229,7 @@ def want():         # palette set -> {tile number of video bank 1: 16 bytes}
             if (t,n)==(0,0x22): continue
             on={int(v) if v>=128 else int(v)+256 for v in np.unique(region(t,n,sub))}      # only what stands on the map: some sets are loaded with tiles that are not used
             for v,a in tileset(t,n,sub).items():
-                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in [*HERO.values(),*EDGE.values(),0x94]) and w.get(v,b'')in(b'',enc(NEW[a])),(hex(a),v); w[v]=enc(NEW[a])
+                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in [*HERO.values(),*EDGE.values(),0x94]) and w.get(v,b'')in(b'',enc(now(a,t,n))),(hex(a),v); w[v]=enc(now(a,t,n))
     return _want
 def split():        # numbers with one content everywhere are written once at the start, the others with the tile set of the stage
     import collections; c=collections.defaultdict(set)
@@ -239,10 +240,13 @@ def extra():
     import colors as C; from gqmap import tileset
     num=lambda s,f:sorted(v for v,a in tileset(0,s).items() if v>=128 and a>=0x18000 and f(a))
     wall=[a+16*k for a in(0x1ea80,0x1eb00) for k in range(4)]; cl=lambda c,l:bytes([c,len(l)]+[v&255 for v in l])
-    pals=dict(city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall)))      # the city: grey building in palette 5; its white spikes look the same in 0
-    # a branch among the plants of the shore, before the sky, as first drawn. Only there (128 = only in the scene that follows): the second half of that stage and the
+    pals=dict(city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall))+cl(8,num(0,lambda a:a in BRIDGE)))      # the city: grey building in palette 5; its white spikes look the same in 0
+    # a branch among the plants of the shore, before the sky, as first drawn. Only there (128, 2 = only before scene 2): the second half of that stage and the
     # room of the last boss have the same palettes and other things under these numbers, among them his right thigh, which was green until build 14
-    pals['tower']=bytes([128,1])+cl(C.PLANT,num(1,lambda a:0x1ed40<=a<0x1ed80))
+    pals['tower']=bytes([128,2])+cl(C.PLANT,num(1,lambda a:0x1ed40<=a<0x1ed80))
+    n=num(0xd,lambda a:a in BRIDGE); assert len(n)==2
+    old=[{C.bgklass(tileset(0,q)[v]) for q in(6,7,0xa,0xb)} for v in n]; assert num(0xe,lambda a:a in BRIDGE)==n and old[0]==old[1] and len(old[0])==1,old
+    pals['road']=cl(6|8,n)+bytes([128,0xd])+cl(old[0].pop(),n)      # the first roads have other things under these numbers
     assert num(0x22,lambda a:a in wall)==num(0,lambda a:a in wall)
     sets=split()[1]
     for n in('city','tower','forest','cave','temple','hollow','road'): sets.setdefault(n,{})[0xe8]=bytes(16) if n=='city' else enc(gfx(RIM))

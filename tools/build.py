@@ -44,11 +44,12 @@ lay(0x5600,bytes(0x22 if 0x20<=i<0x27 else 0x45 for i in range(256)))
 import redraw; T1=redraw.table(); assert len(T1)<=0x4000; R[0x24000:0x24000+len(T1)]=T1       # bank 9, read once at the start (Loader)
 codeX,_=assemble(defs+'\n'+open('src/extra.asm').read(),0x7a00,{k:v for k,v in tab.items() if k not in('Extra','Fire','Flames')}); assert len(codeX)<=0x50 and len(C.ORDER)<=13
 X=redraw.extra(); at=0x7a50+2*len(C.ORDER); lay(0x7a00,codeX); lay(0x7a50,b'\0'*(2*len(C.ORDER)))
-done={}; low=0x4000+len(code8); page=0x5700
+done={}; low=0x4000+len(code8); page=0x5700; rest=0x5070      # rest: the scene table's end, there are no scenes after 64
 for n,b in sorted(X.items(),key=lambda z:-len(z[1])):        # sets with the same list share it
     if b in done: pass
     elif low+len(b)<=0x5000: done[b]=low; lay(low,b); low+=len(b)       # behind the code while there is room
-    elif page+len(b)<=0x5800: done[b]=page; lay(page,b); page+=len(b)       # the free page before the class table
+    elif page+len(b)<=tab['EdgeTiles']: done[b]=page; lay(page,b); page+=len(b)       # the free page before the tiles for letters.asm
+    elif rest+len(b)<=0x5100: done[b]=rest; lay(rest,b); rest+=len(b)
     else: done[b]=at; lay(at,b); at+=len(b)
     lay(0x7a50+2*C.ORDER.index(n),bytes([done[b]&255,done[b]>>8]))
 print('bank 1 tiles: %d bytes at the start, lists up to %04x and %04x'%(len(redraw.table()),low,at))
@@ -89,4 +90,5 @@ s=sum(R)&0xffff; p=0x3ff00
 while s: v=min(s,255); assert R[p]==255; R[p]-=v; s-=v; p-=1
 assert sum(R)&0xffff==0
 out=sys.argv[1] if len(sys.argv)>1 else 'build/gq-dx.gb'; os.makedirs(os.path.dirname(out) or '.',exist_ok=True); open(out,'wb').write(R)
+for n,b in X.items(): p=R[B+0x7a50+2*C.ORDER.index(n)]|R[B+0x7a51+2*C.ORDER.index(n)]<<8; assert bytes(R[B+p:B+p+len(b)])==b,'the list of %s at %04x is overwritten'%(n,p)
 import zlib; print(out,len(R),'crc32 %08X'%zlib.crc32(R),'bank0 free',0xb10-0x9c2-len(code0),'bank8 code',len(code8))

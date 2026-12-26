@@ -101,3 +101,8 @@ BUILDS
                               no frame in the logo when it flashes; last boss: his right thigh is no longer
                               green; after GAME OVER the arrow of the talk boxes can be seen again; map: no
                               grey shadow beside the building, the statue and the caves
+ 16   BB3791BE   2026-12-25   stone bridge of the third road and of the burning city: black outline and the sky
+                              round it (it had a white outline on black); Firebrand on a wall: raised arm in
+                              both reds, no dots of his hand and foot over the rock; standing, walking and
+                              shooting: no black dot below the tip of his wing; long step: no blue line at his
+                              hip, both reds on the foot behind
