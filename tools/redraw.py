@@ -20,18 +20,17 @@ PLAIN=[0xa5,0xa8]      # no blue but for one dot: no partner
 HERO={0x1c000+16*(t-0x40):t for t in [*W,*FOLD,*WINGS] if t not in PARTNER and t not in PLAIN}
 # flying: the light outline of head, shoulder and arm lies on top of the wing and looked like red bleeding into it: those dots are left out (row, columns)
 EDGE_={0x8e:{5:[0],6:[1],7:[1,2]},0x9e:{0:[3,4,5],1:[6],**{y:[7] for y in range(2,8)}},0x45:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xb2:{3:[0],4:[1],5:[1],6:[2,3],7:[4,5]},
-       0x42:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xae:{0:[6]},0x8f:{2:[7],3:[6],4:[5],5:[5],6:[4]},0xaf:{1:[0,1,2]}}
-# holding on to a wall: the original draws the ends of his hand and foot over the wall, loose dots on the rock in colour (seen by the user). They end at the wall now, with
-# an outline, the band of the anklet before the foot. . nothing, # black, o red, * light red
-GRIP={0x48:["o#o*o#..","o#*#**#.","o#*#*o#.",None,None,None,None,None],
-      0x58:["o**###..","*#*#*o#.","o#*#*o#.","##o#oo#.",".######.","........","........","........"]}
-STRIP={0x48:{3:6,4:6,5:5,6:5,7:4}}      # and the strip of loose dots beside him goes (row: first column)
+       0x42:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xae:{0:[6]},0x8f:{2:[7],3:[6],4:[5],5:[5],6:[4],7:[4]},0xaf:{1:[0,1,2]}}
+# holding on to a wall: his hand and his foot are pressed flat on it, tall and one dot deep, with a black line between them and wrist and ankle: dot for dot as in the original, but
+# for the light line round him (LINE). Build 15 showed only some of their dots, which looked like dirt on the rock, build 16 none of them; the user missed them
+LINE={0x48:[(5,5),(5,6),(6,5),(6,7),(7,4),(7,5)],0x58:[(4,0),(5,0)]}
+GRIP=[0x48,0x58]
 # he wears anklets as he wears bracelets: a band between two black lines above each foot. They look like holes in the legs, and until build 14 they were filled: leave them
 # his outline: the original draws a light halo round him to part him from dark places. In colour its dots behind the head, behind the legs and between them were
 # loose red dots: they go (0 = nothing, 1 = black), and the legs, black with a few lights, are filled so that they join body and feet. tile: {(row, column): colour}
 def _f(zero="",black="",red=""): d={}; [d.__setitem__((int(q[0]),int(q[1])),v) for l,v in((zero,0),(black,1),(red,2)) for q in l.split()]; return d
 FIX={0x81:_f(black="25 36 47"), 0x84:_f(black="24 35 37 46"), 0x87:_f(black="14 25 27 36"), 0x8a:_f(black="14 25 27 36"), 0x8d:_f(black="45 56 67"), 0xb1:_f(black="25 36 47"),
-     0xaf:_f("23 25",black="34 36 45 47"), 0x44:_f(black="06 07"),
+     0xaf:_f("23 25 36",black="34 45 47"), 0x44:_f(black="06 07"),
      0xa1:_f("45 55 65 75"), 0xa2:_f("43 53 54 65 76"),                      # standing
      0xa5:_f("41 51 61 72"),                                                  # walking
      0xa8:_f("22 32 42 52 61"),
@@ -46,8 +45,12 @@ FIX.update({0x51:_f("45 54 63 72"),0x52:_f("03 04 05 14 15 45 54 63 72")})
 FIX[0xa5].update(_f(black="22")); FIX.setdefault(0x96,{}).update(_f(red="37")); FIX.setdefault(0x4e,{}).update(_f(black="62 63"))
 # black dots hanging below the tip of the folded wing, to be seen before a sky that is not black; blue dots at his hip (shooting; the long step, whose back foot has both reds now)
 for t,z,b in((0xa2,"37",""),(0xa5,"17",""),(0xa8,"07",""),(0x5e,"26","03 04"),(0x9b,"74 75","70 71 72 73"),(0xab,"03 04","")): FIX.setdefault(t,{}).update(_f(z,b))
-# on a wall, before a black sky, his raised arm was two loose blocks: it goes on sideways to his head, behind which it comes out (in the original its black outline stands before white)
-FIX.setdefault(0xb7,{}).update({(2,5):3,(2,6):3,(2,7):3,(3,5):2,(3,6):2,(3,7):2}); FIX.setdefault(0xb9,{}).update({**{(0,x):1 for x in range(3,8)},(1,3):1,**{(1,x):3 for x in range(4,8)},**{(2,x):2 for x in range(3,8)}})      # spitting fire: the tile of his head lies over the rest
+# on a wall: his raised arm begins two dots behind his head, as in the original, and a thin line goes down from it to his shoulder (the elbow, not the light line round him; build
+# 17 had drawn the arm on to the head, too long). Its black lines are the bracelet, a band between two of them: none may be closed (seen by the user)
+FIX.setdefault(0xb7,{}).update({(2,7):2,(3,7):3,(4,6):2})
+FIX.setdefault(0xb9,{}).update({**{(2,x):1 for x in range(1,5)},(2,5):3,(2,6):3,(2,7):3,(3,4):1,(3,5):1,(3,6):3,(3,7):2})      # spitting fire: the tile of his head lies over the rest
+# the dot before his face (0x8f) goes; shooting on the ground it joins two dots of his hand, there the tile below has it
+FIX.setdefault(0xbc,{}).update({(7,4):3})
 # what is picked up (extra life, heart, jar, vial) blinks between two pictures, both with a light line round them. Without the line it would be a dot
 # smaller all round: the line becomes a dark red edge
 ITEMS={t:(a,i) for a,p in((0x17,((0x4b,0x59),(0x5a,0x5b))),(0x18,((0x64,0x65),(0x66,0x67))),(0x19,((0x6e,0x6f),(0x49,0x4a))),(0x1a,((0x68,0x69),(0x6c,0x6d)))) for i,l in enumerate(p) for t in l}
@@ -59,12 +62,12 @@ def item(t):
     return r
 # holding on to a wall: what stands up behind his head is his right arm with the bracelets, not a wing (seen by the user), in the two reds of the rest of him; so nothing in
 # these tiles can be blue, and the gap below the arm is black. b8 clinging, bb spitting fire, b5 the foot on the left when he spits fire
-ARM={0xb8:["........","######..","***#o*#.","ooo#*o#.","####oo#.","######..","#####...","#####..."],
-     0xbb:["##......","####....","#o*#....","#oo#....","#oo#....","###.....","###.....","#####..."],
+ARM={0xb8:["........","######..","#**#o*#.","#oo#*o#.","*###oo#.","*#####.#","o####.#o","#####.#*"],
+     0xbb:["........","###.....","#*o#....","#oo#....","#oo#....","###....#","###...#o","#####.#*"],
      0xb5:["..#*o###","..#*o###","..######","..#o*o##","..#*oo#.","...###..","........","........"]}
-# spitting fire at the wall: the black shape below him, with a light rim, a rib and a tip, is his other wing (seen by the user): in the colours of the others, black and light
-# changed round (S wing)
-OTHER={0xb6:["SSS###oo","SSSSSS##","SSSSSS##","SS##SSS#",".SS##SS#","...SS##S",".....SSS","........"]}
+# spitting fire at the wall: the black shape below him is his other wing (seen by the user), in the colours of the others: black is blue, its light lines are black, never red (wish of the
+# user). Dot for dot from the original (until build 17 the rib stood one dot too far to the right), with a black border where the original has the white sky or a light line round it
+OTHER={0xb6:["SSS###oo","SSSSSS##","#SSSSS##","S##SSS#.","#SS##SS#",".##SS##S","...##SSS",".....###"]}
 EDGE={0x1c000+16*(t-0x40):t for t in [*EDGE_,*GRIP,*ARM,*PARTNER,*PLAIN,*[t for t in [*FIX,*ITEMS] if t not in W and t not in FOLD and t not in WINGS]]}
 HERO.update({0x1c000+16*(t-0x40):t for t in OTHER})
 def fix(t,g):
@@ -76,9 +79,7 @@ def edge(t):
         h,g=hero(t),gfx(0x1c000+16*(t-0x40)); return np.where((h==0)|(h==3)&(t in PARTNER),0,np.where((h==1)|(h==3),1,np.where(g>=2,g,2)))
     if t in ARM: return np.array([['.#o*'.index(c) for c in l] for l in ARM[t]])
     g=gfx(0x1c000+16*(t-0x40)).copy()
-    for y,c in STRIP.get(t,{}).items(): g[y,c:]=0
-    for y,l in enumerate(GRIP.get(t,[])):
-        if l: g[y]=['.#o*'.index(c) for c in l]
+    for y,x in LINE.get(t,[]): g[y,x]=0
     for y,c in EDGE_.get(t,{}).items():
         for x in c: assert g[y,x]==3,(hex(t),y,x); g[y,x]=0
     return fix(t,g)
@@ -149,6 +150,12 @@ def slope(a):
         if 0<=y<16 and 0<=x<16 and not out[y,x] and K[y,x]!=3: out[y,x]=True; todo+=[(y+1,x),(y-1,x),(y,x+1),(y,x-1)]
     assert 60<out.sum()<140,(hex(a),out.sum()); q[out]=[i for i in range(4) if 0x6c>>2*i&3==3][0]; return q
 for a in (0x1ea40,0x1ebc0): _q=slope(a); [PLACES.__setitem__(a+16*k,(0x100+(a-0x1e800)//16+k,_q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8])) for k in range(4)]
+# slope of the fifth stage: the corner above it is the wall behind, black
+def ramp():
+    p=picture([[0x19500]]); q=p.copy()
+    for y,w in enumerate((11,10,10,9,9,8,7,6,5,4,3,2,1,0,0,0)): q[y,:w]=1
+    return q
+_q=ramp(); RAMP={0x19500+16*k:_q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for k in range(4)}
 # burning windows: the lights of the frame (two outer dots) are grey, not the colour of the fire. Their tile numbers belong to other redrawn tiles elsewhere,
 # so these tiles are written when their stage is loaded (src/extra.asm), and the others again when theirs is
 WINDOW=[0x1ee80+16*k for k in range(4)]
@@ -218,7 +225,7 @@ TREE={a:branch(a) for a in (0x1ec80,0x1ecc0,0x1ed40)}; TREE.update({a:trunk(a) f
 DOTS=[0x1fb00,0x19d00,0x19d80,0x19dc0,0x1e000,0x1e040,0x1e240,0x1e600,0x1e500,0x1e540,0x1e580,0x1e5c0,0x1e680,0x1e700,0x1e740,0x1e780,0x1e7c0]
 # the stone bridge of the third road (palette 6 there) and of the first stage: there in the light greys of the text's palette, whose fourth colour is white, so without its outline; the sky is black anyway
 BRIDGE=[0x1d000,0x1d010]
-NEW={a:g for a,(t,g) in PLACES.items()}; NEW.update({a:np.array([0,1,3,2])[gfx(a)] for a in BRIDGE}); NEW.update(SPIKES); NEW.update(zip(WINDOW,window())); NEW.update({a+16*k:g[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for a,g in TREE.items() for k in range(4)})      # rom address of a tile -> how it is drawn in colour
+NEW={a:g for a,(t,g) in PLACES.items()}; NEW.update(RAMP); NEW.update({a:np.array([0,1,3,2])[gfx(a)] for a in BRIDGE}); NEW.update(SPIKES); NEW.update(zip(WINDOW,window())); NEW.update({a+16*k:g[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for a,g in TREE.items() for k in range(4)})      # rom address of a tile -> how it is drawn in colour
 for a in DOTS:
     _o=np.vstack([np.hstack([NEW.get(a+16*(2*r+c),gfx(a+16*(2*r+c))) for c in(0,1)]) for r in(0,1)]); _n=undot(_o)
     for k in range(4):
@@ -265,3 +272,5 @@ def table():
     L=[(n,enc(np.where(hero(t)==3,3,0))) for t,n in PARTNER.items()]+[(t,enc(hero(t))) for t in HERO.values()]+[(t,enc(edge(t))) for t in EDGE.values()]+[(0xe8,enc(gfx(RIM))),(0x94,enc(gfx(FRAME)*3))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
     assert len({t for t,_ in L})==len(L)
     return b''.join(bytes([0x80+(t>>4),(t&15)<<4])+g for t,g in L)+b'\0'
+def letter_v():     # a V in the title's letters (they have none), for the question before a new game
+    return enc(np.array([[int(c) for c in l] for l in "00022000 20222202 20322302 22022022 22300322 22200222 22222222 22222222".split()]))

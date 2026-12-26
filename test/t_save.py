@@ -71,10 +71,10 @@ def job(a):
     h=on(rom,md,cut); ok(item(h)=="CONTINUE","cut off: no CONTINUE"); go(h,"start",5); go(h,"",400); ok(h.rd(0xdf18)==15,"cut off: vials %d"%h.rd(0xdf18))
     cut[(1-nw)*0x400+0x100]^=4; h=on(rom,md,cut); ok(item(h)=="START" and rows(h)[0]!=CONT,"spoilt: CONTINUE offered")
     h=on(rom,md,s0); go(h,"",5400); go(h,"start",5); go(h,"",200); ok(rows(h)[0]==CONT,"CONTINUE gone after the story"); 
-    # PASSWORD with a save: the entry screen, and back by START leads to the title again
-    h=on(rom,md,s0); go(h,"right",5); go(h,"",12); ok(item(h)=="PASSWORD","right from CONTINUE: "+item(h)); go(h,"start",5); go(h,"",200); ok(h.rd(0xdf00)==0x25,"no entry screen"); I.append(("password",h.img()))
-    # a new game with a save
-    h=on(rom,md,s0); go(h,"down",5); go(h,"",12); go(h,"start",5); go(h,"",400); ok(h.rd(0xdf18)==0 and h.rd(0xdf03)==7,"new game")
+    # PASSWORD with a save asks first (test/t_warn.py): YES; the entry screen, and back by START leads to the title again
+    h=on(rom,md,s0); go(h,"right",5); go(h,"",12); ok(item(h)=="PASSWORD","right from CONTINUE: "+item(h)); go(h,"start",5); ok(h.rd(0xdf00)==0x24 and h.rd(0xc7c0)==6,"PASSWORD does not ask"); go(h,"",20); go(h,"right",5); go(h,"",12); go(h,"start",5); go(h,"",200); ok(h.rd(0xdf00)==0x25,"no entry screen"); I.append(("password",h.img()))
+    # a new game with a save, after YES
+    h=on(rom,md,s0); go(h,"down",5); go(h,"",12); go(h,"start",5); ok(h.rd(0xdf00)==0x24 and h.rd(0xc7c0)==4,"START does not ask"); go(h,"",20); go(h,"right",5); go(h,"",12); go(h,"start",5); go(h,"",400); ok(h.rd(0xdf18)==0 and h.rd(0xdf03)==7,"new game")
     ok(sram(h)==s0,"a new game wrote at once")
     return "colour" if md else "grey",n,bad,I
 if __name__=="__main__":

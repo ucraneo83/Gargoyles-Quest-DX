@@ -117,7 +117,13 @@ def shots(P):       # shots, sparks and bursts would be too small without their 
             for b in same[R[a:a+16]]:
                 if b not in B: D.setdefault(b,[255]*8)[y]&=~(0x80>>x)
     return D
-def load(low=0): return {int(l[0],16):bytes.fromhex(l[1]) for l in (l.split() for l in open(HERE+'/fringe.txt') if l[0]!='#') if (len(l)>2)==bool(low)}
+# Firebrand on the map from the side: dots of the line in the gap between his leg and his wing, shut in on nearly every side, and a black one hanging from the wing's tip (seen by the user)
+MORE={0x18940:[(4,4)],0x18950:[(3,3),(4,5)],0x18970:[(4,4),(4,5),(5,4),(5,5)]}
+def load(low=0):
+    M={int(l[0],16):bytes.fromhex(l[1]) for l in (l.split() for l in open(HERE+'/fringe.txt') if l[0]!='#') if (len(l)>2)==bool(low)}
+    for a,z in MORE.items():
+        if not low: b=bytearray(M[a]); [b.__setitem__(y,b[y]&~(0x80>>x)) for y,x in z]; M[a]=bytes(b)
+    return M
 def shown(a,M,D):   # the 16 bytes of a tile as they are loaded
     b=R[a:a+16]; m=M.get(a,b'\xff'*8); d=D.get(a,b'\xff'*8); return bytes(b[i]&m[i//2]&(d[i//2] if i%2==0 else 255) for i in range(16))
 def layout():       # index (2048 bytes, as the class table), bases of its 8 pages, masks: for bank 11, masks from $4100

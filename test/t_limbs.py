@@ -3,32 +3,44 @@
 import sys; sys.path[:0]=["core","test","tools"]; from sprites import *; import redraw, fringe
 rom=open(sys.argv[1],"rb").read(); T={}; p=0x24000        # bank 9: address (high, low), 16 bytes; 0 ends
 while rom[p]: T[(rom[p]&31)*16+(rom[p+1]>>4)]=rom[p+2:p+18]; p+=18
+dec_=lambda d:np.array([[(d[2*y]>>(7-x)&1)|(d[2*y+1]>>(7-x)&1)<<1 for x in range(8)] for y in range(8)])
+UN={t:dec_(T[n]) for t,n in redraw.PARTNER.items() if n in T}
 for n in redraw.PARTNER.values(): T.pop(n,None)       # the wing's own tiles (test/t_arms.py): in bank 0 these numbers are other parts of him
 FB={0x40+i:0x1c000+16*i for i in range(0x90)}; WING=set(redraw.HERO.values())
 def dec(d): return np.array([[(d[2*y]>>(7-x)&1)|(d[2*y+1]>>(7-x)&1)<<1 for x in range(8)] for y in range(8)])
 # his anklets: a band (row, column of its dots) with black before and behind, in every pose; until build 14 the legs were filled with red. A band is no loose bit
-BAND={0xa1:[(5,2),(5,3)],0xa2:[(5,0),(5,1)],0xa4:[(5,2),(5,3),(5,6),(5,7)],0xa7:[(3,6)],0xa8:[(3,0),(5,0)],0xaa:[(2,1),(3,0)],0xab:[(3,2)],0x5d:[(5,2),(5,3)],0x5e:[(5,0),(5,1)],0x51:[(4,0),(5,1)],0xac:[(4,7)],0x53:[(4,7)],0x58:[(1,2),(2,2)]}
+BAND={0xa1:[(5,2),(5,3)],0xa2:[(5,0),(5,1)],0xa4:[(5,2),(5,3),(5,6),(5,7)],0xa7:[(3,6)],0xa8:[(3,0),(5,0)],0xaa:[(2,1),(3,0)],0xab:[(3,2)],0x5d:[(5,2),(5,3)],0x5e:[(5,0),(5,1)],0x51:[(4,0),(5,1)],0xac:[(4,7)],0x53:[(4,7)],0x58:[(1,5),(2,5)]}
 gone=[]
 for v,z in BAND.items():
     g=dec(T[v]) if v in T else gfx(FB[v]); b=lambda y,x:not(0<=y<8 and 0<=x<8) or g[y][x]==1
     if any(g[y][x]<2 or not any(b(y+u,x+w) and b(y-u,x-w) for u,w in((1,0),(0,1),(1,1),(1,-1))) for y,x in z) and any(g[y][x]<2 or not(b(y-1,x) and b(y+1,x) or b(y,x-1) and b(y,x+1) or b(y-1,x-1) and b(y+1,x+1) or b(y-1,x+1) and b(y+1,x-1)) for y,x in z): gone.append('%02x'%v)
-# spitting fire at the wall: the shape below him is his other wing (palette 7, colour 3), not a black leg
-if sum(int((dec(T[v])==3).sum()) for v in(0xb5,0xb6) if v in T and v in WING)<20: gone.append('other wing')
+# spitting fire at the wall: the shape below him is his other wing (palette 7, colour 3), with its form: black in the original is wing, its light lines are black, none is red,
+# and no blue dot touches the sky but at the tile's edge
+g,o=dec(T[0xb6]),gfx(FB[0xb6]); z=[(y,x) for y in range(8) for x in range(8) if g[y][x]==3 and any(0<=y+a<8 and 0<=x+b<8 and g[y+a][x+b]==0 for a,b in((1,0),(-1,0),(0,1),(0,-1)))]
+if 0xb6 not in WING or (g==3).sum()<20 or (g[1:]==2).any() or (dec(T[0xb5])[:3,6:]>1).any(): gone.append('other wing')
+if z or any(o[y][x]==1 and g[y][x]!=3 for y in range(2,7) for x in range(7)) or any(o[y][x]>1 and g[y][x]!=1 for y in range(1,7) for x in range(8)): gone.append('other wing: form %s'%z)
+# a light dot alone before his face, spitting fire and shooting (the line round him)
+if dec(T[0x8f])[7,4]: gone.append('dot before the face')
 # clinging: behind his head stands his raised arm with the bracelets, in both reds (dark only until build 15); no wing over it (until build 14)
 for v in(0xb8,0xbb):
     g=dec(T[v]) if v in T else gfx(FB[v])
     if v in WING or int((g[2:5]>=2).sum())<{0xb8:9,0xbb:6}[v] or int((g[2:5]==3).sum())<1 or int((g[2:5]==2).sum())<4: gone.append('raised arm %02x'%v)
-# and it reaches his head, sideways (until build 16 it was two loose blocks before a black sky)
-if (dec(T[0xb7])[2:4,5:]<2).any() or (dec(T[0xb8])[2:4,:3]<2).any() or (dec(T[0xb9])[2,3:]<2).any() or (dec(T[0xb9])[1,4:]<2).any() or dec(T[0xaf])[2,5]: gone.append('arm not joined')
-# nothing of him ends as loose dots on the rock: the last column over the wall is empty, the one before it only outline (until build 15 there were bits of a hand and a foot)
-for v in(0x48,0x58):
-    g=dec(T[v]) if v in T else gfx(FB[v])
-    if g[:,7].any() or (g[:,6]>1).any(): gone.append('dots on the wall %02x'%v)
+# as long as in the original: it begins two dots behind his head, and the thin line of the elbow goes down to his shoulder (build 17: on to the head, build 16: loose blocks)
+g=lambda v:dec(T[v]); a,b,c,d=g(0xb7),g(0xb8),g(0xb9),g(0xbb); o,q,z=gfx(FB[0xb7]),gfx(FB[0xb8]),gfx(FB[0xbb])
+if (a[2:5,5:]!=o[2:5,5:]).any() or (b[4:7,0]!=q[4:7,0]).any() or (c[2,5:]<2).any() or (c[2,1:5]>1).any() or (c[3,6:]<2).any() or g(0xaf)[2,5] or g(0xaf)[3,6]: gone.append('raised arm: length')
+# his bracelet on that arm: every black line across it, and what is between them, dot for dot as in the original
+if (b[2:4,:7]!=q[2:4,:7]).any() or (b[4,1:7]!=q[4,1:7]).any() or (d[2:5,:4]!=z[2:5,:4]).any(): gone.append('raised arm: bracelet')
+# his hand and foot flat on the wall, each whole with its black line: the last two columns as in the original, but for the light line between them (build 15 had some of their dots,
+# build 16 and 17 none)
+for v,no in((0x48,{(5,6),(6,5),(6,7)}),(0x58,set())):
+    g,o=dec(T[v]),gfx(FB[v])
+    if any(g[y][x]!=(0 if (y,x) in no else o[y][x]) for y in range(8) for x in(6,7)): gone.append('hand or foot on the wall %02x'%v)
+if any(dec(T[v])[5:,7].tolist()!=[1,2,3] for v in(0xb8,0xbb)): gone.append('fingers on the wall')
 # below the tip of the folded wing hung a black dot, seen before a sky that is not black; at his hip in the long step a blue line
 for v,z in{0xa2:(3,7),0xa5:(1,7),0xa8:(0,7),0x5e:(2,6)}.items():
     if dec(T[v])[z]: gone.append('dot below the wing %02x'%v)
 if (dec(T[0x9b])[7]==3).any() or (dec(T[0x5e])[0,3:5]==3).any() or 0xab in WING: gone.append('blue at the hip')
-LEG={v:{y for y,x in z} for v,z in BAND.items()}; LEG.update({**{v:set(range(8)) for v in(0x48,0xb8,0xb9,0xbb)},0xa7:{1,2,3,4,5},0xa8:{3,4,5},0x50:{3,4,5},0x51:{3,4,5,6},0x52:{2,3,4,5,6},0xa5:{5},0x57:{1,2},0xad:{4,5},0xb5:{1,2,3},0xb6:{2},0x54:{4,5}})
+LEG={v:{y for y,x in z} for v,z in BAND.items()}; LEG.update({**{v:set(range(8)) for v in(0x48,0x58,0xb8,0xb9,0xbb)},0xb7:{2,3,4},0xa7:{1,2,3,4,5},0xa8:{3,4,5},0x50:{3,4,5},0x51:{3,4,5,6},0x52:{2,3,4,5,6},0xa5:{5},0x57:{1,2},0xad:{4,5},0xb5:{1,2,3},0xb6:{2},0x54:{4,5}})
 bad=0; n=0
 for a in range(0,10):
     for i,f in enumerate(anim(a)[:8]):

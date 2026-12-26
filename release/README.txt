@@ -110,3 +110,10 @@ BUILDS
                               beside his folded wing was one dark red (the wing keeps its blue, it is a sprite
                               of its own behind the arm now); on a wall his raised arm goes from his head to his
                               hand, it was two loose blocks before a black sky
+ 18   AA3C42E1   2026-12-26   START and PASSWORD ask first when there is an autosave, which the game they begin
+                              would write over (NO, YES); slopes to walk on in the second and fifth stage have the colour of
+                              the ground, no longer that of the spikes; Firebrand on a wall: his raised arm is
+                              the original's, dot for dot, with its bracelet; spitting fire there, the wing below
+                              him has its fingers and a dark border; his hand and foot are seen whole on
+                              the wall; on the map, seen from the side: no loose dots at his leg
+                              behind

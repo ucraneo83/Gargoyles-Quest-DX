@@ -17,7 +17,9 @@ Entry:
     jp z,Load
     dec a
     jp z,Draw
-    jp Menu
+    dec a
+    jp z,Menu
+    jp Ask
 
 Save:                   ; from 0:0570
     ld a,[$df06]        ; what stood there
@@ -224,7 +226,7 @@ Draw:                   ; from 2:4051, screen off: the fill that stood there; th
     call .c
     ld hl,U             ; the letter the title's writing lacks but for the narrow one of U.S.A.
     ld de,$8af0
-    ld c,16
+    ld c,32             ; and the V, tile $b0
     call .c
     ldh a,[hCGB]
     and a
@@ -233,6 +235,7 @@ Draw:                   ; from 2:4051, screen off: the fill that stood there; th
     ldh [SVBK],a
     ld a,[$d18d]
     ld [$d1af],a
+    ld [$d1b0],a
     ld a,1
     ldh [SVBK],a
 .x: pop de
@@ -244,7 +247,19 @@ Draw:                   ; from 2:4051, screen off: the fill that stood there; th
     jr nz,.c
     ret
 
-Menu:                   ; from 2:40dc, every picture. START and PASSWORD in one row (wish of the user), CONTINUE below them. $c7c0: 0 START, 1 PASSWORD, 3 CONTINUE
+Menu:                   ; from 2:40dc, every picture. START and PASSWORD in one row (wish of the user), CONTINUE below them. $c7c0: 0 START, 1 PASSWORD, 3 CONTINUE;
+                        ; 4 NO, 5 YES while it asks whether the save may go (Ask), 6 and 7 the same for PASSWORD
+    ld a,[$c7c0]
+    cp 4
+    jr c,.m
+    ld a,5              ; the demo does not come meanwhile
+    ld [$c7c1],a
+    ld a,[$c262]
+    and $f4
+    jr z,.cur
+    ld a,[$c7c0]
+    jr .flip
+.m:
     ld a,[$c262]
     and $f4
     jr z,.cur
@@ -289,6 +304,14 @@ Menu:                   ; from 2:40dc, every picture. START and PASSWORD in one 
     ld [$c7c0],a
 .cur:
     ld a,[$c7c0]
+    cp 4
+    jr c,.old
+    ld de,$8828
+    rrca
+    jr nc,.put
+    ld e,$60
+    jr .put
+.old:
     ld de,$7010         ; the arrow: y, x
     and a
     jr z,.put
@@ -301,4 +324,96 @@ Menu:                   ; from 2:40dc, every picture. START and PASSWORD in one 
     ld [hl],d
     inc l
     ld [hl],e
+    ret
+
+Ask:                    ; from 2:4130, every picture: nz = go on from the title. A new game writes over the autosave at its first change of place: with a save there,
+    ld a,[$c7c0]        ; START asks first, and PASSWORD, whose game does the same (wishes of the user). NO is chosen at the beginning; START or A takes the answer, B is NO
+    cp 4
+    jr nc,.in
+    ld b,a
+    ld a,[$c262]
+    and 8
+    ret z
+    ld a,b
+    cp 2
+    jr nc,.yes          ; CONTINUE
+    push bc
+    call Any
+    pop bc
+    and a
+    jr z,.yes
+    ld a,b
+    add a,a
+    add a,4
+    ld de,AskRows
+    jr .show
+.in:
+    ld b,a
+    ld a,[$c262]
+    bit 1,a
+    jr nz,.no
+    and 9
+    ret z
+    bit 0,b
+    jr z,.no
+    ld a,b              ; 5: START, 7: PASSWORD
+    rrca
+    and 1
+    ld [$c7c0],a
+.yes:
+    or 1
+    ret
+.no:
+    ld a,b
+    rrca
+    and 1
+    ld de,MenuRows
+.show:
+    ld [$c7c0],a
+    ld hl,$9980         ; four rows of 20 cells, while the screen is on: each cell when nothing is drawn
+    ld c,4
+.r: ld b,20
+.c: ldh a,[hCGB]
+    and a
+    jr z,.g
+    di
+    ld a,2
+    ldh [SVBK],a
+    ld a,[de]
+    push de
+    ld e,a
+    ld d,TAB
+    ld a,[de]
+    pop de
+    push af
+    ld a,1
+    ldh [SVBK],a
+    ld a,1
+    ldh [VBK],a
+.w: ldh a,[$ff41]
+    and 2
+    jr nz,.w
+    pop af
+    ld [hl],a
+    xor a
+    ldh [VBK],a
+    ei
+.g: di
+.v: ldh a,[$ff41]
+    and 2
+    jr nz,.v
+    ld a,[de]
+    ld [hl+],a
+    ei
+    inc de
+    dec b
+    jr nz,.c
+    ld a,l
+    add a,12
+    ld l,a
+    jr nc,.n
+    inc h
+.n: dec c
+    jr nz,.r
+    xor a
     ret

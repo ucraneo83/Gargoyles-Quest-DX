@@ -70,8 +70,12 @@ codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),tab['Over'],{**{k:v for
 codeF,_=assemble(defs+'\n'+open('src/fire.asm').read(),tab['Fire'],{k:v for k,v in tab.items() if k!='Fire'}); assert len(codeF)<=0x6b,len(codeF); assert at<=tab['Fire'],hex(at); lay(tab['Fire'],codeF); lay(0x7f00,redraw.fire())
 # the autosave (src/save.asm), bank 10, and battery RAM. The ways to it lie in the gaps between the first routines of bank 0
 Ug=bytes(v&0xfe|w&1 if i>=10 else v for i,(v,w) in enumerate(zip(ORG[0x143b0:0x143c0],ORG[0x1430e:0x14310]*8)))       # the U of U.S.A. without the dot at its foot (the ground is that of the T's last row)
-codeS,SS=assemble(defs+'\n'+open('src/save.asm').read(),0x4000,dict(Text=0x4400,U=0x4410)); assert len(codeS)<=0x400
+codeS,SS=assemble(defs+'\n'+open('src/save.asm').read(),0x4000,dict(Text=0x4400,U=0x4410,AskRows=0x4430,MenuRows=0x4480)); assert len(codeS)<=0x400,len(codeS)
 R[0x28000:0x28000+len(codeS)]=codeS; R[0x28400:0x28420]=bytes.fromhex('8d8898919698af97')+bytes(8)+Ug
+# the question before a new game, in the title's letters (tiles 87-9a, U and V made here): four rows of 20 cells, and the menu's own rows to put back
+import redraw; TL={' ':0x0f,'U':0xaf,'V':0xb0,**dict(zip('WOD',(0x87,0x88,0x89))),'C':0x8d,**dict(zip('STARPLIENBY',range(0x90,0x9b)))}; rows=lambda L:b''.join(bytes(TL[c] for c in l.center(20)) for l in L)
+R[0x28420:0x28430]=redraw.letter_v(); R[0x28430:0x28480]=rows(['YOUR AUTOSAVE WILL','BE ERASED','',' '*5+'NO'+' '*5+'YES'+' '*5]); R[0x28480:0x284d0]=rows(['  START    PASSWORD ','','CONTINUE',''])
+patch(0x8130,'fa62c2e60828a5',bytes.fromhex('0e04cdf80028a5'))
 patch(0x76,'00'*11,bytes.fromhex('3e0aeac5c3ea0030c30040')); patch(0x96,'00'*10,bytes.fromhex('0e01c376000e00c37600')); patch(0xf6,'00'*10,bytes.fromhex('0e02cd7600c3ed00'))
 patch(0x570,'fa06dfe601ea06df',bytes.fromhex('fac5c347cd9b0000')); patch(0x1de,'cdff25',bytes.fromhex('cd9600')); patch(0x8051,'cd4900',bytes.fromhex('cdf600'))
 patch(0x8054,'218899',bytes.fromhex('218299')); patch(0x805c,'21c899',bytes.fromhex('218b99')); patch(0x80dc,'fac0c7e601cb37c670ea00c03e38ea01c0',bytes.fromhex('0e03cdf800')); patch(0x8111,'2808',bytes.fromhex('1808')); patch(0x813b,'fac0c70fd0c32444',bytes.fromhex('fac0c73dc0c32444'))

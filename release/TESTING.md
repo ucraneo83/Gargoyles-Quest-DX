@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 17, CRC32 E6E8106D, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
+Build 18, CRC32 AA3C42E1, 2026-12-25. File: `gargoyles-quest-dx.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,13 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 18
+- **START and PASSWORD with an autosave there** ask first: YOUR AUTOSAVE WILL BE ERASED, NO or YES. NO is chosen at the beginning; START or A answers, B goes back. The save is still there until the new game's first change of place, so switching off before that keeps it.
+- **Slopes** in the second and fifth stage can be walked on and look like the ground now; they had the spikes' colours. What has these colours in a stage hurts.
+- **Holding on to a wall:** the raised arm is the original's, dot for dot: two dots shorter than in build 17, bent down to his shoulder, with the bracelet between two thin black lines. When he spits fire there, the wing below him has the original's form, two dark lines between its fingers and a dark border. His hand and foot lie flat on the wall, whole and with their black lines, as in the original.
+- **On the map, walking sideways:** no light dots between his leg and his wing.
+- The save of build 17 goes on working.
 
 ## New in build 17
 - **Firebrand's arms** have the light and the dark red in every animation, as the two greys of the original. Standing, walking and shooting, the arm beside his folded wing was one dark red.
@@ -152,6 +159,8 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Bosses at the end of the third and fourth stage, fought for the first time by a test | one colour, no fringe |
 | Arms and wing, standing, walking, shooting, both directions, five stages: wing in its place behind each arm, none left over | every picture |
 | Speed: the same inputs on build 16 and 17, six stages | the same in every picture |
+| Question before a new game: every button, NO, B, YES, for START and PASSWORD; no save, CONTINUE; colour and grey | as described; save whole |
+| Blocks of all stages (160): the spikes' colours on those that hurt, and on no other | no wrong one |
 | Stone bridges in both stages: outline, stones, sky round and below | as they should be |
 | Autosave at the end of every stage (five ways out) | same place, spot, items, story and words |
 | Autosave from the last boss to THE END: continued from both saves on the way, after a defeat by him, and after THE END | the ending comes, as when played through |

@@ -111,6 +111,7 @@ FLASH={('title',5):(0x30,0x16,0x0f,0x0f),('title',2):(0x0f,0x16,0x06,0x30),('tit
 CLASS.update({0x1bf00+16*i:0 for i in range(4)})      # D E F G of FIREBRAND in the ending
 CLASS.update({0x1ef40+16*i:SPIKE for i in range(4)})     # second half of the burning city: the pale blocks under the ceiling, as the grey wall below them
 CLASS.update({0x1d000+16*i:SPIKE for i in range(4)})     # stone bridge over a pit, and the sky below it (until build 15 in the colours of the text: white outline, black sky)
+CLASS.update({0x1f080+16*i:STONE for i in range(4)}); CLASS.update({0x19500+16*i:ROCK for i in range(4)})      # slopes to walk on, stages 2 and 5: until build 17 in the colours of the spikes (test/t_slopes.py)
 CLASS.update({0x1df40+16*i:0 for i in range(6)})      # CAPCOM on the last page: ink on paper as the other letters
 def oklass(a):          # as a sprite; +8 = the redrawn tile of video bank 1
     import redraw
