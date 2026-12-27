@@ -28,4 +28,4 @@ def apply(s,p):
         if len(s)<at+len(r): s+=b'\0'*(at+len(r)-len(s))
         s[at:at+len(r)]=r
     return bytes(s)
-assert apply(a,o)==b; open('release/gargoyles-quest-dx.ips','wb').write(o); shutil.copy('build/gargoyles-quest-dx.gbc','release/'); print('kit ok',crc,'patch',len(o),'bytes')
+assert apply(a,o)==b; open('release/gargoyles-quest-dx.ips','wb').write(o); shutil.copy('build/gargoyles-quest-dx.gbc',"release/Gargoyle's Quest DX.gbc"); print('kit ok',crc,'patch',len(o),'bytes')

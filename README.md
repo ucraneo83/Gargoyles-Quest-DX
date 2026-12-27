@@ -6,7 +6,7 @@ You need your own copy of the original game. This repository only has the patch.
 
 1. Get the patch, `gargoyles-quest-dx.ips`, from the [latest release](https://github.com/ucraneo83/Gargoyles-Quest-DX/releases/latest).
 2. Check your ROM: "Gargoyle's Quest (USA, Europe)", 131,072 bytes, MD5 `63e3f5f4b90f17bdf6d2f2aed515e248`. Other versions will not work.
-3. Apply the patch with any IPS patcher and save the result as `gargoyles-quest-dx.gbc`. It must be 262,144 bytes, CRC32 `E7B9E4CA` (build 19).
+3. Apply the patch with any IPS patcher and save the result as `Gargoyle's Quest DX.gbc`. It must be 262,144 bytes, CRC32 `BF397B30` (build 20).
 4. Open it in a Game Boy Color emulator. On an original (grey) Game Boy it shows the original shades. It has not been tried on a real Game Boy Color yet.
 
 The game saves by itself when you leave a stage, a town, a room or a battle on the map; CONTINUE then appears on the title screen. There is one save, and a new game replaces it the first time it saves. In RetroArch use "Close Content" before you quit, or the save may not be written.

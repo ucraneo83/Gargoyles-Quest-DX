@@ -1,9 +1,16 @@
 # the light fringe round the characters (tools/fringe.py), in play: flies past every enemy, fights in every arena, walks through every town. Every tile of every
 # character on the screen must be the one without fringe, and no pose may show a fringe that is not known. Fails on build 14.
+# And no dot inside the black outline may be missing: fails on builds 15 to 19.
 # t_fringe.py rom [out.pkl]: with a file name the poses are written there, for tools/fringe.py
 import sys,pickle; sys.path[:0]=["core","test","tools"]; import t_foes as T; from t_foes import *; from gqmap import TOWNS
 import boss, fringe as FR
-M=FR.load(); D=FR.load(1); ORG={}        # content -> (address, still with its fringe?)
+def masks(f):       # as they stand in the rom under test: bank 11
+    d=open(f,"rb").read(); M,D={},{}
+    for i in range(2048):
+        n=d[0x2d800+i]
+        if n: p=0x2d7f0+2*(i>>8); q=0x28000+d[p]+256*d[p+1]+8*((n&127)-1); (D if n>127 else M)[0x18000+16*i]=d[q:q+8]
+    return M,D
+M,D=masks(sys.argv[1]); ORG={}        # content -> (address, still with its fringe?)
 for a in range(0x18000,0x20000,16):
     b=R[a:a+16]; m=a in M or a in D; c=FR.shown(a,M,D)
     if m: ORG.setdefault(c,(a,0)); ORG[b]=(a,1)
@@ -57,11 +64,14 @@ if __name__=="__main__":
         g,o=FR.compose(ps); H0=FR.fringe(g)
         if k[1] in FR.WHOLE or FR.alone(g,H0): continue
         FR.limbs(H0,k[2])
-        small={q for c in FR.pieces(g,o,{}) if len(c)<4 for q in c}; new=[c for c in FR.pieces(g,o,M) if len(c)<4 and not set(c)<=small]
+        small={q for c in FR.pieces(g,o,{}) if len(c)<4 for q in c}; n=g.copy(); [n.__setitem__(q,0) for q,(a,y,x) in o.items() if FR.gone(M,a,y,x)]; E=FR.flood(n==0,(0,0))
+        new=[c for c in FR.pieces(g,o,M) if len(c)<4 and not set(c)<=small and any(E[y+a,x+b] for y,x in c for a,b in FR.N4)]      # what black shuts in on all sides is no loose bit but the body's
         if len(new)>2 and k[2] not in FR.BITS|FR.FEET|FR.ARM and T_.get(k[:4],0)>=3: left+=1; print("%d loose bits: %d%02x a%02x.%d %s"%(len(new),*k))
         for q,(a,y,x) in o.items():
             if k[1] in FR.WHOLE: break
             if a in M and not M[a][y]&(0x80>>x): g[q]=0
         n=int((H0&(g>0)).sum())
         if n>MOST and T_.get(k[:4],0)>=3: left+=1; print("a fringe of %d dots stays: %d%02x a%02x.%d %s"%(n,*k))
+    Q={}; [Q.setdefault(tuple(v),[]).append(k) for k,v in A.items() if T_.get(k[:4],0)>=3]; hole=FR.inside(Q,M); left+=len(hole)
+    if hole: print("dots missing inside the outline:",len(hole),sorted(("%05x"%z[0],*z[1:]) for z in hole)[:6])
     print("places",len(J),"records",len(A),"poses",len(P),"types",len({k[:2] for k in A}),"unknown tiles",unk,"| tiles shown with their fringe",len(W),sorted(W)[:8]); print("FAIL" if W or left or len(P)<MIN else "PASS")

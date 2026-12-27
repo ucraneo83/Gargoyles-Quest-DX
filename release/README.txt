@@ -3,7 +3,10 @@ GARGOYLE'S QUEST DX - Game Boy Color version
 The 1990 Game Boy game in colour, with the palettes of its NES sequel, Gargoyle's Quest II.
 
 FILES
-  gargoyles-quest-dx.gbc   the game (always this name, so save states keep working)
+  Gargoyle's Quest DX.gbc  the game (always this name, so save states keep working)
+                           Until build 19 it was called gargoyles-quest-dx.gbc. An emulator finds a save by the
+                           name of the game: to go on with yours, give the save the new name too, for example
+                           gargoyles-quest-dx.srm -> Gargoyle's Quest DX.srm (the same for .sav and save states)
   gargoyles-quest-dx.ips   the same as a patch for "Gargoyle's Quest (USA, Europe).gb"
                            (131,072 bytes, MD5 63e3f5f4b90f17bdf6d2f2aed515e248)
 
@@ -126,3 +129,7 @@ BUILDS
                               purple) and in the two stages where it looked like blue ice; the stones of the
                               bridge over it are grey on every road (pink on the first ones since build 16),
                               without a black outline
+ 20   BF397B30   2026-12-27   enemies, bosses and townspeople have back the light dots inside their black outline
+                              that went away with the light line round them in build 15: ribs and tips of
+                              wings, fingertips, soles, the stripe on the fly's body
+                              The game's file is called Gargoyle's Quest DX.gbc from here on: rename your save as well

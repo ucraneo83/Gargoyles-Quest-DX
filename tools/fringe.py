@@ -61,6 +61,18 @@ def pieces(g,o,M):  # what is light and hangs together
                 if (y+a,x+b) in left: left.remove((y+a,x+b)); c.append((y+a,x+b))
         L.append(c)
     return L
+def inside(P,M):    # dots taken off although black stands between them and the line outside: they are part of the body (its ribs, fingertips, soles). Not those that are the line in another pose
+    yes=set(); no=set()
+    for ps,ids in P.items():
+        if all((i[1],i[2],i[4]) in HALF for i in ids): continue
+        g,o=compose(ps); E=flood(g==0,(0,0)); left={q for q,(a,y,x) in o.items() if g[q]>1 and gone(M,a,y,x)}
+        while left:
+            c=[left.pop()]
+            for y,x in c:
+                for a,b in N4:
+                    if (y+a,x+b) in left: left.remove((y+a,x+b)); c.append((y+a,x+b))
+            (no if any(E[y+a,x+b] for y,x in c for a,b in N4) else yes).update(o[q] for q in c)
+    return {z for z in yes-no if z[1:] not in MORE.get(z[0],[])}
 def grounds():      # tiles that also stand on a background
     B=set()
     for t,n,sub in ACTION+TOWNS+[(0,0x21,0)]:
@@ -100,6 +112,9 @@ def masks(P):
         a,y,x=z
         if z not in firm and a not in B and not any(l<=a<h for l,h in KEEPA): M.setdefault(a,[255]*8)[y]&=~(0x80>>x)
     print('loose bits',len(bits),'left because they belong to something elsewhere',len(set(bits)&firm))
+    back=inside(P,M); print('put back, inside the outline',len(back))
+    for a,y,x in back: M[a][y]|=0x80>>x
+    M={a:m for a,m in M.items() if m!=[255]*8}
     same={}             # some tiles stand twice or more in the rom; the recording knows only the first
     for a in range(0x18000,0x20000,16): same.setdefault(R[a:a+16],[]).append(a)
     for a,m in list(M.items()):
