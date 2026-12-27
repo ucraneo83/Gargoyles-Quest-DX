@@ -8,7 +8,7 @@ def masks(f):       # as they stand in the rom under test: bank 11
     d=open(f,"rb").read(); M,D={},{}
     for i in range(2048):
         n=d[0x2d800+i]
-        if n: p=0x2d7f0+2*(i>>8); q=0x28000+d[p]+256*d[p+1]+8*((n&127)-1); (D if n>127 else M)[0x18000+16*i]=d[q:q+8]
+        if n and not 0x7c<=n<0x80: p=0x2d7f0+2*(i>>8); q=0x28000+d[p]+256*d[p+1]+8*((n&127)-1); (D if n>127 else M)[0x18000+16*i]=d[q:q+8]
     return M,D
 M,D=masks(sys.argv[1]); ORG={}        # content -> (address, still with its fringe?)
 for a in range(0x18000,0x20000,16):

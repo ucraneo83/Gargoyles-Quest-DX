@@ -133,3 +133,5 @@ BUILDS
                               that went away with the light line round them in build 15: ribs and tips of
                               wings, fingertips, soles, the stripe on the fly's body
                               The game's file is called Gargoyle's Quest DX.gbc from here on: rename your save as well
+ 21   D7DD39CD   2026-12-27   the small Firebrand beside the lives in the pause panel is clear: his body has the
+                              colour and his lines are black; it was the other way round and looked broken

@@ -60,6 +60,25 @@ One:                    ; the tile at de with the index at hl; both go on by one
     jr z,.no
     push hl
     push bc
+    cp $7c              ; $7c-$7f: the small Firebrand of the pause panel, a whole new picture (redraw.py)
+    jr c,.mask
+    cp $80
+    jr nc,.mask
+    sub $7c
+    swap a
+    add a,$c0           ; Small = $4dc0
+    ld l,a
+    ld h,hi(Small)
+    ld b,16
+.c: ld a,[hl+]
+    ld [de],a
+    inc de
+    dec b
+    jr nz,.c
+    pop bc
+    pop hl
+    ret
+.mask:
     ld c,a
     push bc
     res 7,c

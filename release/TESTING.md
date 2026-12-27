@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 20, CRC32 BF397B30, 2026-12-27. File: `Gargoyle's Quest DX.gbc`.
+Build 21, CRC32 D7DD39CD, 2026-12-27. File: `Gargoyle's Quest DX.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,10 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 21
+- **Pause panel:** the small Firebrand beside the number of lives can be recognised. His lines shone and his body was black holes; now his body is red and his lines are black, as in the original. Nothing else has changed.
+- The save of build 20 goes on working.
 
 ## New in build 20
 - **Enemies, bosses and townspeople:** 164 light dots inside their black outline are back. They went away by mistake in build 15, with the light line round the characters. Look at the front ribs of the stage 3 boss's wings and his fingertips, the stripe on the fly's body, the small blue winged enemy's foot and wing tips. The light line itself stays away.

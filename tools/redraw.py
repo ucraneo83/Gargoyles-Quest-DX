@@ -232,6 +232,16 @@ for a in DOTS:
     for k in range(4):
         g=_n[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8]
         if a+16*k in NEW or (g!=gfx(a+16*k)).any(): NEW[a+16*k]=g
+# the small Firebrand beside the lives in the pause panel. The original draws him white with black lines on white; with the panel black his lines shone and his body was holes.
+# Here his body has the colour and his lines are black: white -> light red, light grey -> red, dark grey -> dark red, black and what is outside him -> black
+SMALL=[0x1cb00+16*k for k in range(4)]
+def small():
+    g=np.vstack([np.hstack([gfx(SMALL[2*r+c]) for c in(0,1)]) for r in(0,1)]); out=np.zeros((18,18),bool); p=np.pad(g,1); todo=[(0,0)]
+    while todo:
+        y,x=todo.pop()
+        if 0<=y<18 and 0<=x<18 and p[y,x]==0 and not out[y,x]: out[y,x]=True; todo+=[(y+1,x),(y-1,x),(y,x+1),(y,x-1)]
+    n=np.array([3,0,2,1])[g]; n[out[1:-1,1:-1]]=0; return n
+def small_tiles(): s=small(); return b''.join(enc(s[y:y+8,x:x+8]) for y in(0,8) for x in(0,8))      # written over the tiles as they are loaded, src/mask.asm
 def now(a,t,n):     # the bridge has no outline in the first stage
     return np.where(gfx(a)==1,0,gfx(a)) if a in BRIDGE and (t,n)==(0,0) else NEW[a]
 _want=None

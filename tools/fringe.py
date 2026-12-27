@@ -150,7 +150,9 @@ def layout():       # index (2048 bytes, as the class table), bases of its 8 pag
             if m is None: continue
             if m not in seen: n+=1; seen[m]=n; body+=m
             ix[p*256+k]=seen[m]+(128 if a in D else 0)      # bit 7: the first of the two bit planes only, colour 3 becomes 2
-        assert n<128,n
+        assert n<0x7c,n
+    import redraw
+    for k,a in enumerate(redraw.SMALL): assert not ix[(a-0x18000)>>4]; ix[(a-0x18000)>>4]=0x7c+k      # not a mask: the picture itself is another one
     assert 0x4100+len(body)<=0x57f0,len(body); return bytes(ix),bases,body
 if __name__=='__main__':
     A=pickle.load(open(sys.argv[1],'rb')); P={}
