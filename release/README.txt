@@ -38,9 +38,9 @@ NOT TESTED
   - a complete play from start to end by a person
 
 ABOUT THE CODE
-  All code in this project was built with Claude, from Anthropic, under the maintainer's supervision.
-  It may be used by asking for permission and quoting the source.
-  This is about the project's own code only; the original game belongs to Capcom.
+  The code this project adds was built with Claude, from Anthropic, under the maintainer's
+  supervision. It is under the MIT License; please quote the source.
+  The original game is Capcom's work, not ours.
 
 BUILDS
   1   F1832FE9   2026-12-23   first colour version

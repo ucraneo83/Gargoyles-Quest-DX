@@ -47,7 +47,7 @@ What changed, and the list of builds: [release/README.txt](release/README.txt).
 - Stage numbers $1F and $22 up do not exist in the game; $20 and $21 need $DF2D = 1.
 
 ## About the code
-All code in this project was built with Claude, from Anthropic, under the maintainer's supervision. It may be used by asking for permission and quoting the source. This is about the project's own code only, not about the original game.
+The code this project adds was built with Claude, from Anthropic, under the maintainer's supervision. It is under the MIT License, see below; please quote the source. The original game is Capcom's work, not ours.
 
 ## License
 The code of this project is under the [MIT License](LICENSE). That does not cover the original game: Gargoyle's Quest, its graphics, characters and name belong to Capcom, also where they appear in the pictures and the patch. This is a fan project, not connected with Capcom.
