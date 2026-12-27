@@ -37,6 +37,11 @@ NOT TESTED
   - a real Game Boy Color
   - a complete play from start to end by a person
 
+ABOUT THE CODE
+  All code in this project was built with Claude, from Anthropic, under the maintainer's supervision.
+  It may be used by asking for permission and quoting the source.
+  This is about the project's own code only; the original game belongs to Capcom.
+
 BUILDS
   1   F1832FE9   2026-12-23   first colour version
   2   8F13EB0D   2026-12-23   Firebrand: arms, hands and face red in every pose, blue only on the wings;
