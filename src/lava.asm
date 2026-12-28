@@ -2,7 +2,10 @@
 ; share a set with the forest, whose palette 3 is its bricks (they have none): there the palette is written here, every vertical blank, at the step of the fade.
 Lava:
     ldh a,[hScene]
-    sub $0f
+    sub 8
+    cp 2
+    jp c,Strip          ; the cave with the sinking sand
+    sub 7               ; $0f, $10
     cp 2
     ret nc
     ldh a,[LY]

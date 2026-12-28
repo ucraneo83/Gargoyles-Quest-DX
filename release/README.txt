@@ -135,3 +135,7 @@ BUILDS
                               The game's file is called Gargoyle's Quest DX.gbc from here on: rename your save as well
  21   D7DD39CD   2026-12-27   the small Firebrand beside the lives in the pause panel is clear: his body has the
                               colour and his lines are black; it was the other way round and looked broken
+ 22   FF503892   2026-12-27   from a play through the whole game: FIREBRAND is spelled right in the ending (its E
+                              and D were bits of stone since build 16); the cave with the sinking sand (stage 4)
+                              has no blue strip over the sand any more; the secret passage of Bymon is brown
+                              rock, it was pink

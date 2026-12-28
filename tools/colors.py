@@ -61,7 +61,7 @@ def setof(scene):
     if scene==0x24: return 'title'
     if scene==0x25: return 'password'
     if scene>=0x30:
-        n=scene-0x30; return 'town' if 1<=n<=6 else 'den' if n==0xd else 'room' if 7<=n<=0x14 else 'world'
+        n=scene-0x30; return 'town' if 1<=n<=6 else 'den' if n in(0xc,0xd) else 'room' if 7<=n<=0x14 else 'world'
     return {0:'city',0x22:'city',1:'tower',8:'tower',9:'tower',0x20:'tower',0x21:'tower',2:'forest',4:'temple',5:'hollow',3:'cave',0xc:'cave'}.get(scene,'cave' if 0x11<=scene<=0x18 else 'road' if scene in(6,7,0xa,0xb,0xd,0xe) else 'forest')
 # ---- sprite palettes: colours 1 (black in the original), 2, 3. 0-5 follow OBP0, 6-7 follow OBP1
 WHITE,RED,BLUE,FIRE,PINK,GREEN,BOSS,MIXED=range(8)

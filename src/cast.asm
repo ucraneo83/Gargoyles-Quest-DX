@@ -13,8 +13,7 @@ Cast:
     ld a,[hl+]
     jr nz,.s
     ldh [hScene],a
-    ld b,1
-    jr .set
+    jr .set             ; b: the number of the list, not 0
 .idle:                  ; the list is done: this place's own redrawn tiles and palettes, while the screen is still white
     ld a,2
     ldh [SVBK],a
@@ -43,14 +42,20 @@ Cast:
     ldh [LCDC],a
     call Extra
     pop af
-    call $0038          ; LcdOn: the colours of both maps, and the screen on again
+    rst $38             ; LcdOn: the colours of both maps, and the screen on again
     ld b,0
 .set:
     ld a,2
     ldh [SVBK],a
     ld a,b
     ld [$d2f0],a
-    ld a,1
+    ldh a,[hScene]      ; the city: tiles d0 and d1 are its stone bridge in the first stage; here they are the D and the E of FIREBRAND
+    and a
+    jr nz,.r
+    ld hl,$d1d0
+    ld [hl+],a
+    ld [hl],a
+.r: ld a,1
     ldh [SVBK],a
     ret
 CastTab:                ; list, tile set: story page, five places of the bosses, the city, the last page

@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 21, CRC32 D7DD39CD, 2026-12-27. File: `Gargoyle's Quest DX.gbc`.
+Build 22, CRC32 FF503892, 2026-12-27. File: `Gargoyle's Quest DX.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,13 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 22
+A script played the whole game with the buttons alone, from power-on to the end (91 minutes), and all of it was looked at. It found three things, corrected here:
+- **Ending:** the last name reads FIREBRAND. Its E and D were bits of stone since build 16.
+- **Stage 4, the cave with the sinking sand:** the strip over the sand is black as the cave. It was blue, so that the sand looked like water.
+- **Bymon's secret passage** (upper right corner of his room, after the Candle of Darkness) is brown rock like Majorita's cave. It was pink. The floor of his room is light orange now.
+- The save of build 21 goes on working.
 
 ## New in build 21
 - **Pause panel:** the small Firebrand beside the number of lives can be recognised. His lines shone and his body was black holes; now his body is red and his lines are black, as in the original. Nothing else has changed.
