@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 22, CRC32 FF503892, 2026-12-27. File: `Gargoyle's Quest DX.gbc`.
+Build 23, CRC32 FFC963E4, 2026-12-28. File: `Gargoyle's Quest DX.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,14 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 23
+- **Stages 2 and 4:** the worn spots in the far wall have the colour of the wall. They were orange blocks and looked like solid rock, but Firebrand flies past them.
+- **Stage 4:** the dark bricks beside the spikes, over the way down, have the colour of the wall as well. They were yellow-green.
+- **Towns and rooms:** a hole has the colour of the roof or the floor it is in (they were white squares), and the gravestones stand on grass.
+- **World map:** stones, idols and craters have the colour of the ground around them, the field round the last castle is even (it was chequered), and two stray squares in the sand are gone.
+- **Title:** the gargoyle is one blue from wing to foot (his lower half was darker), and his eyes and teeth are white (they were black).
+- The save of build 22 goes on working.
 
 ## New in build 22
 A script played the whole game with the buttons alone, from power-on to the end (91 minutes), and all of it was looked at. It found three things, corrected here:
@@ -186,9 +194,14 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Autosave at the end of every stage (five ways out) | same place, spot, items, story and words |
 | Autosave from the last boss to THE END: continued from both saves on the way, after a defeat by him, and after THE END | the ending comes, as when played through |
 | Mesen, opening and first stage | same colours |
-| On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then |
+| On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then, and two blocks of ground on the world map (grass there is sand now; hardly to be told apart in grey) |
+| Sound, beside the original: the opening and 16 maps and towns, every command to the sound chip | same commands in the same order |
+| Sound in 18 stages, beside the original | music the same; effects fall on a slightly different moment of the song, as loading takes a little less time |
+| Sound over a play of 91 minutes | nothing but the game's own sound program writes to the sound chip or its memory |
 
 ## Not checked
 - A real Game Boy Color.
-- A complete play from start to end.
-- Five object types (01, 02, 04, 14, 34) were not met on the flight. Placed by hand, 01 and 14 look right and the other three draw almost nothing.
+- A complete play by a person (a script played it from start to end).
+- The sound by ear.
+- The optional rooms and items that the script's play left out.
+- Five object types that the flight does not meet (01, 02, 04, 14, 34) do appear in the script's play: sand creature, falling bone bridge, a part of the haunted tree, star, lightning. One picture of each was looked at, not every movement.

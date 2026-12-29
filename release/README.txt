@@ -139,3 +139,9 @@ BUILDS
                               and D were bits of stone since build 16); the cave with the sinking sand (stage 4)
                               has no blue strip over the sand any more; the secret passage of Bymon is brown
                               rock, it was pink
+ 23   FFC963E4   2026-12-28   the worn spots in the far walls of stages 2 and 4 have the colour of the wall;
+                              they were orange blocks that looked like solid rock.
+                              The bricks over the way down in stage 4 too, they were yellow-green.
+                              Holes in roofs and floors, gravestones, stones and craters have the colour of the
+                              ground they are in; the field round the last castle is no longer chequered.
+                              The gargoyle of the title is in one blue, with white eyes and teeth
