@@ -63,16 +63,16 @@ for lo,hi,maxrow,pal,cols,mask,recs in C.PLACES:
     if lo>=0x30: one=one[35:]      # the world map needs no colours
     p=at+len(body)
     if one in shared: p=shared[one]
-    elif p+len(one)>0x7b20: p=room[0]; room[0]+=len(one); assert room[0]<=room[1]; lay(p,one)      # no room behind the others (0x7b20: src/strip.asm)
+    elif p+len(one)>0x7b18: p=room[0]; room[0]+=len(one); assert room[0]<=room[1]; lay(p,one)      # no room behind the others (0x7b18: src/strip.asm)
     else: body+=one
     shared[one]=p; heads+=bytes([lo,hi,p&255,p>>8])
-lay(P0,heads+b'\xff'+body); at+=len(body); assert at<=0x7b20,hex(at)
+lay(P0,heads+b'\xff'+body); at+=len(body); assert at<=0x7b18,hex(at)
 lay(tab['WingPal'],b''.join(col(lv([(255,255,255),C.rgb(C.WING2),C.rgb(0x16),C.rgb(0x0f)],l)[3]) for l in range(4)))
 codeW,_=assemble(defs+'\n'+open('src/wing.asm').read(),tab['Wing'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink','Wing','Lava')}); assert tab['Wing']+len(codeW)<=tab['InkPal'],len(codeW); lay(tab['Wing'],codeW)
 lay(tab['InkPal'],b''.join(col(x) for l in range(4) for x in (lambda k,a,b:lv([(255,255,255),b,a,k],l))(*map(C.rgb,C.INK))))
 codeI,_=assemble(defs+'\n'+open('src/ink.asm').read(),tab['Ink'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink','Lava')}); assert tab['Ink']+len(codeI)<=tab['Letters'],len(codeI); lay(tab['Ink'],codeI)
 lay(tab['EdgeTiles'],b''.join(redraw.enc(redraw.hero(t) if t in redraw.HERO.values() else redraw.edge(t)) for t in(0x42,0x44,0x45,0x48))); assert {t for t in [*redraw.HERO.values(),*redraw.EDGE.values()] if t<0x49}=={0x42,0x44,0x45,0x48}     # src/letters.asm puts back these
-assert tab['Ink']+len(codeI)<=tab['Lava'],len(codeI); codeV,_=assemble(defs+'\n'+open('src/lava.asm').read(),tab['Lava'],dict(LevelBg=tab['LevelBg'],LavaPal=tab['LavaPal'],Strip=0x7b20)); assert tab['Lava']+len(codeV)<=tab['Letters'],len(codeV); lay(tab['Lava'],codeV); codeT,_=assemble(defs+'\n'+open('src/strip.asm').read(),0x7b20,{}); assert at<=0x7b20 and 0x7b20+len(codeT)<=tab['WingPal'],(hex(at),len(codeT)); lay(0x7b20,codeT)
+assert tab['Ink']+len(codeI)<=tab['Lava'],len(codeI); codeV,_=assemble(defs+'\n'+open('src/lava.asm').read(),tab['Lava'],dict(LevelBg=tab['LevelBg'],LavaPal=tab['LavaPal'],Strip=0x7b18)); assert tab['Lava']+len(codeV)<=tab['Letters'],len(codeV); lay(tab['Lava'],codeV); codeT,_=assemble(defs+'\n'+open('src/strip.asm').read(),0x7b18,{}); assert at<=0x7b18 and 0x7b18+len(codeT)<=tab['WingPal'],(hex(at),len(codeT)); lay(0x7b18,codeT)
 codeL,_=assemble(defs+'\n'+open('src/letters.asm').read(),tab['Letters'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters')}); assert tab['Letters']+len(codeL)<=tab['Cast'],len(codeL); lay(tab['Letters'],codeL)
 codeC,_=assemble(defs+'\n'+open('src/cast.asm').read(),tab['Cast'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames')}); assert tab['Cast']+len(codeC)<=tab['Over'],len(codeC); lay(tab['Cast'],codeC)
 assert tab['Cast']+len(codeC)<=tab['LavaPal'],len(codeC); lay(tab['LavaPal'],b''.join(col(x) for l in range(4) for x in lv([C.rgb(v) for v in C.LAVA],l)))

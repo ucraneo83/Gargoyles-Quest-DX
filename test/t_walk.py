@@ -1,9 +1,9 @@
-# the world map as walked: under each of its 24 numbers (at the start, after each road or stage) from its own starting place, random steps; in every second picture the stones, idols and
+# the world map as walked: under each of its 25 numbers (at the start, after each road or stage) from its own starting place, random steps; in every second picture the stones, idols and
 # craters on the screen have the palette of the ground they stand on, also while the map scrolls (build 23: only under the first number, and only when he stood still). t_walk.py rom
 import sys,random; sys.path[:0]=["core","test","tools"]; from warp import *; from gqmap import tileset; import colors as C
 GRASS={(y,x+i) for y,x,w in C.PLACES[-1][6] for i in range(w)}; ID={v&255 for v,a in tileset(1,0).items() if a and a&~63 in(0x1e200,0x1e2c0,0x1e300)}
 g=boot(sys.argv[1],1); s0=g.save(); seen=bad=0; ex=[]; late={}
-for n in [0]+list(range(0x15,0x2c)):
+for n in [0]+list(range(0x15,0x2d)):
     for seed in(1,2):
         g.load(s0); warp(g,1,n,0,200); r=random.Random(n*8+seed); b=""; G=lambda a:g.rd(a)|g.rd(a+1)<<8
         for z in range(900):

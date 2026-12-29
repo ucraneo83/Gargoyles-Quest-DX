@@ -60,7 +60,7 @@ PLACES=[(0x02,0x02,14,4|8,(0x12,0x25,0x15,0x0f),0xff,[(7,84,2),(10,108,2),(11,61
         (0x05,0x05,0x7f,6,(0x0c,0x2c,0x1c,0x0f),0x1f,[(47,0,12),(48,22,2),(52,4,2)]),                         # from the burning windows at the top
         (0x11,0x18,0x7f,4,(0x11,0x35,0x15,0x0f),0xff,[(7,20,4)]),
         (0x30,0x30,0x80,2,(0x18,0x30,0x00,0x0f),0xff,[(15,54,1),(18,34,2),(19,35,1),(20,8,2),(21,9,1),(26,46,2),(27,46,2),(33,14,1),(33,18,1),(34,32,2),(35,32,2),(58,6,2),(59,6,2)])]      # world map: the crater, stones and idols that stand on grass, in the map's own palette 2
-PLACES.append((0x45,0x5b)+PLACES[-1][2:])      # the same map under the numbers it has after a road or stage (places 15 to 2b)
+PLACES.append((0x45,0x5c)+PLACES[-1][2:])      # the same map under the numbers it has after a road or stage (places 15 to 2b), and 2c: the field with the crater, as the story shows it
                                                 # no plants in these caves
 def setof(scene):
     if scene>=0x60: return {0:'city',1:'tower',2:'forest',3:'cave',4:'temple'}.get(scene-0x60,'cave')
