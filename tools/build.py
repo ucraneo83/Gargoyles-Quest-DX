@@ -57,13 +57,14 @@ print('bank 1 tiles: %d bytes at the start, lists up to %04x and %04x'%(len(redr
 assert at<=0x8000
 patch(0x14d38,'6c6c6c1c',bytes.fromhex('6c6c6c6c'))      # world map: a dot of grass in the sand of two places, not to be told from it in grey
 # places with a palette of their own (src/places.asm): the lists lie after the last tile set list
-heads=b''; body=b''; P0=at; at+=4*len(C.PLACES)+1; room=max(gap,key=lambda g:g[1]-g[0])
+heads=b''; body=b''; P0=at; at+=4*len(C.PLACES)+1; room=max(gap,key=lambda g:g[1]-g[0]); shared={}
 for lo,hi,maxrow,pal,cols,mask,recs in C.PLACES:
     one=bytes([maxrow-1,pal,5|pal&8])+b''.join(col(x) for l in range(4) for x in lv([C.rgb(v) for v in cols],l))+b''.join(bytes([y,x,w,mask]) for y,x,w in recs)+b'\xff'
     p=at+len(body)
-    if p+len(one)>0x7b20: p=room[0]; room[0]+=len(one); assert room[0]<=room[1]; lay(p,one)      # no room behind the others (0x7b20: src/strip.asm)
+    if one in shared: p=shared[one]
+    elif p+len(one)>0x7b20: p=room[0]; room[0]+=len(one); assert room[0]<=room[1]; lay(p,one)      # no room behind the others (0x7b20: src/strip.asm)
     else: body+=one
-    heads+=bytes([lo,hi,p&255,p>>8])
+    shared[one]=p; heads+=bytes([lo,hi,p&255,p>>8])
 lay(P0,heads+b'\xff'+body); at+=len(body); assert at<=0x7b20,hex(at)
 lay(tab['WingPal'],b''.join(col(lv([(255,255,255),C.rgb(C.WING2),C.rgb(0x16),C.rgb(0x0f)],l)[3]) for l in range(4)))
 codeW,_=assemble(defs+'\n'+open('src/wing.asm').read(),tab['Wing'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink','Wing','Lava')}); assert tab['Wing']+len(codeW)<=tab['InkPal'],len(codeW); lay(tab['Wing'],codeW)
@@ -74,7 +75,8 @@ assert tab['Ink']+len(codeI)<=tab['Lava'],len(codeI); codeV,_=assemble(defs+'\n'
 codeL,_=assemble(defs+'\n'+open('src/letters.asm').read(),tab['Letters'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters')}); assert tab['Letters']+len(codeL)<=tab['Cast'],len(codeL); lay(tab['Letters'],codeL)
 codeC,_=assemble(defs+'\n'+open('src/cast.asm').read(),tab['Cast'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames')}); assert tab['Cast']+len(codeC)<=tab['Over'],len(codeC); lay(tab['Cast'],codeC)
 assert tab['Cast']+len(codeC)<=tab['LavaPal'],len(codeC); lay(tab['LavaPal'],b''.join(col(x) for l in range(4) for x in lv([C.rgb(v) for v in C.LAVA],l)))
-codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),tab['Over'],{**{k:v for k,v in tab.items() if k not in('Over','Fire','Flames')},'Palettes':S8['Palettes'],'Places':P0}); assert tab['Over']+len(codeP)<=tab['Fire'],len(codeP); lay(tab['Over'],codeP); at=tab['Over']+len(codeP)
+codeK,SK=assemble(defs+'\n'+open('src/corner.asm').read(),room[0],{}); assert room[0]+len(codeK)<=room[1],(len(codeK),room); lay(room[0],codeK); room[0]+=len(codeK)
+codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),tab['Over'],{'Corner':SK['Corner'],**{k:v for k,v in tab.items() if k not in('Over','Fire','Flames')},'Palettes':S8['Palettes'],'Places':P0}); assert tab['Over']+len(codeP)<=tab['Fire'],len(codeP); lay(tab['Over'],codeP); at=tab['Over']+len(codeP)
 codeF,_=assemble(defs+'\n'+open('src/fire.asm').read(),tab['Fire'],{k:v for k,v in tab.items() if k!='Fire'}); assert len(codeF)<=0x6b,len(codeF); assert at<=tab['Fire'],hex(at); lay(tab['Fire'],codeF); lay(0x7f00,redraw.fire())
 # the autosave (src/save.asm), bank 10, and battery RAM. The ways to it lie in the gaps between the first routines of bank 0
 Ug=bytes(v&0xfe|w&1 if i>=10 else v for i,(v,w) in enumerate(zip(ORG[0x143b0:0x143c0],ORG[0x1430e:0x14310]*8)))       # the U of U.S.A. without the dot at its foot (the ground is that of the T's last row)

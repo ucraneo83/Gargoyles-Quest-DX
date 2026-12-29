@@ -25,6 +25,19 @@ Spikes:
     inc hl
     jr .s
 .found:
+    cp $30              ; the world map: its own palette 2, always the same colours, and no waiting for time to spare: he may walk without a stop
+    jr c,.stage
+    ld a,[hl+]
+    ld h,[hl]
+    ld l,a
+    ld de,35            ; the list itself
+    add hl,de
+    call Corner
+    ld a,2
+    ldh [hEnd],a
+    push hl
+    jr .list
+.stage:
     ldh a,[LY]
     sub 144             ; up to eleven blocks take almost four lines: only with time to spare, else in the next frame
     cp 3
@@ -32,24 +45,7 @@ Spikes:
     ld a,[hl+]
     ld h,[hl]
     ld l,a
-    ld a,2
-    ldh [SVBK],a
-    ld a,[$c364]        ; b, c: first block column and row on the screen
-    and $f0
-    ld b,a
-    ld a,[$c365]
-    and $0f
-    or b
-    swap a
-    ld b,a
-    ld a,[$c362]
-    and $f0
-    ld c,a
-    ld a,[$c363]
-    and $0f
-    or c
-    swap a
-    ld c,a
+    call Corner
     ld a,[hl+]          ; below this row the owner of the palette may be seen
     cp c
     ld a,[hl+]
@@ -76,13 +72,14 @@ Spikes:
     push hl
     ld hl,32
     add hl,de
+.list:
     xor a
     ldh [hRow],a
 .r: ld a,[hl+]          ; row, column, width, mask of columns
     cp $ff
     jr z,.end
     sub c
-    cp 9
+    cp 10
     jr c,.y
     inc hl
     inc hl
@@ -100,7 +97,7 @@ Spikes:
     inc hl
     sub e               ; visible: -width...9 (widths up to 12)
     add a,12
-    cp 22
+    cp 23
     jr nc,.r
     or $80
     ldh [hRow],a
@@ -127,7 +124,10 @@ Spikes:
     add a,a
     or l
     ld l,a
-.b: ld e,[hl]           ; only where the spikes are
+.b: ldh a,[STAT]        ; not while the line is drawn
+    and 2
+    jr nz,.b
+    ld e,[hl]           ; only where the spikes are
     ld d,TAB
     ld a,[de]
     and 7
@@ -135,6 +135,9 @@ Spikes:
     jr nz,.n
     ld a,1
     ldh [VBK],a
+.v: ldh a,[STAT]
+    and 2
+    jr nz,.v
     ldh a,[hEnd]
     ld [hl+],a
     ld [hl],a
@@ -168,6 +171,8 @@ Spikes:
     and 7
     cp 5
     jr z,.back
+    cp 2
+    jr z,.none
 .put:
     add a,a
     add a,a

@@ -45,9 +45,15 @@ if __name__=="__main__":
             for i in range(4): G|={q for p in G for q in near(*p) if A.get(q)==a}
             e=[A.get(q) for p in G for q in near(*p)]; sand=e.count(0x1e6c0)
             if not sand or z in BORDER: want.add(z)
-    b8=rom[0x20000:]; p=[i for i in range(0x3a50,0x3b20) if b8[i:i+2]==b"\x30\x30" and 0x40<=b8[i+3]<0x80]; have=set()
-    if p:
-        q=(b8[p[0]+2]|b8[p[0]+3]<<8)-0x4000+35
-        while b8[q]!=255: have|={(b8[q],b8[q+1]+i) for i in range(b8[q+2])}; q+=4
-    ok=have==want; print("on grass by the map",len(want),"in the list",len(have),"missing",sorted(want-have)[:9],"too many",sorted(have-want)[:9])
+    b8=rom[0x20000:]; head=next((i for i in range(0x3a50,0x3b20) if b8[i:i+2]==b"\x02\x02" and 0x40<=b8[i+3]<0x80 and b8[i+4:i+6]==b"\x05\x05"),None); ok=True
+    for s_ in [0x30]+list(range(0x45,0x5c)):      # the map has 24 numbers: at the start, and after each road or stage (build 23 had the list for the first only)
+        have=set(); i=head
+        while i is not None and b8[i]!=255:       # as src/places.asm looks it up
+            if s_<b8[i]: break
+            if s_<=b8[i+1]:
+                q=(b8[i+2]|b8[i+3]<<8)-0x4000+35
+                while b8[q]!=255: have|={(b8[q],b8[q+1]+e) for e in range(b8[q+2])}; q+=4
+                break
+            i+=4
+        if have!=want: ok=False; print("scene %02x: on grass by the map"%s_,len(want),"in the list",len(have),"missing",sorted(want-have)[:4],"too many",sorted(have-want)[:4])
     len(sys.argv)>2 and sheet(I,sys.argv[2],8); print("FAIL" if B or not ok or not SPOT<=set(S) else "PASS",B,"pictures wrong, seen",{"%05x"%a:c for a,c in S.items()})
