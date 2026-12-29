@@ -49,7 +49,7 @@ def job(a):
         if same>4:
             im=np.array(g.img()).astype(int); q=im[max(0,y-34):y+6,max(0,x-34):x+34]; near=lambda c:(np.abs(q-np.array(c)).sum(-1)<=14); w=near((90,115,156)); red=near((181,49,32))|near((254,129,112))
             if a==8:
-                if w.sum()!=43: bad.add("%d blue dots while he clings, not the 43 of his wing parts"%w.sum())      # until build 24 none: the wing parts were black, not to be seen before black
+                if w.sum()!=17: bad.add("%d blue dots while he clings, not the 17 of the border of his wing parts"%w.sum())      # until build 24 none: the wing parts were black, not to be seen before black
             elif w.sum()<5: bad.add("wing of %d dots"%w.sum())
             if w.any() and red.any():
                 a,b=np.nonzero(w.any(0))[0],np.nonzero(red.any(0))[0]
