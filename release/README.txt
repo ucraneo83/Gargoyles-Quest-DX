@@ -145,3 +145,6 @@ BUILDS
                               Holes in roofs and floors, gravestones, stones and craters have the colour of the
                               ground they are in; the field round the last castle is no longer chequered.
                               The gargoyle of the title is in one blue, with white eyes and teeth
+ 24   E0738438   2026-12-29   world map: the stones, idols and the crater that stand on grass keep its colour
+                              everywhere and while Firebrand walks; in build 23 they were orange on light
+                              squares after the first road

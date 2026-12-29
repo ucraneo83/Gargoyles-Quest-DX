@@ -5,8 +5,8 @@ Colour version of Gargoyle's Quest (GB) with the palettes of Gargoyle's Quest II
 You need your own copy of the original game. This repository only has the patch.
 
 1. Get the patch, `gargoyles-quest-dx.ips`, from the [latest release](https://github.com/ucraneo83/Gargoyles-Quest-DX/releases/latest).
-2. Check your ROM: "Gargoyle's Quest (USA, Europe)", 131,072 bytes, MD5 `63e3f5f4b90f17bdf6d2f2aed515e248`. Other versions will not work.
-3. Apply the patch with any IPS patcher and save the result as `Gargoyle's Quest DX.gbc`. It must be 262,144 bytes, CRC32 `FFC963E4` (build 23).
+2. Check your ROM: "Gargoyle's Quest (USA, Europe)", 131,072 bytes, CRC32 `0030E61F`, MD5 `63e3f5f4b90f17bdf6d2f2aed515e248`. Other versions will not work.
+3. Apply the patch with any IPS patcher and save the result as `Gargoyle's Quest DX.gbc`. It must be 262,144 bytes, CRC32 `E0738438` (build 24).
 4. Open it in a Game Boy Color emulator. On an original (grey) Game Boy it shows the original shades. It has not been tried on a real Game Boy Color yet.
 
 The game saves by itself when you leave a stage, a town, a room or a battle on the map; CONTINUE then appears on the title screen. There is one save, and a new game replaces it the first time it saves. In RetroArch use "Close Content" before you quit, or the save may not be written.
@@ -39,6 +39,7 @@ What changed, and the list of builds: [release/README.txt](release/README.txt).
 - `SMALL` in `tools/redraw.py`: the small Firebrand of the pause panel, a new picture written by `src/mask.asm` as his tiles are loaded. `test/t_small.py` checks it dot by dot in every stage.
 - `src/strip.asm`: the cave with the sinking sand (stages 8 and 9 inside the game) shares its tile set with the tower; the empty tile that is the tower's sky is black there. `test/t_sand.py`. `test/t_credits.py`: the names in the ending are letters, and the original's.
 - `test/t_wall.py`: nothing that can be passed through wears the colours of solid ground, but for windows, doors, gates and the like. `test/t_spots.py`: holes, gravestones, stones and craters have the ground colour of what is around them. `test/t_face.py`: the gargoyle of the title.
+- `test/t_walk.py`: the same on the world map while walking; the game loads that map under 24 numbers.
 - Firebrand's anklets look like holes in his legs: `test/t_limbs.py` fails when they are filled, and when a bit of him is loose or lies over the wall he holds on to.
 - `src/partner.asm` (bank 11), `PARTNER` in `tools/redraw.py`: where his arm and his folded wing share a tile, the arm has black and two reds and the wing comes as a second sprite behind it, added to the end of the list before every picture. `test/t_arms.py`.
 - START and PASSWORD ask first when there is an autosave: `Ask` in `src/save.asm`, `test/t_warn.py`.
