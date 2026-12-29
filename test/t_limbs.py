@@ -17,11 +17,11 @@ for v,z in BAND.items():
     if any(g[y][x]<2 or not any(b(y+u,x+w) and b(y-u,x-w) for u,w in((1,0),(0,1),(1,1),(1,-1))) for y,x in z) and any(g[y][x]<2 or not(b(y-1,x) and b(y+1,x) or b(y,x-1) and b(y,x+1) or b(y-1,x-1) and b(y+1,x+1) or b(y-1,x+1) and b(y+1,x-1)) for y,x in z): gone.append('%02x'%v)
 # spitting fire at the wall: the shape below him is his other wing (palette 7, colour 3), with its form: black in the original is wing, its light lines are black, none is red,
 # and no blue dot touches the sky but at the tile's edge
-g,o=dec(T[0xb6]),gfx(FB[0xb6]); z=[(y,x) for y in range(8) for x in range(8) if (g[y][x]==3)!=((y,x) in redraw.border(0xb6))]      # since build 25 only its border is blue, the inside black (wish of the user)
-if 0xb6 not in WING or not 8<=(g==3).sum()<=16 or (g[1:]==2).any() or (dec(T[0xb5])[:3,6:]>1).any(): gone.append('other wing')
+g,o=dec(T[0xb6]),gfx(FB[0xb6]); z=[(y,x) for y in range(8) for x in range(8) if (g[y][x]==3)!=(redraw.hero(0xb6)[y][x]==3)]      # since build 25 not filled with blue: its border and lines blue, the inside black (wish of the user)
+if 0xb6 not in WING or not 8<=(g==3).sum()<=30 or (g[1:]==2).any() or (dec(T[0xb5])[:3,6:]>1).any(): gone.append('other wing')
 if z or any(o[y][x] and g[y][x] not in(1,3) for y in range(2,7) for x in range(7)): gone.append('other wing: form %s'%z)
-for v_ in redraw.WINGS:      # the open wings: a blue line round black, not filled (until build 24: blue inside, black lines)
-    if not 0<(dec(T[v_])==3).sum()<(dec(T[v_])==1).sum(): gone.append('wing %02x: not a border round black'%v_)
+for v_,g_ in [*((v,dec(T[v])) for v in redraw.HERO.values() if v in T),*UN.items()]:      # no area of his wings is filled with blue (until build 24: the inner part of the open wings, the wing below him at a wall)
+    if any(g_[y][x]==3 and all(g_[y+a][x+b]==3 for a,b in((1,0),(-1,0),(0,1),(0,-1))) for y in range(1,7) for x in range(1,7)): gone.append('wing %02x: an area filled with blue'%v_)
 # a light dot alone before his face, spitting fire and shooting (the line round him)
 if dec(T[0x8f])[7,4]: gone.append('dot before the face')
 # clinging: behind his head stands his raised arm with the bracelets, in both reds (dark only until build 15); no wing over it (until build 14)

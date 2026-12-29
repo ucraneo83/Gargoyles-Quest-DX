@@ -68,8 +68,9 @@ ARM={0xb8:["........","######..","#**#o*#.","#oo#*o#.","*###oo#.","*#####.#","o#
 # spitting fire at the wall: the black shape below him is his other wing (seen by the user), in the colours of the others: black is blue, its light lines are black, never red (wish of the
 # user). Dot for dot from the original (until build 17 the rib stood one dot too far to the right), with a black border where the original has the white sky or a light line round it
 OTHER={0xb6:["SSS###oo","SSSSSS##","#SSSSS##","S##SSS#.","#SS##SS#",".##SS##S","...##SSS",".....###"]}
-# Wings (wish of the user, 2026-12-29, for every pose: "black inside with only blue borders"): of what is wing only the outer border is blue, the dots that have the open
-# background beside them in a pose (border()); ribs and the inside are black. Until build 24 it was the other way round (blue inside, black lines; his wish of build 12).
+# Wings (wish of the user, 2026-12-29, for every pose: "black inside with only blue borders", and "separations ... should be blue pixels as well, where the wings fold"):
+# his wings are blue lines, the outline and where they fold (the original's black, hero()); where the original has a whole black area, as in the open wings' inner part and
+# the wing below him when he spits fire, it was filled with blue until build 24: now only its border is blue and the inside black (inner()). border(): for the wall.
 # Holding on to a wall, still, four black areas of the original are wing as well (he saw it on build 24, where they could not be told from the black behind him): between his
 # head and the raised arm, under the arm, behind his feet (where the wing is when he spits fire), and the tip below his face. The arm's and the body's tiles keep every dot and
 # both reds: the border dots are left out there (WALL, from border()) and a sprite behind has them (WALLP: number of its tile in video bank 1; src/partner.asm, three at most,
@@ -143,13 +144,42 @@ def border(t):      # the wing dots of a tile that stand at the edge of him in o
                     if k and (E[y-1,x] or E[y+1,x] or E[y,x-1] or E[y,x+1]): B.setdefault(k[0],set()).add(k[1:])
         _B=B
     return _B.get(t,set())
-def hero(t,rim=True):      # of the wings only the border has the colour; their inside and their light lines are black
-    if t==0x46: return np.array([['.#oS'.index(c) for c in l] for l in OTHER[t]])
-    g=np.array([['.#oS'.index(c) for c in l] for l in OTHER[t]]) if t in OTHER else lines(t)
-    w=wingdots(t); B=border(t) if rim else ()
-    for y in range(8):
-        for x in range(8):
-            if w[y,x]: g[y,x]=3 if (y,x) in B else 1
+_I=None
+def inner(t):       # the dots of a tile that lie inside a blue area in every pose it is part of: all four dots round them are blue too
+    global _I
+    if _I is None:
+        from sprites import frame,anim; _I={}; I={}; O={}
+        for a in [*range(10),0x0c]:
+            for f in dict.fromkeys(anim(a)):
+                fr=frame(f)
+                if any(not 0x40<=p[2]<0xd0 for p in fr): continue
+                own={}
+                for y,x,v,at in reversed(fr):
+                    hv=hero(v,False) if v in HERO.values() or v in PARTNER else None; sh=shape(v)
+                    for b in range(8):
+                        for c in range(8):
+                            sy,sx=(7-b if at&0x40 else b),(7-c if at&0x20 else c)
+                            if sh[sy,sx]: own[(y+b,x+c)]=(v,sy,sx) if hv is not None and hv[sy,sx]==3 else None
+                for y,x,v,at in fr:             # round a dot: inside its own tile the tile says what is there, beyond its edge the pose does
+                    if not(v in HERO.values() or v in PARTNER): continue
+                    hv=hero(v,False); fl=lambda b,c:(7-b if at&0x40 else b,7-c if at&0x20 else c)
+                    for b in range(8):
+                        for c in range(8):
+                            if hv[fl(b,c)]!=3: continue
+                            ok=all(hv[fl(b+u,c+w)]==3 if 0<=b+u<8 and 0<=c+w<8 else bool(own.get((y+b+u,x+c+w))) for u,w in((1,0),(-1,0),(0,1),(0,-1)))
+                            (I if ok else O).setdefault(v,set()).add(fl(b,c))
+        _I={v:d-O.get(v,set()) for v,d in I.items()}
+    return _I.get(t,set())
+def hero(t,rim=True):      # the wings: what is black in the original has the colour, their light lines are black (wish of the user, build 12); and no area is filled with the colour:
+    if t==0x46: return np.array([['.#oS'.index(c) for c in l] for l in OTHER[t]])      # inside it is black, only its border blue (his wish of 2026-12-29)
+    if t in OTHER: g=np.array([['.#oS'.index(c) for c in l] for l in OTHER[t]])
+    else:
+        g=lines(t)
+        for y in range(8):
+            for x in range(8):
+                if g[y,x] in(1,3) and (t in WINGS or t in FOLD or W[t](y,x)): g[y,x]=4-g[y,x]
+    if rim:
+        for y,x in inner(t): g[y,x]=1
     for y,x in {0xa8:[(0,4)],0x4e:[(6,4)],0x8b:[(5,0),(5,1),(5,2)]}.get(t,[]): g[y,x]=1      # loose dots beside the wing
     return fix(t,g)
 def lines(t):       # as in the original: light lines, black inside
