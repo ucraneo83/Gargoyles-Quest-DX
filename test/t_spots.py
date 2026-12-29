@@ -51,7 +51,7 @@ if __name__=="__main__":
         while i is not None and b8[i]!=255:       # as src/places.asm looks it up
             if s_<b8[i]: break
             if s_<=b8[i+1]:
-                q=(b8[i+2]|b8[i+3]<<8)-0x4000+35
+                q=(b8[i+2]|b8[i+3]<<8)-0x4000
                 while b8[q]!=255: have|={(b8[q],b8[q+1]+e) for e in range(b8[q+2])}; q+=4
                 break
             i+=4

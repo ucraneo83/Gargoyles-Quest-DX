@@ -30,8 +30,6 @@ Spikes:
     ld a,[hl+]
     ld h,[hl]
     ld l,a
-    ld de,35            ; the list itself
-    add hl,de
     call Corner
     ld a,2
     ldh [hEnd],a
@@ -95,10 +93,11 @@ Spikes:
     dec a
     and [hl]
     inc hl
-    sub e               ; visible: -width...9 (widths up to 12)
-    add a,12
-    cp 23
+    sub e               ; its last column less its width, from the left edge: visible from -width to 9. No further left: the map in the video ram goes round after 16
+    jr c,.in
+    cp 10
     jr nc,.r
+.in:
     or $80
     ldh [hRow],a
     push hl
@@ -124,10 +123,14 @@ Spikes:
     add a,a
     or l
     ld l,a
-.b: ldh a,[STAT]        ; not while the line is drawn
-    and 2
-    jr nz,.b
-    ld e,[hl]           ; only where the spikes are
+.b: ldh a,[hEnd]
+    cp 2
+    jr nz,.st
+    ld a,1
+    ldh [VBK],a
+    call Stone
+    jr .z
+.st: ld e,[hl]          ; only where the spikes are
     ld d,TAB
     ld a,[de]
     and 7
@@ -135,9 +138,6 @@ Spikes:
     jr nz,.n
     ld a,1
     ldh [VBK],a
-.v: ldh a,[STAT]
-    and 2
-    jr nz,.v
     ldh a,[hEnd]
     ld [hl+],a
     ld [hl],a
@@ -145,7 +145,7 @@ Spikes:
     ld [hl-],a
     ld [hl],a
     res 5,l
-    xor a
+.z: xor a
     ldh [VBK],a
 .n: ld a,l
     and $c0

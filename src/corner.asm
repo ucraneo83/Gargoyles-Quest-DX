@@ -1,4 +1,4 @@
-; Bank 8, in a gap of the tables: a helper of src/places.asm
+; Bank 8, in a gap of the tables: helpers of src/places.asm
 Corner:                 ; b, c: first block column and row on the screen; video of the tables on
     ld a,2
     ldh [SVBK],a
@@ -18,4 +18,23 @@ Corner:                 ; b, c: first block column and row on the screen; video 
     or c
     swap a
     ld c,a
+    ret
+
+Stone:                  ; the four cells of a block of the world map, each by itself (a menu may cover some): palette 5 becomes 2, the bit of the video bank stays
+    call .c
+    inc l
+    call .c
+    set 5,l
+    call .c
+    dec l
+.c: ldh a,[STAT]        ; not while the line is drawn
+    and 2
+    jr nz,.c
+    ld a,[hl]
+    xor 7
+    ld e,a
+    and 7
+    cp 2
+    ret nz
+    ld [hl],e
     ret
