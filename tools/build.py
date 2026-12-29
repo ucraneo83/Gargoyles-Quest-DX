@@ -40,11 +40,11 @@ for l in range(8):
     for p in C.OBJ:
         k,a,b=map(C.rgb,p); o+=b''.join(col(x) for x in lv([b,b,a,k][0:1]+[a,a,k] if 0 else [(255,255,255),b,a,k],l))
     lay(0x5400+l*64,o)
-lay(0x5600,bytes(0x22 if 0x20<=i<0x27 else 0x45 for i in range(256)))
+lay(0x5600,bytes(0x22 if 0x20<=i<0x27 else 0x45 for i in range(64)))      # the title's tiles are 20 to 3f
 import redraw; T1=redraw.table(); assert len(T1)<=0x4000; R[0x24000:0x24000+len(T1)]=T1       # bank 9, read once at the start (Loader)
 codeX,_=assemble(defs+'\n'+open('src/extra.asm').read(),0x7a00,{k:v for k,v in tab.items() if k not in('Extra','Fire','Flames')}); assert len(codeX)<=0x50 and len(C.ORDER)<=13
 X=redraw.extra(); at=0x7a50+2*len(C.ORDER); lay(0x7a00,codeX); lay(0x7a50,b'\0'*(2*len(C.ORDER)))
-done={}; gap=[[0x4000+len(code8),0x5000],[0x5700,tab['EdgeTiles']],[0x5070,0x5100]]      # behind the code; the free page before the tiles for letters.asm; the scene table's end (there are no scenes after 64)
+done={}; gap=[[0x4000+len(code8),0x5000],[0x5700,tab['EdgeTiles']],[0x5070,0x5100],[0x5640,0x5700]]      # behind the code; the free page before the tiles for letters.asm; the scene table's end (there are no scenes after 64)
 for n,b in sorted(X.items(),key=lambda z:-len(z[1])):        # sets with the same list share it; each goes where it fits best, or behind the table of lists
     if b not in done:
         g=min((g for g in gap if g[0]+len(b)<=g[1]),key=lambda g:g[1]-g[0],default=None)
@@ -55,11 +55,16 @@ for n,b in sorted(X.items(),key=lambda z:-len(z[1])):        # sets with the sam
 low=gap[0][0]
 print('bank 1 tiles: %d bytes at the start, lists up to %04x and %04x'%(len(redraw.table()),low,at))
 assert at<=0x8000
+patch(0x14d38,'6c6c6c1c',bytes.fromhex('6c6c6c6c'))      # world map: a dot of grass in the sand of two places, not to be told from it in grey
 # places with a palette of their own (src/places.asm): the lists lie after the last tile set list
-heads=b''; body=b''; P0=at; at+=4*len(C.PLACES)+1
+heads=b''; body=b''; P0=at; at+=4*len(C.PLACES)+1; room=max(gap,key=lambda g:g[1]-g[0])
 for lo,hi,maxrow,pal,cols,mask,recs in C.PLACES:
-    heads+=bytes([lo,hi,(at+len(body))&255,(at+len(body))>>8]); body+=bytes([maxrow-1,pal,5|pal&8])+b''.join(col(x) for l in range(4) for x in lv([C.rgb(v) for v in cols],l))+b''.join(bytes([y,x,w,mask]) for y,x,w in recs)+b'\xff'
-lay(P0,heads+b'\xff'+body); at+=len(body); assert at<=tab['WingPal'],hex(at)
+    one=bytes([maxrow-1,pal,5|pal&8])+b''.join(col(x) for l in range(4) for x in lv([C.rgb(v) for v in cols],l))+b''.join(bytes([y,x,w,mask]) for y,x,w in recs)+b'\xff'
+    p=at+len(body)
+    if p+len(one)>0x7b20: p=room[0]; room[0]+=len(one); assert room[0]<=room[1]; lay(p,one)      # no room behind the others (0x7b20: src/strip.asm)
+    else: body+=one
+    heads+=bytes([lo,hi,p&255,p>>8])
+lay(P0,heads+b'\xff'+body); at+=len(body); assert at<=0x7b20,hex(at)
 lay(tab['WingPal'],b''.join(col(lv([(255,255,255),C.rgb(C.WING2),C.rgb(0x16),C.rgb(0x0f)],l)[3]) for l in range(4)))
 codeW,_=assemble(defs+'\n'+open('src/wing.asm').read(),tab['Wing'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames','Letters','Ink','Wing','Lava')}); assert tab['Wing']+len(codeW)<=tab['InkPal'],len(codeW); lay(tab['Wing'],codeW)
 lay(tab['InkPal'],b''.join(col(x) for l in range(4) for x in (lambda k,a,b:lv([(255,255,255),b,a,k],l))(*map(C.rgb,C.INK))))

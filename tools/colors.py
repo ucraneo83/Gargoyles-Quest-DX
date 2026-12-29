@@ -12,9 +12,9 @@ def put(c,s):
         a,_,b=x.partition('-'); a=int(a,16); b=int(b or a.__format__('x'),16)
         for q in range(a,b+1,0x40):
             for t in range(4): CLASS[q+16*t]=c
-put(FAR,'1a240-1a340 1a3c0 1a580-1a680 19240-19280 1d340 1d800-1d840 1d900 1da00 1da80-1dac0 1dc00 1dcc0 1eb00 1ea80 1f2c0 1f680-1f7c0 1fa00-1fa40 1fb40-1fbc0')
-put(ROCK,'19080-191c0 1a000-1a200 1ea00-1ea40 1eac0 1ebc0 1ef00-1efc0 1e840 1e8c0 1f900-1f940 1fac0 1a500 1fa80 1fc80 1d940-1d980')
-put(STONE,'19200 1f000-1f040 1f1c0-1f240 1f3c0-1f540 1f600-1f640 1f800 1f880 1fe80 1fec0 1eec0 1e980 1eb40 1ee80 1ec00-1ec40 1ff00-1ffc0')
+put(FAR,'1a240-1a340 1a3c0 1a580-1a680 19200-19280 1d340 1d800-1d840 1d900 1da00 1da80-1dac0 1dc00 1dcc0 1eb00 1ea80 1f2c0 1f680-1f7c0 1fa00-1fa40 1fa80 1fb40-1fbc0')
+put(ROCK,'19080-191c0 1a000-1a200 1ea00-1ea40 1eac0 1ebc0 1ef00-1efc0 1e840 1e8c0 1f900-1f940 1fac0 1a500 1fc80 1d940-1d980')
+put(STONE,'1f000-1f040 1f1c0-1f240 1f3c0-1f540 1f600-1f640 1f800 1f880 1fe80 1fec0 1eec0 1e980 1eb40 1ee80 1ec00-1ec40 1ff00-1ffc0')
 put(PLANT,'1d880-1d8c0 1ed00 1ed80-1ee40 1fb00 1fdc0 1eb80')
 put(SPIKE,'19400-19500 1a400-1a4c0 1da40 1e880 1e900-1e940 1e9c0 1f080-1f100 1f180 1f280 1f580 1fc00-1fc40 1ec80-1ecc0 1ed40')
 put(DARK,'1fcc0 1fe00-1fe40 1a700-1a7c0 1fd80 19040 192c0-193c0 195c0 1f140 1f300-1f380 1f5c0 1a6c0 1f840 1a380 1fd00-1fd40 1dc40 1a540 1dc80 1f8c0')
@@ -23,7 +23,8 @@ GRASS,WALL,TREE,ROOF,FLOOR,WATER=1,2,3,4,5,6
 put(GRASS,'19800 19880 1e1c0 1e280 1e3c0 1e6c0'); put(WALL,'198c0-19940 19a40 19b80 19980 19a00 19a80 19840')
 put(TREE,'19d80-19dc0 1e240 1e600-1e640 19d00'); put(ROOF,'19e00-19fc0'); put(FLOOR,'199c0 19ac0-19b40 19bc0-19cc0 19d40')
 put(WATER,'1e080-1e180'); put(ROOF,'1e000-1e040 1e700-1e7c0'); put(WALL,'1e200 1e2c0-1e380 1e400-1e5c0 1e680')
-put(GRASS,'19980'); put(ROOF,'19a40 19b80'); put(FLOOR,'1e340-1e380 1e3c0 1e6c0'); put(FAR,'1dc40-1dc80'); put(STONE,'1ec80-1ecc0 1ed40'); put(DARK,'1ee80')   # burning windows
+put(GRASS,'19980'); put(ROOF,'19a40 19b80'); put(FLOOR,'1e340-1e380 1e3c0 1e6c0'); put(FLOOR,'198c0 1e2c0-1e300 1e200 1e680'); put(TREE,'19d40'); put(GRASS,'1e3c0')      # holes (in a roof: tools/redraw.py), gravestones, stones and crater on sand (on grass: PLACES)
+put(FAR,'1dc40-1dc80'); put(STONE,'1ec80-1ecc0 1ed40'); put(DARK,'1ee80')   # burning windows
 TITLEMAP='''1b1b1b1b1b261b1b1b1b1b1c1b1b1b1b1b1b1b1b 1b1b1b1b13141b1b1b1b2b2c1b1b1b1b1b1b1b1b 1b1b000102030405060708090a0b0c0d0e1b1b1b 1b261011122222151617181 91a22221d1e1f1b26 13142021222324252227282 92a2222222e2f1314
 2d803031323334353637383 93a3b3c3d3e3f8386 2d814041424344454647484 94a4b4c4d4e4f842d 2d825051525354555657585 95a5b5c5d5e5f852d 2d2d6061626364656667686 96a6b6c6d6e6f2d2d 2d2d702d2d2d2d2d762d2d792d2d2d2d2d7f2d2d'''
 _t=bytes.fromhex(''.join(TITLEMAP.split())); assert len(_t)==200
@@ -55,7 +56,9 @@ ORDER=list(SETS)
 PLACES=[(0x02,0x02,14,4|8,(0x12,0x25,0x15,0x0f),0xff,[(7,84,2),(10,108,2),(11,61,3),(12,70,2),(12,99,2),
             (13,64,5),(13,88,5),(13,94,2),(13,101,3),(13,106,2)]),     # borrowed from the trees below
         (0x05,0x05,0x7f,6,(0x0c,0x2c,0x1c,0x0f),0x1f,[(47,0,12),(48,22,2),(52,4,2)]),                         # from the burning windows at the top
-        (0x11,0x18,0x7f,4,(0x11,0x35,0x15,0x0f),0xff,[(7,20,4)])]                                             # no plants in these caves
+        (0x11,0x18,0x7f,4,(0x11,0x35,0x15,0x0f),0xff,[(7,20,4)]),
+        (0x30,0x30,0x80,2,(0x18,0x30,0x00,0x0f),0xff,[(15,54,1),(18,34,2),(19,35,1),(20,8,2),(21,9,1),(26,46,2),(27,46,2),(33,14,1),(33,18,1),(34,32,2),(35,32,2),(58,6,2),(59,6,2)])]      # world map: the crater, stones and idols that stand on grass, in the map's own palette 2
+                                                # no plants in these caves
 def setof(scene):
     if scene>=0x60: return {0:'city',1:'tower',2:'forest',3:'cave',4:'temple'}.get(scene-0x60,'cave')
     if scene==0x24: return 'title'

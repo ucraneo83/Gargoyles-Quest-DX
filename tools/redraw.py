@@ -276,6 +276,8 @@ def extra():
     assert num(0xe,lambda a:a in BRIDGE)==n      # the first roads load the bridge a little later, over something not shown (pink like the spikes there in builds 16 to 18)
     pals['road']=cl(3,deep)+cl(6|8,n)
     assert num(0x22,lambda a:a in wall)==num(0,lambda a:a in wall)
+    holes=[v&255 for v,a in tileset(1,1).items() if a is not None and 0x198c0<=a<0x19900]; assert len(holes)==4      # holes: in the floor of a room, in the roofs of the towns (scenes 31 to 36)
+    for q in('town','room','den'): pals[q]=bytes([128,0x37])+cl(C.ROOF,holes)
     sets=split()[1]
     for n in('city','tower','forest','cave','temple','hollow','road'): sets.setdefault(n,{})[0xe8]=bytes(16) if n=='city' else enc(gfx(RIM))
     fw=[enc(q) for q in window()]       # the windows are written by src/fire.asm
