@@ -73,9 +73,10 @@ OTHER={0xb6:["SSS###oo","SSSSSS##","#SSSSS##","S##SSS#.","#SS##SS#",".##SS##S","
 # when he spits fire), and the tip below his face. The arm's and the body's tiles keep every dot and both reds: there the wing dots are left out (row, column), and a sprite behind
 # has them (WALLP: number of its tile in video bank 1; src/partner.asm, three at most, as many as here). The tip (0x46) shares its tile with two dots of his head only: one tile
 # in the wings' palette, with its rib black as in the other wings.
-WALL={0xb7:[(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6)],
-      0xb8:[(5,1),(5,2),(5,3),(5,4),(6,1),(6,2),(6,3),(7,1),(7,2),(7,3)],
-      0x57:[(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,5),(3,6),(4,5),(4,6)]}
+# Black inside and a blue border (the user, the same day, on the first version, which had them filled with blue): of each black area only the dots along its edge are blue.
+WALL={0xb7:[(1,2),(1,3),(1,4),(1,5),(2,3),(2,6),(3,4),(3,5),(3,6)],
+      0xb8:[(4,1),(4,2),(4,3),(5,1),(5,5),(6,1),(6,4),(7,0),(7,1),(7,2),(7,3),(7,4)],
+      0x57:[(1,5),(1,6),(1,7),(2,5),(2,7),(3,5),(3,6),(4,5),(4,7),(5,5),(5,6),(5,7)]}
 WALLP={0xb7:0x4c,0xb8:0x4d,0x57:0x5c}
 OTHER[0x46]=[".......#",".......#","......#o","......#o",".....SS#","....S#So","...S#SSo","...S#SS#"]
 def wallwing(t):
