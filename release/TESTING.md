@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 24, CRC32 E0738438, 2026-12-29. File: `Gargoyle's Quest DX.gbc`.
+Build 25, CRC32 A5E35E98, 2026-12-29. File: `Gargoyle's Quest DX.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,13 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 25
+- **Firebrand's wings:** no part of a wing is filled with blue any more. The outline and the lines where the wings fold are blue, the inside is black. Look at him flying (the inner part of the open wings), walking (the top of the folded wing) and spitting fire at a wall (the wing below him).
+- **Holding on to a wall:** four wing parts that the original draws in black could not be seen before a black background. They have a blue border now: the tip below his face, between his head and the raised arm, under the arm, and behind his feet. The arm is unchanged, dot for dot.
+- **The field with the crater** (late in the story, with the word DESTITUTION): the crater stands on grass, not on a light square. The game loads the world map under a 25th number there, which build 24 did not cover.
+- **Cave with the sinking sand:** the strip over the sand is as dark as the cave in every picture; it was pale blue for a moment while the picture faded in.
+- The save of build 24 goes on working.
 
 ## New in build 24
 - **World map:** the stones, idols and the crater that stand on grass have its colour everywhere, also while Firebrand walks. In build 23 they turned orange on light squares after the first road.
@@ -198,12 +205,13 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Autosave at the end of every stage (five ways out) | same place, spot, items, story and words |
 | Autosave from the last boss to THE END: continued from both saves on the way, after a defeat by him, and after THE END | the ending comes, as when played through |
 | Mesen, opening and first stage | same colours |
+| Game Boy switched on with $FF or with random values in all of its work memory, 11 minutes of play | the same play and the same pictures as with empty memory |
 | mGBA core of RetroArch (Linux): the whole play of 91 minutes, one picture in 100 beside the test emulator | 3,260 of 3,262 the same; of the other two, the one looked at differs only in the movement of one creature; saved 90 times, CONTINUE right |
 | On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then, and two blocks of ground on the world map (grass there is sand now; hardly to be told apart in grey) |
 | Sound, beside the original: the opening and 16 maps and towns, every command to the sound chip | same commands in the same order |
 | Sound in 18 stages, beside the original | music the same; effects fall on a slightly different moment of the song, as loading takes a little less time |
 | The ways the 91 minutes left out, by script: four roads and the desert cave walked back, and the one random fight never met | all passed |
-| World map under all its 24 numbers, random walks | every stone, idol and crater in the colour of its ground |
+| World map under all its 25 numbers, random walks | every stone, idol and crater in the colour of its ground |
 | Sound over a play of 91 minutes | nothing but the game's own sound program writes to the sound chip or its memory |
 
 ## Not checked
@@ -211,5 +219,4 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 - A complete play by a person (a script played it from start to end).
 - The sound by ear.
 - The dead ends inside the stages, for hidden items.
-- Known: in the cave with the sinking sand a blue strip lies over the sand for a moment while the picture fades in.
 - Five object types that the flight does not meet (01, 02, 04, 14, 34) do appear in the script's play: sand creature, falling bone bridge, a part of the haunted tree, star, lightning. One picture of each was looked at, not every movement.

@@ -8,7 +8,7 @@ FILES
                            name of the game: to go on with yours, give the save the new name too, for example
                            gargoyles-quest-dx.srm -> Gargoyle's Quest DX.srm (the same for .sav and save states)
   gargoyles-quest-dx.ips   the same as a patch for "Gargoyle's Quest (USA, Europe).gb"
-                           (131,072 bytes, MD5 63e3f5f4b90f17bdf6d2f2aed515e248)
+                           (131,072 bytes, CRC32 0030E61F, MD5 63e3f5f4b90f17bdf6d2f2aed515e248)
 
 WHAT CHANGED
   - Colour everywhere: title, story, password screen, towns, world map, stages, bosses, status bar.
@@ -148,3 +148,10 @@ BUILDS
  24   E0738438   2026-12-29   world map: the stones, idols and the crater that stand on grass keep its colour
                               everywhere and while Firebrand walks; in build 23 they were orange on light
                               squares after the first road
+ 25   A5E35E98   2026-12-29   Firebrand's wings: no part of them is filled with blue any more, the outline and the
+                              lines where they fold are blue and the inside is black (wish of the tester);
+                              holding on to a wall, four wing parts of the original that were black and could
+                              not be seen before a black background have a blue border: below his face,
+                              between head and raised arm, under the arm, behind his feet; the field with the
+                              crater that the story shows: the crater on grass, not on a light square; the
+                              cave with the sinking sand: no pale blue strip over the sand while it fades in

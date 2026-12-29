@@ -1,7 +1,8 @@
 # nothing of the picture may be lost in its ground: sprites that the grey machine shows (two shades or more from what is behind) and that in colour have the very colour
 # of what is behind them. Stages and arenas flown and fought, towns walked with the menus opened, pause, password screen, ending. t_ink.py rom out.png
 import sys,random; sys.path[:0]=["core","test","tools"]; import t_flick as F; from t_flick import *; from gqmap import TOWNS
-def check(g):
+import redraw; BEHIND={*redraw.PARTNER.values(),*redraw.WALLP.values()}      # the wing's sprites behind his arm and, on a wall, behind head, arm and feet: only the colour machine has them,
+def check(g):                                                              # and the grey machine has other parts of him under these numbers
     io=g.io(); out=[]
     if not io[0x40]&0x80 or not io[0x40]&2 or g.rd(0xc669)!=0x6c: return out
     v=(g.vram(0),g.vram(1)); bp=g.pal(0); op=g.pal(1); o=g.oam(); col=lambda p,k,n:p[k*8+n*2]|p[k*8+n*2+1]<<8; ob=(g.rd(0xc66a),g.rd(0xc66b)); wy,wx=io[0x4a],io[0x4b]-7
@@ -11,7 +12,7 @@ def check(g):
         m+=(Y>>3)*32+(X>>3); t,at=v[0][m],v[1][m]; a=(t*16 if t>=128 or io[0x40]&16 else 0x1000+t*16)+(Y&7)*2; d=v[at>>3&1]; b=7-(X&7); return (d[a]>>b&1)|(d[a+1]>>b&1)<<1,at&7
     for i in range(40):
         y,x,t,at=o[i*4:i*4+4]; y-=16; x-=8
-        if not(0<=y<=136 and 0<=x<=152) or at&0x80: continue
+        if not(0<=y<=136 and 0<=x<=152) or at&0x80 or at&15==15 and t in BEHIND: continue
         d=v[at>>3&1][t*16:t*16+16]; d0=v[0][t*16:t*16+16]; n=lost=was=0
         for r in range(8):
             R_=7-r if at&0x40 else r
