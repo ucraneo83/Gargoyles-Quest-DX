@@ -280,6 +280,7 @@ def extra():
     for q in('town','room','den'): pals[q]=bytes([128,0x37])+cl(C.ROOF,holes)
     sets=split()[1]
     for n in('city','tower','forest','cave','temple','hollow','road'): sets.setdefault(n,{})[0xe8]=bytes(16) if n=='city' else enc(gfx(RIM))
+    eye=gfx(0x18170).copy(); assert eye[0,1]==[i for i in range(4) if 0x6c>>2*i&3==0][0]; eye[0,1]=[i for i in range(4) if 0x6c>>2*i&3==1][0]; sets.setdefault('title',{})[0x117]=enc(eye)      # the title: a dot of the sky beside his eye would be white
     fw=[enc(q) for q in window()]       # the windows are written by src/fire.asm
     return {n:b''.join(bytes([0x80+(v>>4),(v&15)<<4])+g for v,g in sorted(w.items()) if g not in fw)+b'\0'+pals.get(n,b'')+b'\0\0' for n,w in sets.items() if w or n in pals}
 def table():
