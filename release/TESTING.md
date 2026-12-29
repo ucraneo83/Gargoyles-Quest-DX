@@ -206,7 +206,11 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Autosave from the last boss to THE END: continued from both saves on the way, after a defeat by him, and after THE END | the ending comes, as when played through |
 | Mesen, opening and first stage | same colours |
 | Game Boy switched on with $FF or with random values in all of its work memory, 11 minutes of play | the same play and the same pictures as with empty memory |
-| mGBA core of RetroArch (Linux): the whole play of 91 minutes, one picture in 100 beside the test emulator | 3,260 of 3,262 the same; of the other two, the one looked at differs only in the movement of one creature; saved 90 times, CONTINUE right |
+| mGBA core of RetroArch (Linux): the whole play of 91 minutes on build 25, one picture in 100 beside the test emulator | 3,260 of 3,262 the same; of the other two, the one looked at differs only in the movement of one creature; saved 90 times, CONTINUE right |
+| Mesen: 62 minutes of that play (the time given to the run), a sample every 100 pictures | the same place, position and life in 2,224 of 2,225 samples; the 1,151 still pictures the same but for Mesen's own colour table; moving pictures could not be compared, Mesen blends two pictures into one |
+| The original game given the same buttons by the game's own clock, all 323,531 steps to the ending; build 25 in colour and in grey beside it | the same place, position, life, items and story memory at every step; of the work memory only the sprite list, the tile buffers, leftovers below the stack, one fade value and the music's position differ |
+| All 47 things to pick up in the stages, each taken in its own place, beside the original | the same gain, no wrong colour |
+| The test emulator after a correction (an interrupt comes one instruction after EI, as on the console; until build 24's tests two): the whole play again | the same play, no wrong picture |
 | On a grey Game Boy, against the original | same, but for shifts of one or two frames now and then, and two blocks of ground on the world map (grass there is sand now; hardly to be told apart in grey) |
 | Sound, beside the original: the opening and 16 maps and towns, every command to the sound chip | same commands in the same order |
 | Sound in 18 stages, beside the original | music the same; effects fall on a slightly different moment of the song, as loading takes a little less time |

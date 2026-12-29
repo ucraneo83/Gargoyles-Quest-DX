@@ -128,7 +128,7 @@ struct GB{
       case 0: if(y<4){tick();if(cc(y)){s.pc=pop();tick();}return;} if(y==4){wr(0xFF00|im(),s.a);return;} if(y==6){s.a=rd(0xFF00|im());return;} {u8 v=im();int r=s.sp+(int8_t)v;fl(0,0,(s.sp&15)+(v&15)>15,(s.sp&255)+v>255);tick();if(y==5){s.sp=r;tick();}else HL(r);return;}
       case 1: if(!(y&1)){u16 v=pop();if(y==6){s.a=v>>8;s.f=v&0xf0;}else srr(y>>1,v);return;} if(y==1){s.pc=pop();tick();}else if(y==3){s.pc=pop();tick();s.ime=true;}else if(y==5)s.pc=HL();else{s.sp=HL();tick();}return;
       case 2: if(y<4){u16 a=im2();if(cc(y)){s.pc=a;tick();}return;} if(y==4)wr(0xFF00|s.c,s.a);else if(y==5)wr(im2(),s.a);else if(y==6)s.a=rd(0xFF00|s.c);else s.a=rd(im2());return;
-      case 3: if(y==0){s.pc=im2();tick();}else if(y==1){u8 q=im();int yy=q>>3&7,zz=q&7;u8 v=gr(zz);switch(q>>6){case 0:sr(zz,rot(yy,v));break;case 1:s.f=(s.f&0x10)|0x20|(v>>yy&1?0:0x80);break;case 2:sr(zz,v&~(1<<yy));break;default:sr(zz,v|1<<yy);}}else if(y==6){s.ime=false;s.eid=0;}else if(y==7){if(!s.ime&&!s.eid)s.eid=2;}return;
+      case 3: if(y==0){s.pc=im2();tick();}else if(y==1){u8 q=im();int yy=q>>3&7,zz=q&7;u8 v=gr(zz);switch(q>>6){case 0:sr(zz,rot(yy,v));break;case 1:s.f=(s.f&0x10)|0x20|(v>>yy&1?0:0x80);break;case 2:sr(zz,v&~(1<<yy));break;default:sr(zz,v|1<<yy);}}else if(y==6){s.ime=false;s.eid=0;}else if(y==7){if(!s.ime&&!s.eid)s.eid=1;}return;
       case 4: if(y<4){u16 a=im2();if(cc(y)){push(s.pc);s.pc=a;}}return;
       case 5: if(!(y&1))push(y==6?s.a<<8|s.f:grr(y>>1));else if(y==1){u16 a=im2();push(s.pc);s.pc=a;}return;
       case 6: alu(y,im());return; default: push(s.pc);s.pc=y*8; }

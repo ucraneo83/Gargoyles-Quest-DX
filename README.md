@@ -21,7 +21,7 @@ What changed, and the list of builds: [release/README.txt](release/README.txt).
   loaded or streamed its class goes to WRAM bank 2 ($D000 sprites, $D100 background); map writes and sprites look it up.
 - `tools/colors.py`: all art decisions (classes by ROM address, palettes as NES colour numbers, sprite palettes).
 - `tools/gqmap.py`, `cmaps.py`: level decoder and whole levels in colour. `charsheet.py`: all characters.
-- `core/`: fast GB/GBC core for tests (`g++ -O2 -shared -fPIC -w -o core/gbcore.so core/gb.cpp`); it records illegal video writes.
+- `core/`: fast GB/GBC core for tests (`g++ -O2 -shared -fPIC -w -o core/gbcore.so core/gb.cpp`); it records illegal video writes. Corrected on 2026-12-29: an interrupt comes one instruction after `EI`, not two (found by the Gargoyle's Quest ReComp project).
 - `test/all.sh rom steps`: colour invariants and mono equivalence in every scene. `test/t_flow.py`: natural play. `test/mesen.lua`: cross-check.
 - `test/t_foes.py`: flies past every enemy and through every arena; fails when a pose mixes palettes. `tools/bossparts.py`: every boss pose. `test/route.py`: route finder.
 - `test/t_death.py`: kills every boss, beside the original. `test/t_pages.py`: story and ending. `test/t_swap.py`: tiles that differ by stage.
