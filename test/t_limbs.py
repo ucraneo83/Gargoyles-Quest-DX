@@ -6,6 +6,7 @@ while rom[p]: T[(rom[p]&31)*16+(rom[p+1]>>4)]=rom[p+2:p+18]; p+=18
 dec_=lambda d:np.array([[(d[2*y]>>(7-x)&1)|(d[2*y+1]>>(7-x)&1)<<1 for x in range(8)] for y in range(8)])
 UN={t:dec_(T[n]) for t,n in redraw.PARTNER.items() if n in T}
 for n in redraw.PARTNER.values(): T.pop(n,None)       # the wing's own tiles (test/t_arms.py): in bank 0 these numbers are other parts of him
+WW={t:T.pop(n,None) for t,n in redraw.WALLP.items()}      # holding on to a wall: his wing's parts behind head, arm and feet (redraw.WALL)
 FB={0x40+i:0x1c000+16*i for i in range(0x90)}; WING=set(redraw.HERO.values())
 def dec(d): return np.array([[(d[2*y]>>(7-x)&1)|(d[2*y+1]>>(7-x)&1)<<1 for x in range(8)] for y in range(8)])
 # his anklets: a band (row, column of its dots) with black before and behind, in every pose; until build 14 the legs were filled with red. A band is no loose bit
@@ -27,6 +28,11 @@ for v in(0xb8,0xbb):
     if v in WING or int((g[2:5]>=2).sum())<{0xb8:9,0xbb:6}[v] or int((g[2:5]==3).sum())<1 or int((g[2:5]==2).sum())<4: gone.append('raised arm %02x'%v)
 # as long as in the original: it begins two dots behind his head, and the thin line of the elbow goes down to his shoulder (build 17: on to the head, build 16: loose blocks)
 g=lambda v:dec(T[v]); a,b,c,d=g(0xb7),g(0xb8),g(0xb9),g(0xbb); o,q,z=gfx(FB[0xb7]),gfx(FB[0xb8]),gfx(FB[0xbb])
+for v_ in redraw.WALL:       # the wing's parts: nothing in his own tile, blue in the sprite behind it, black in the original; no other dot of the tile is touched
+    m_=g(v_); w_=WW[v_] is not None and dec(WW[v_]); k_=set(redraw.WALL[v_])
+    if w_ is False or any((m_[y,x]!=0 or w_[y,x]!=3 or gfx(FB[v_])[y,x]!=1) if (y,x) in k_ else w_[y,x]!=0 for y in range(8) for x in range(8)): gone.append('wing part behind %02x'%v_)
+for v_,m_ in((0xb7,a),(0xb8,b)):
+    for y_,x_ in redraw.WALL[v_]: m_[y_,x_]=1
 if (a[2:5,5:]!=o[2:5,5:]).any() or (b[4:7,0]!=q[4:7,0]).any() or (c[2,5:]<2).any() or (c[2,1:5]>1).any() or (c[3,6:]<2).any() or g(0xaf)[2,5] or g(0xaf)[3,6]: gone.append('raised arm: length')
 # his bracelet on that arm: every black line across it, and what is between them, dot for dot as in the original
 if (b[2:4,:7]!=q[2:4,:7]).any() or (b[4,1:7]!=q[4,1:7]).any() or (d[2:5,:4]!=z[2:5,:4]).any(): gone.append('raised arm: bracelet')

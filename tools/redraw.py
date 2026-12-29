@@ -68,12 +68,32 @@ ARM={0xb8:["........","######..","#**#o*#.","#oo#*o#.","*###oo#.","*#####.#","o#
 # spitting fire at the wall: the black shape below him is his other wing (seen by the user), in the colours of the others: black is blue, its light lines are black, never red (wish of the
 # user). Dot for dot from the original (until build 17 the rib stood one dot too far to the right), with a black border where the original has the white sky or a light line round it
 OTHER={0xb6:["SSS###oo","SSSSSS##","#SSSSS##","S##SSS#.","#SS##SS#",".##SS##S","...##SSS",".....###"]}
+# holding on to a wall, still: the wing parts of the original in blue (wish of the user, 2026-12-29: "colour the original's wing parts blue, keep the arm", and the shape with the
+# light rib below his face "is part of his wing too"). They are black areas of the original: between his head and the raised arm, under the arm, behind his feet (where the wing is
+# when he spits fire), and the tip below his face. The arm's and the body's tiles keep every dot and both reds: there the wing dots are left out (row, column), and a sprite behind
+# has them (WALLP: number of its tile in video bank 1; src/partner.asm, three at most, as many as here). The tip (0x46) shares its tile with two dots of his head only: one tile
+# in the wings' palette, with its rib black as in the other wings.
+WALL={0xb7:[(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6)],
+      0xb8:[(5,1),(5,2),(5,3),(5,4),(6,1),(6,2),(6,3),(7,1),(7,2),(7,3)],
+      0x57:[(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,5),(3,6),(4,5),(4,6)]}
+WALLP={0xb7:0x4c,0xb8:0x4d,0x57:0x5c}
+OTHER[0x46]=[".......#",".......#","......#o","......#o",".....SS#","....S#So","...S#SSo","...S#SS#"]
+def wallwing(t):
+    g=np.zeros((8,8),int)
+    for y,x in WALL[t]: g[y,x]=3
+    return g
 EDGE={0x1c000+16*(t-0x40):t for t in [*EDGE_,*GRIP,*ARM,*PARTNER,*PLAIN,*[t for t in [*FIX,*ITEMS] if t not in W and t not in FOLD and t not in WINGS]]}
 HERO.update({0x1c000+16*(t-0x40):t for t in OTHER})
 def fix(t,g):
     for (y,x),v in FIX.get(t,{}).items(): g[y,x]=v
     return g
 def edge(t):
+    g=edge_(t)
+    if t in WALL:
+        g=g.copy(); o=gfx(0x1c000+16*(t-0x40))
+        for y,x in WALL[t]: assert g[y,x]==1 and o[y,x]==1,(hex(t),y,x); g[y,x]=0
+    return g
+def edge_(t):
     if t in ITEMS: return item(t)
     if t in PARTNER or t in PLAIN:
         h,g=hero(t),gfx(0x1c000+16*(t-0x40)); return np.where((h==0)|(h==3)&(t in PARTNER),0,np.where((h==1)|(h==3),1,np.where(g>=2,g,2)))
@@ -255,7 +275,7 @@ def want():         # palette set -> {tile number of video bank 1: 16 bytes}
             if (t,n)==(0,0x22): continue
             on={int(v) if v>=128 else int(v)+256 for v in np.unique(region(t,n,sub))}      # only what stands on the map: some sets are loaded with tiles that are not used
             for v,a in tileset(t,n,sub).items():
-                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in [*HERO.values(),*EDGE.values(),*PARTNER.values(),0x94]) and w.get(v,b'')in(b'',enc(now(a,t,n))),(hex(a),v); w[v]=enc(now(a,t,n))
+                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in [*HERO.values(),*EDGE.values(),*PARTNER.values(),*WALLP.values(),0x94]) and w.get(v,b'')in(b'',enc(now(a,t,n))),(hex(a),v); w[v]=enc(now(a,t,n))
     return _want
 def split():        # numbers with one content everywhere are written once at the start, the others with the tile set of the stage
     import collections; c=collections.defaultdict(set)
@@ -284,8 +304,8 @@ def extra():
     fw=[enc(q) for q in window()]       # the windows are written by src/fire.asm
     return {n:b''.join(bytes([0x80+(v>>4),(v&15)<<4])+g for v,g in sorted(w.items()) if g not in fw)+b'\0'+pals.get(n,b'')+b'\0\0' for n,w in sets.items() if w or n in pals}
 def table():
-    assert not set(PARTNER.values())&{*HERO.values(),*EDGE.values()}
-    L=[(n,enc(np.where(hero(t)==3,3,0))) for t,n in PARTNER.items()]+[(t,enc(hero(t))) for t in HERO.values()]+[(t,enc(edge(t))) for t in EDGE.values()]+[(0xe8,enc(gfx(RIM))),(0x94,enc(gfx(FRAME)*3))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
+    assert not {*PARTNER.values(),*WALLP.values()}&{*HERO.values(),*EDGE.values()} and not set(WALLP)&set(PARTNER)
+    L=[(n,enc(np.where(hero(t)==3,3,0))) for t,n in PARTNER.items()]+[(n,enc(wallwing(t))) for t,n in WALLP.items()]+[(t,enc(hero(t))) for t in HERO.values()]+[(t,enc(edge(t))) for t in EDGE.values()]+[(0xe8,enc(gfx(RIM))),(0x94,enc(gfx(FRAME)*3))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
     assert len({t for t,_ in L})==len(L)
     return b''.join(bytes([0x80+(t>>4),(t&15)<<4])+g for t,g in L)+b'\0'
 def letter_v():     # a V in the title's letters (they have none), for the question before a new game
