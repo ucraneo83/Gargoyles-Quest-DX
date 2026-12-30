@@ -1,9 +1,9 @@
 ; Bank 8, behind the lists: palettes that depend on the place. Some spikes hang before an open sky, others of the same tile are in the dark.
 ; The spike blocks listed in Places take a borrowed palette while they are on the screen (one whose own tiles cannot be there), which
 ; gets the colours of the list, at the level of the fade. Bit 1 of hCGB: a palette is borrowed.
-Over:                   ; the spikes first, they need the most time
+Over:                   ; the spikes first, they need the most time. Stones (src/stones.asm) goes on into Wing
     call Spikes
-    call Wing
+    call Stones         ; and Wing
     call Letters
     call Ink
     call Lava

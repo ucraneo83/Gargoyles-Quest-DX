@@ -44,7 +44,7 @@ lay(0x5600,bytes(0x22 if 0x20<=i<0x27 else 0x45 for i in range(64)))      # the 
 import redraw; T1=redraw.table(); assert len(T1)<=0x4000; R[0x24000:0x24000+len(T1)]=T1       # bank 9, read once at the start (Loader)
 codeX,_=assemble(defs+'\n'+open('src/extra.asm').read(),0x7a00,{k:v for k,v in tab.items() if k not in('Extra','Fire','Flames')}); assert len(codeX)<=0x50 and len(C.ORDER)<=13
 X=redraw.extra(); at=0x7a50+2*len(C.ORDER); lay(0x7a00,codeX); lay(0x7a50,b'\0'*(2*len(C.ORDER)))
-done={}; gap=[[0x4000+len(code8),0x5000],[0x5700,tab['EdgeTiles']],[0x5070,0x5100],[0x5640,0x5700],[0x5580,0x5600]]      # behind the code; the free page before the tiles for letters.asm; the scene table's end (there are no scenes after 64)
+done={}; gap=[[0x4000+len(code8),0x5000],[0x5700,tab['EdgeTiles']],[0x5070,0x50c8],[0x5640,0x5700],[0x5580,0x5600]]      # behind the code; the free page before the tiles for letters.asm; the scene table's end (there are no scenes after 64)
 for n,b in sorted(X.items(),key=lambda z:-len(z[1])):        # sets with the same list share it; each goes where it fits best, or behind the table of lists
     if b not in done:
         g=min((g for g in gap if g[0]+len(b)<=g[1]),key=lambda g:g[1]-g[0],default=None)
@@ -77,7 +77,9 @@ codeL,_=assemble(defs+'\n'+open('src/letters.asm').read(),tab['Letters'],{k:v fo
 codeC,_=assemble(defs+'\n'+open('src/cast.asm').read(),tab['Cast'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames')}); assert tab['Cast']+len(codeC)<=tab['Over'],len(codeC); lay(tab['Cast'],codeC)
 assert tab['Cast']+len(codeC)<=tab['LavaPal'],len(codeC); lay(tab['LavaPal'],b''.join(col(x) for l in range(4) for x in lv([C.rgb(v) for v in C.LAVA],l)))
 codeK,SK=assemble(defs+'\n'+open('src/corner.asm').read(),room[0],{}); assert room[0]+len(codeK)<=room[1],(len(codeK),room); lay(room[0],codeK); room[0]+=len(codeK)
-codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),tab['Over'],{'Corner':SK['Corner'],'Stone':SK['Stone'],**{k:v for k,v in tab.items() if k not in('Over','Fire','Flames')},'Palettes':S8['Palettes'],'Places':P0}); assert tab['Over']+len(codeP)<=tab['Fire'],len(codeP); lay(tab['Over'],codeP); at=tab['Over']+len(codeP)
+SP=room[0]; room[0]+=16; assert room[0]<=room[1] and (SP&255)<=0xf3,hex(SP); k,a,b=map(C.rgb,C.FALL); lay(SP,b''.join(col(x) for l in range(4) for x in lv([(255,255,255),b,a,k],l)[2:]))      # src/stones.asm: colours 2 and 3 at the four steps of a fade
+codeN,_=assemble(defs+'\n'+open('src/stones.asm').read(),0x50c8,dict(LevelOb1=tab['LevelOb1'],Wing=tab['Wing'],StonePal=SP)); assert len(codeN)<=0x38,len(codeN); lay(0x50c8,codeN)
+codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),tab['Over'],{'Corner':SK['Corner'],'Stone':SK['Stone'],'Stones':0x50c8,**{k:v for k,v in tab.items() if k not in('Over','Fire','Flames')},'Palettes':S8['Palettes'],'Places':P0}); assert tab['Over']+len(codeP)<=tab['Fire'],len(codeP); lay(tab['Over'],codeP); at=tab['Over']+len(codeP)
 codeF,_=assemble(defs+'\n'+open('src/fire.asm').read(),tab['Fire'],{k:v for k,v in tab.items() if k!='Fire'}); assert len(codeF)<=0x6b,len(codeF); assert at<=tab['Fire'],hex(at); lay(tab['Fire'],codeF); lay(0x7f00,redraw.fire())
 # the autosave (src/save.asm), bank 10, and battery RAM. The ways to it lie in the gaps between the first routines of bank 0
 Ug=bytes(v&0xfe|w&1 if i>=10 else v for i,(v,w) in enumerate(zip(ORG[0x143b0:0x143c0],ORG[0x1430e:0x14310]*8)))       # the U of U.S.A. without the dot at its foot (the ground is that of the T's last row)
