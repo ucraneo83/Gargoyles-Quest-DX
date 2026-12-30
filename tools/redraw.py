@@ -236,12 +236,34 @@ def slope(a):
         if 0<=y<16 and 0<=x<16 and not out[y,x] and K[y,x]!=3: out[y,x]=True; todo+=[(y+1,x),(y-1,x),(y,x+1),(y,x-1)]
     assert 60<out.sum()<140,(hex(a),out.sum()); q[out]=[i for i in range(4) if 0x6c>>2*i&3==3][0]; return q
 for a in (0x1ea40,0x1ebc0): _q=slope(a); [PLACES.__setitem__(a+16*k,(0x100+(a-0x1e800)//16+k,_q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8])) for k in range(4)]
+# The same slope where the grey wall stands beside it (three blocks of the city; wish of the user, 2026-12-30, as in the native version, color_layer.c: gq_behind): its empty
+# half shows the wall going on, the same dot of the wall's block. RISE: the first dot of the rock in each row. Here in the first of the four tiles, which is all empty half
+# but for one black dot of the rock's outline (25 of the wall's 41 dots): the wall's own tile with that dot, in the wall's palette, in the place of the original tile in video
+# bank 0 (src/boot.asm: City). The second and third tile need the rock's two browns, black and the wall's grey: the city has no such palette, and none to spare (its
+# palettes also colour the pages of the ending), so their small corners stay black. Bank 1 keeps the slope with the black half, for the block that has the night beside it.
+RISE=[16,16,14,11,9,8,8,7,6,4,3,3,2,1,0,0]; BRICK=0x1ea80; SLOPE=0x1ea40
+def slope_wall():
+    K=np.array([0x6c>>2*i&3 for i in range(4)]); s=picture([[SLOPE]])[:8,:8]; q=picture([[BRICK]])[:8,:8].copy()
+    for y in range(8):
+        for x in range(RISE[y],8): assert K[s[y,x]]==3; q[y,x]=s[y,x]
+    return q
 # slope of the fifth stage: the corner above it is the wall behind, black
 def ramp():
     p=picture([[0x19500]]); q=p.copy()
     for y,w in enumerate((11,10,10,9,9,8,7,6,5,4,3,2,1,0,0,0)): q[y,:w]=1
     return q
 _q=ramp(); RAMP={0x19500+16*k:_q[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8] for k in range(4)}
+# The same ramp as the native version has it since 0.4.6: the wall behind (1fb80, on all eight ramps) goes on into the corner. Here only in the first of the four tiles, which
+# is nearly all corner (33 of the wall's 45 dots): it takes the place of the original tile in video bank 0 and has a palette of its own (src/boot.asm: City; C.SETS temple, 3:
+# black, the wall's colour, the rock's two browns for the three dots of rock in it). The second and third tile have rock in four colours: with the wall's that would be five,
+# so their corners stay black (six dots of the wall each).
+def ramp_wall():
+    K=np.array([0x6c>>2*i&3 for i in range(4)]); N=[int(np.argmax(K==v)) for v in range(4)]; r=picture([[0x19500]])[:8,:8]; w=picture([[0x1fb80]])[:8,:8]; q=w.copy(); W=(11,10,10,9,9,8,7,6)
+    for y in range(8):
+        for x in range(8):
+            if x<W[y]: assert K[w[y,x]]<2
+            else: assert K[r[y,x]] in(1,2); q[y,x]=N[K[r[y,x]]+1]
+    return q
 # burning windows: the lights of the frame (two outer dots) are grey, not the colour of the fire. Their tile numbers belong to other redrawn tiles elsewhere,
 # so these tiles are written when their stage is loaded (src/extra.asm), and the others again when theirs is
 WINDOW=[0x1ee80+16*k for k in range(4)]
@@ -366,6 +388,7 @@ def extra():
     num=lambda s,f:sorted(v for v,a in tileset(0,s).items() if v>=128 and a>=0x18000 and f(a))
     wall=[a+16*k for a in(0x1ea80,0x1eb00) for k in range(4)]; cl=lambda c,l:bytes([c,len(l)]+[v&255 for v in l])
     pals=dict(city=cl(0,num(0,lambda a:C.klass(a)==C.SPIKE))+cl(C.SPIKE,num(0,lambda a:a in wall))+cl(8,num(0,lambda a:a in BRIDGE))+cl(0,num(0,lambda a:0x1d020<=a<0x1d040)))      # the city: grey building in palette 5; its white spikes look the same in 0
+    assert num(0,lambda a:a&~63==SLOPE)==[0x124,0x125,0x126,0x127]==num(0x22,lambda a:a&~63==SLOPE) and num(4,lambda a:0x19500<=a<0x19540)==[0x150,0x151,0x152,0x153]==sorted(v for v,a in tileset(0,4,1).items() if a and 0x19500<=a<0x19540)      # src/boot.asm: City writes the first tile of these blocks and gives it its palette
     # a branch among the plants of the shore, before the sky, as first drawn. Only there (128, 2 = only before scene 2): the second half of that stage and the
     # room of the last boss have the same palettes and other things under these numbers, among them his right thigh, which was green until build 14
     pals['tower']=bytes([128,2])+cl(C.PLANT,num(1,lambda a:0x1ed40<=a<0x1ed80))

@@ -4,6 +4,7 @@
 ; ending's story) make their list only once: so what was added is remembered in WRAM bank 2, $d2b4-$d2bf, and taken away first, if it is still there.
 Frame11:
     call Count
+    call Night          ; src/city.asm
     ld a,2
     ldh [SVBK],a
     ld hl,$c094         ; the last three places

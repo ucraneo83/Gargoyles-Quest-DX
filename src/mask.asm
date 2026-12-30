@@ -49,7 +49,8 @@ MaskEntry:
     call One
     dec b
     jr nz,.u
-.x: pop af
+.x: call City           ; src/city.asm
+    pop af
     ld [$c3c5],a
     ld a,8
     jp $00f2
