@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 26, CRC32 B880F705, 2026-12-30. File: `Gargoyle's Quest DX.gbc`.
+Build 27, CRC32 5D7A044B, 2026-12-30. File: `Gargoyle's Quest DX.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,12 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 27
+- **Slopes before a wall:** where a wall stands beside a slope, the wall goes on behind the slope. Until build 26 the empty half of the slope's square was a black triangle. Look at the first stage: the two slopes a few steps to the right of the start and one higher up, further on (all before the grey wall with the windows); and at the fifth stage: the stair of eight ramps before the blue-green wall.
+- Known: at two edges of each of these slopes a small corner is still black (16 dots of the wall in the city, 12 in the fifth stage). A Game Boy Color tile has four colours; there the rock needs all of them.
+- One slope of the first stage, lower down and further right, has the night beside it and no wall: its half is black, as before.
+- The save of build 26 goes on working.
 
 ## New in build 26
 So that this version and the native one (Firebrand ReComp) show the same colours:
@@ -202,6 +208,8 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | The windows while READY stands, 100 pictures in each of the two stages | no empty quarter |
 | Stones falling out of the bridges of the first stage and of three roads | the bridge's two greys; in the ending the boss keeps his colours |
 | Caves, boulders, gravestones and the trees round the first town's well, as the game draws them | dark brown floor, no box round a boulder, no loose dots, trees on paving |
+| Slopes before a wall: every dot, on flights past the four slopes of the first stage and the eight ramps of the fifth | the wall in the slope's first tile, black corners in the next two, the slope beside the night black |
+| The whole recorded play in build 26 and build 27 side by side, 326,229 pictures | they differ only at those slopes and ramps |
 | Autosave: 18 saves made in play (doors, battles), each continued on a second machine; a save cut off, a spoilt one, a defeat; colour and grey | same place, same spot, same items and music; the save before is used |
 | Autosave after every boss (14 bosses, 15 fights entered from towns, rooms, the map and stages): beaten, left, switched off, continued | same place, spot, items and story; the vials won are there once |
 | Autosave in Mesen: read, continued, saved again, continued again | right |

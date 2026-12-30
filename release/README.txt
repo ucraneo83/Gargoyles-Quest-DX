@@ -161,3 +161,8 @@ BUILDS
                               keeps the bridge's greys (it turned light grey and white); the five trees
                               round the well of the first town stand on its paving, not on squares of
                               grass; the gravestones have no loose orange dots round them
+ 27   5D7A044B   2026-12-30   a slope that has a wall beside it shows that wall behind it and no black
+                              triangle (wish of the tester, as the native version): three slopes of the
+                              burning city before its grey wall, the eight ramps of the fifth stage before
+                              its blue-green wall. A small black corner is left at two edges of each
+                              slope, where a tile would need five colours
