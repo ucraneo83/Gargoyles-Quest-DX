@@ -77,8 +77,8 @@ codeL,_=assemble(defs+'\n'+open('src/letters.asm').read(),tab['Letters'],{k:v fo
 codeC,_=assemble(defs+'\n'+open('src/cast.asm').read(),tab['Cast'],{k:v for k,v in tab.items() if k not in('Cast','Over','Fire','Flames')}); assert tab['Cast']+len(codeC)<=tab['Over'],len(codeC); lay(tab['Cast'],codeC)
 assert tab['Cast']+len(codeC)<=tab['LavaPal'],len(codeC); lay(tab['LavaPal'],b''.join(col(x) for l in range(4) for x in lv([C.rgb(v) for v in C.LAVA],l)))
 codeK,SK=assemble(defs+'\n'+open('src/corner.asm').read(),room[0],{}); assert room[0]+len(codeK)<=room[1],(len(codeK),room); lay(room[0],codeK); room[0]+=len(codeK)
-SP=room[0]; room[0]+=16; assert room[0]<=room[1] and (SP&255)<=0xf3,hex(SP); k,a,b=map(C.rgb,C.FALL); lay(SP,b''.join(col(x) for l in range(4) for x in lv([(255,255,255),b,a,k],l)[2:]))      # src/stones.asm: colours 2 and 3 at the four steps of a fade
-codeN,_=assemble(defs+'\n'+open('src/stones.asm').read(),0x50c8,dict(LevelOb1=tab['LevelOb1'],Wing=tab['Wing'],StonePal=SP)); assert len(codeN)<=0x38,len(codeN); lay(0x50c8,codeN)
+SP=room[0]; room[0]+=4; assert room[0]<=room[1],hex(SP); k,a,b=map(C.rgb,C.FALL); lay(SP,b''.join(col(x) for x in lv([(255,255,255),b,a,k],0)[2:]))      # src/stones.asm: colours 2 and 3
+codeN,_=assemble(defs+'\n'+open('src/stones.asm').read(),0x50c8,dict(LevelOb1=tab['LevelOb1'],Wing=tab['Wing'],StonePal=SP,SceneSet=tab['SceneSet'],ROADS=C.ORDER.index('road'))); assert len(codeN)<=0x38,len(codeN); lay(0x50c8,codeN)
 codeP,_=assemble(defs+'\n'+open('src/places.asm').read(),tab['Over'],{'Corner':SK['Corner'],'Stone':SK['Stone'],'Stones':0x50c8,**{k:v for k,v in tab.items() if k not in('Over','Fire','Flames')},'Palettes':S8['Palettes'],'Places':P0}); assert tab['Over']+len(codeP)<=tab['Fire'],len(codeP); lay(tab['Over'],codeP); at=tab['Over']+len(codeP)
 codeF,_=assemble(defs+'\n'+open('src/fire.asm').read(),tab['Fire'],{k:v for k,v in tab.items() if k!='Fire'}); assert len(codeF)<=0x6b,len(codeF); assert at<=tab['Fire'],hex(at); lay(tab['Fire'],codeF); lay(0x7f00,redraw.fire())
 # the autosave (src/save.asm), bank 10, and battery RAM. The ways to it lie in the gaps between the first routines of bank 0

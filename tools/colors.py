@@ -74,7 +74,7 @@ def setof(scene):
 # ---- sprite palettes: colours 1 (black in the original), 2, 3. 0-5 follow OBP0, 6-7 follow OBP1
 WHITE,RED,BLUE,FIRE,PINK,GREEN,BOSS,MIXED=range(8)
 OBJ=[(0x0f,0x10,0x30),(0x0f,0x16,0x26),(0x0f,0x12,0x31),(0x0f,0x27,0x38),(0x0f,0x14,0x35),(0x0f,0x1a,0x38),(0x0f,0x1c,0x3c),(0x0f,0x16,WING)]   # MIXED: his red arm and his wings, in one tile; nobody else uses it
-FALL=(0x0f,0x00,0x10)     # a stone falling out of a bridge (tiles 1d000, 1d010 as sprites): the bridge's greys, in palette BOSS while a scene has bridges (src/stones.asm)
+FALL=(0x0f,0x00,0x10)     # a stone falling out of a bridge (tiles 1d000, 1d010 as sprites): the bridge's greys, in palette BOSS in the first stage and on the roads (src/stones.asm)
 INK=(0x30,0x10,0x0f)      # palette 7 on the maps, title and password screen (src/ink.asm): what is a black sprite in the original
 OCLASS={}   # sprite tile by rom address
 def oput(c,s):
