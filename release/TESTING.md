@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 25, CRC32 A5E35E98, 2026-12-29. File: `Gargoyle's Quest DX.gbc`.
+Build 26, CRC32 B880F705, 2026-12-30. File: `Gargoyle's Quest DX.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,16 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 26
+So that this version and the native one (Firebrand ReComp) show the same colours:
+- **Caves** (the king's cave and the cave with the hatch): the floor, its edge and the hatch are dark brown; the walls are brown as before. Floor and walls had the same orange brown.
+- **Boulders in the caves:** the cave's floor shows round each boulder. They stood in a light box of paving.
+- **Bridges** (first stage and the six roads): a stone that falls out of a bridge keeps the two greys it had in the bridge. It turned light grey and white. Known: while the picture fades, a stone that is falling just then is pale teal for a moment.
+- **The well of the first town:** the five trees round it stand on the paving of the square. They stood on squares of grass. The other trees of the towns are unchanged.
+- **Gravestones:** the loose orange dots round each stone are gone. One dot under the stone's left foot is still there.
+- Not changed, and as in build 25: an explosion can show one picture in red instead of orange; the fire in the windows of the sixth stage is now and then one picture late.
+- The save of build 25 goes on working.
 
 ## New in build 25
 - **Firebrand's wings:** no part of a wing is filled with blue any more. The outline and the lines where the wings fold are blue, the inside is black. Look at him flying (the inner part of the open wings), walking (the top of the folded wing) and spitting fire at a wall (the wing below him).
@@ -189,6 +199,9 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Story and title pages, 1,950 screens | no wrong cell |
 | Spikes before the sky, 50,000 frames of flights around them | right from every side |
 | Fire in the windows, 1,200 frames in each stage that has it | pictures in order, nothing moves elsewhere |
+| The windows while READY stands, 100 pictures in each of the two stages | no empty quarter |
+| Stones falling out of the bridges of the first stage and of three roads | the bridge's two greys; in the ending the boss keeps his colours |
+| Caves, boulders, gravestones and the trees round the first town's well, as the game draws them | dark brown floor, no box round a boulder, no loose dots, trees on paving |
 | Autosave: 18 saves made in play (doors, battles), each continued on a second machine; a save cut off, a spoilt one, a defeat; colour and grey | same place, same spot, same items and music; the save before is used |
 | Autosave after every boss (14 bosses, 15 fights entered from towns, rooms, the map and stages): beaten, left, switched off, continued | same place, spot, items and story; the vials won are there once |
 | Autosave in Mesen: read, continued, saved again, continued again | right |

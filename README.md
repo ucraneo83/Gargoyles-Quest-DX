@@ -6,7 +6,7 @@ You need your own copy of the original game. This repository only has the patch.
 
 1. Get the patch, `gargoyles-quest-dx.ips`, from the [latest release](https://github.com/ucraneo83/Gargoyles-Quest-DX/releases/latest).
 2. Check your ROM: "Gargoyle's Quest (USA, Europe)", 131,072 bytes, CRC32 `0030E61F`, MD5 `63e3f5f4b90f17bdf6d2f2aed515e248`. Other versions will not work.
-3. Apply the patch with any IPS patcher and save the result as `Gargoyle's Quest DX.gbc`. It must be 262,144 bytes, CRC32 `A5E35E98` (build 25).
+3. Apply the patch with any IPS patcher and save the result as `Gargoyle's Quest DX.gbc`. It must be 262,144 bytes, CRC32 `B880F705` (build 26).
 4. Open it in a Game Boy Color emulator. On an original (grey) Game Boy it shows the original shades. It has not been tried on a real Game Boy Color yet.
 
 The game saves by itself when you leave a stage, a town, a room or a battle on the map; CONTINUE then appears on the title screen. There is one save, and a new game replaces it the first time it saves. In RetroArch use "Close Content" before you quit, or the save may not be written.
@@ -25,7 +25,7 @@ What changed, and the list of builds: [release/README.txt](release/README.txt).
 - `test/all.sh rom steps`: colour invariants and mono equivalence in every scene. `test/t_flow.py`: natural play. `test/mesen.lua`: cross-check.
 - `test/t_foes.py`: flies past every enemy and through every arena; fails when a pose mixes palettes. `tools/bossparts.py`: every boss pose. `test/route.py`: route finder.
 - `test/t_death.py`: kills every boss, beside the original. `test/t_pages.py`: story and ending. `test/t_swap.py`: tiles that differ by stage.
-- `src/places.asm` + `PLACES` in `tools/colors.py`: spike blocks before an open sky borrow a palette while on the screen. `test/t_sky.py` checks them.
+- `src/places.asm` + `PLACES` in `tools/colors.py`: spike blocks before an open sky borrow a palette while on the screen; on the maps the same lists give single blocks another palette of the set (stones on grass, the trees round the first town's well). `test/t_sky.py` checks them.
 - `src/fire.asm` + `FLAMES` in `tools/redraw.py`: the moving fire in the windows. `test/t_fire.py` checks it.
 - `HERO`, `WINGS`, `EDGE` in `tools/redraw.py`: Firebrand's redrawn tiles (wings, tiles with arm and wing, the arm's outline over the wing). The tiles written at the start are in bank 9. `test/t_hero.py` and `test/t_cling.py` check them.
 - `DrawOrder` in `src/bank0.asm`, `Count` in `src/bank8.asm`: one drawing order for the characters unless a line has more than ten sprites. `test/t_order.py` measures who trades places, `test/t_flick.py`, `test/t_rare.py` (stages) and `test/t_town.py` (towns, rooms, world map) look for flicker of any kind. `test/t_trans.py` films every change of screen, `test/t_fade.py` the fades with spikes before the sky, `test/t_title.py` the opening, title, password entry, defeat and the real ending (0:3466), `test/t_letters.py` READY and GAME OVER (`src/letters.asm`).

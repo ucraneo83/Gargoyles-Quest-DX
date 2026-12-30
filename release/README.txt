@@ -155,3 +155,9 @@ BUILDS
                               between head and raised arm, under the arm, behind his feet; the field with the
                               crater that the story shows: the crater on grass, not on a light square; the
                               cave with the sinking sand: no pale blue strip over the sand while it fades in
+ 26   B880F705   2026-12-30   the same colours as the native version (Firebrand ReComp), by wish of the tester:
+                              the caves have a dark brown floor between their brown walls, and their
+                              boulders no box of paving round them; a stone that falls out of a bridge
+                              keeps the bridge's greys (it turned light grey and white); the five trees
+                              round the well of the first town stand on its paving, not on squares of
+                              grass; the gravestones have no loose orange dots round them
