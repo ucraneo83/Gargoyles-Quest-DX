@@ -127,7 +127,7 @@ LAVA=(0x16,0x27,0x06,0x0f); CLASS.update({0x1a6c0+16*i:STONE for i in range(4)})
 CLASS.update({0x1df40+16*i:0 for i in range(6)})      # CAPCOM on the last page: ink on paper as the other letters
 def oklass(a):          # as a sprite; +8 = the redrawn tile of video bank 1
     import redraw
-    return MIXED|8 if a in redraw.HERO else RED|8 if a in redraw.EDGE else FIRE|8 if a==redraw.RIM else WHITE|8 if a==redraw.FRAME else OCLASS[a] if a in OCLASS else klass(a)&7
+    return RED|8 if a in redraw.HERO or a in redraw.EDGE else FIRE|8 if a==redraw.RIM else WHITE|8 if a==redraw.FRAME else OCLASS[a] if a in OCLASS else klass(a)&7
 def bgklass(a):
     import redraw
     return klass(a)|(8 if a in redraw.NEW else 0)

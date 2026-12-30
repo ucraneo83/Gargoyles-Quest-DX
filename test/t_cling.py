@@ -1,5 +1,5 @@
-# the first stage's tree: holding on to its trunk (both sides, still and shooting) nothing of him is blue; standing on its top nothing blinks and the
-# hole's rim (placed there by the game) is not seen. Nothing of him is an enemy's blue; of his wings only the other one below him when he spits fire; never over the wall.
+# the first stage's tree: holding on to its trunk (both sides, still and shooting) all of him is red and nothing is blue (since build 28 his wings are red too; until
+# build 27 their border was blue); standing on its top nothing blinks and the hole's rim (placed there by the game) is not seen.
 # ceiling: the pale blocks of the second half are the grey of the wall. t_cling.py rom out.png
 import sys; sys.path[:0]=["core","test","tools"]; from route import *; from foes import put,lst
 import numpy as np
@@ -20,7 +20,7 @@ def ceiling(rom):       # as after a lost life: the stage, then its second half
     for m in range(0x1800,0x1c00):
         if 0x74<=v0[m]<0x78: n+=1; v1[m]&7!=5 and bad.append("palette %d"%(v1[m]&7))
     return "ceiling",n,sorted(set(bad+[] if n else ["no block seen"])),[("ceiling",g.img())]*4,1
-import redraw; WINGT={0xb6,0x46,*redraw.WALLP.values()}      # the wings' palette on a wall: the wing below him when he spits fire; holding on, the tip below his face and the three sprites behind arm, head and feet
+import redraw
 def job(a):
     rom,what=a
     if what=="ceiling": return ceiling(rom)
@@ -45,15 +45,11 @@ def job(a):
             x,y=G(g,0xc206)-G(g,0xc364),G(g,0xc203)-G(g,0xc362)
             for i in range(40):
                 yy,xx,t,at=o[i*4:i*4+4]
-                if abs(yy-16-y+4)<22 and abs(xx-8-x+4)<22 and 0x40<=t<0xc0 and (at&7==2 or at&7==7 and t not in WINGT): bad.add("tile %02x palette %d"%(t,at&7))
+                if abs(yy-16-y+4)<22 and abs(xx-8-x+4)<22 and (t in redraw.DRAW or t in redraw.alts() and at&15==9) and at&7!=1: bad.add("tile %02x palette %d"%(t,at&7))
         if same>4:
             im=np.array(g.img()).astype(int); q=im[max(0,y-34):y+6,max(0,x-34):x+34]; near=lambda c:(np.abs(q-np.array(c)).sum(-1)<=14); w=near((90,115,156)); red=near((181,49,32))|near((254,129,112))
-            if a==8:
-                if w.sum()!=17: bad.add("%d blue dots while he clings, not the 17 of the border of his wing parts"%w.sum())      # until build 24 none: the wing parts were black, not to be seen before black
-            elif w.sum()<5: bad.add("wing of %d dots"%w.sum())
-            if w.any() and red.any():
-                a,b=np.nonzero(w.any(0))[0],np.nonzero(red.any(0))[0]
-                if (a.max()>b.max() if what=="left" else a.min()<b.min()): bad.add("the wing is over the wall")
+            if w.sum(): bad.add("%d blue dots on him"%w.sum())
+            if red.sum()<60: bad.add("only %d red dots of him"%red.sum())
         if f in(58,62,63,66): ims.append((what+" %d"%f,g.img()))
     if poses!={8,9}: bad.add("poses met %s"%sorted(poses))
     return what,n,sorted(bad),ims,poses

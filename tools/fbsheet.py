@@ -17,7 +17,7 @@ for fr,a in seen.items():
         for b in range(8):
             for c in range(8):
                 if g[b][c]:
-                    m=redraw.hero(v) if v in redraw.W else gfx(T[v]); m=m[:,::-1] if at&0x20 else m; m=m[::-1] if at&0x40 else m
+                    m=redraw.hero(v) if v in redraw.HERO.values() else gfx(T[v]); m=m[:,::-1] if at&0x20 else m; m=m[::-1] if at&0x40 else m
                     for off,pal in ((0,G),(w*Z+6,P[C.oklass(T[v])&7])): d.rectangle([off+X+c*Z,Y+b*Z,off+X+c*Z+Z-1,Y+b*Z+Z-1],fill=pal[(g if off==0 else m)[b][c]])
     for y,x,v,at in fr:
         X,Y=(x-min(xs))*Z,(y-min(ys))*Z; d.rectangle([X,Y,X+63,Y+63],outline=(255,0,0)); d.text((X+2,Y+1),'%02x'%v,fill=(255,255,0),stroke_width=2,stroke_fill=(0,0,0))

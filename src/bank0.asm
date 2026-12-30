@@ -74,13 +74,22 @@ FrameWait:              ; before the halt of $0090: give the sprites their palet
     jr nz,.l
     ld a,1
     ldh [SVBK],a
-    ld a,[$c006]        ; the moving end of the wing bar: a black and a filled tile of video bank 1
-    sub $c9
-    jr nz,.y
-    ld a,9
-    ld [$c003],a
-    ld [$c007],a
-.y: ld a,[$c3c5]        ; is a line of the next picture overfull? And the wing behind his arm: src/partner.asm (the interrupt restores the bank of $c3c5)
+    call .far           ; bank 11 before the picture, carry clear: src/partner.asm, and the wing bar's end (src/pose.asm)
+    pop bc
+    pop de
+    pop hl
+.x: xor a
+    ld [$c267],a
+    halt
+    ldh a,[hCGB]
+    and a
+    ret z
+    scf                 ; and after it, carry set: the list of sprites as the game made it
+    call .far
+    xor a
+    ret
+.far:
+    ld a,[$c3c5]        ; (the interrupt restores the bank of $c3c5)
     push af
     ld a,11
     ld [$c3c5],a
@@ -89,12 +98,6 @@ FrameWait:              ; before the halt of $0090: give the sprites their palet
     pop af
     ld [$c3c5],a
     ld [$3000],a
-    pop bc
-    pop de
-    pop hl
-.x: xor a
-    ld [$c267],a
-    halt
     ret
 
 DrawOrder:              ; from 2:$69c4. The game draws its characters from first to last and from last to first in turns of four pictures, so that

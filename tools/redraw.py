@@ -1,56 +1,38 @@
 """Tiles drawn a second time for the colour machine (video bank 1); the grey game keeps the originals.
-HERO: arm and wing edge share a tile: arm greys and whites become red (colour 2), wing ones slate blue (colour 3).
+HERO: Firebrand without the light line round him, in his three reds (tools/hero_red.py).
 PLACES: castles, caves and statues of the world map (their white is separated from the ground's), the doors of stage 2 (one shade darker)."""
 import sys,os; sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
 import numpy as np
 from gqmap import gfx
-# wing pixels: function of row y, column x
-W={0x92:lambda y,x:x>=4, 0x95:lambda y,x:x>=5, 0x98:lambda y,x:x>=5,
-   0x9b:lambda y,x:x>=6 or y==7, 0x8b:lambda y,x:y<=5 or x>=5, 0xbe:lambda y,x:y<=6 or x>=6,
-   0x4e:lambda y,x:x>=6 or (y>=6 and x>=4), 0xa2:lambda y,x:y<=3 and x>=4, 0xa5:lambda y,x:y<=2 and x>=5 or y==3 and x>=2,
-   0xa8:lambda y,x:y==0 and x>=4 or y==1 and x>=3, 0x5e:lambda y,x:y<=2 and x>=(2,2,3)[y]}    # b8 48 58 bb (holding on to a wall, his wings pressed flat on it) are not here: see STRIP
-# top of the folded wing, standing and walking: the few middle dots between its edges looked like stray blue dots on the shoulder: black, and those of the shoulder red
-FOLD={0x82:[],0x85:[(7,0)],0x88:[(6,0),(7,0),(7,1)]}
+# Firebrand (wish of the user, 2026-12-30: "Turn him red again but we must recover the remove border work we did for everything"; chosen from a sheet of all his poses):
+# the original's own drawing in his three reds, wings and all, without the light line round him. No blue, no second sprites. tools/hero_red.py has every tile of his as
+# the dots that change against the ROM (from the native version, which made it from this project's outline of builds 15 to 27). Until build 27 the wings were blue
+# lines on black, drawn here tile by tile (git history).
+# Tiles that are drawn again go to video bank 1 under their own number (HERO; hero(t)). Nine tiles have other dots in other poses, told by a second tile of the pose
+# that is on the screen too (COND): those drawings lie under spare numbers of bank 1 (ALT: $70-$7f, in bank 0 his shots), or are the ROM's own tile in bank 0, and
+# src/pose.asm gives the sprite that number for the one picture. The tiles that tell the pose and those nine are always in bank 1, so that their palette says they are his.
+import hero_red as _H
+from gqmap import R as _R
 SH_=np.array([0x6c>>2*i&3 for i in range(4)])
-WINGS=[0x60,0x61,0x62,0x63,0x80,0x8c,0xa6,0xba,0x4f,0x5f]      # open wings: one colour, and black
-# arm and folded wing in one tile (standing, walking, shooting): the arm keeps both its reds, as in the original, and the wing comes with a sprite of its own behind it
-# (src/partner.asm): tile -> number of the wing's tile in video bank 1, numbers of his that are not drawn again and not in these poses
-PARTNER={0x92:0x50,0xa2:0x53,0x95:0x54,0x98:0x6a,0x88:0xac,0x9b:0xad,0x8b:0xb0,0x4e:0xb3,0xbe:0xb4,0x5e:0x9c}
-PLAIN=[0xa5,0xa8]      # no blue but for one dot: no partner
-HERO={0x1c000+16*(t-0x40):t for t in [*W,*FOLD,*WINGS] if t not in PARTNER and t not in PLAIN}
-# flying: the light outline of head, shoulder and arm lies on top of the wing and looked like red bleeding into it: those dots are left out (row, columns)
-EDGE_={0x8e:{5:[0],6:[1],7:[1,2]},0x9e:{0:[3,4,5],1:[6],**{y:[7] for y in range(2,8)}},0x45:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xb2:{3:[0],4:[1],5:[1],6:[2,3],7:[4,5]},
-       0x42:{0:[6],**{y:[7] for y in range(1,7)},7:[6]},0xae:{0:[6]},0x8f:{2:[7],3:[6],4:[5],5:[5],6:[4],7:[4]},0xaf:{1:[0,1,2]}}
-# holding on to a wall: his hand and his foot are pressed flat on it, tall and one dot deep, with a black line between them and wrist and ankle: dot for dot as in the original, but
-# for the light line round him (LINE). Build 15 showed only some of their dots, which looked like dirt on the rock, build 16 none of them; the user missed them
-LINE={0x48:[(5,5),(5,6),(6,5),(6,7),(7,4),(7,5)],0x58:[(4,0),(5,0)]}
-GRIP=[0x48,0x58]
-# he wears anklets as he wears bracelets: a band between two black lines above each foot. They look like holes in the legs, and until build 14 they were filled: leave them
-# his outline: the original draws a light halo round him to part him from dark places. In colour its dots behind the head, behind the legs and between them were
-# loose red dots: they go (0 = nothing, 1 = black), and the legs, black with a few lights, are filled so that they join body and feet. tile: {(row, column): colour}
-def _f(zero="",black="",red=""): d={}; [d.__setitem__((int(q[0]),int(q[1])),v) for l,v in((zero,0),(black,1),(red,2)) for q in l.split()]; return d
-FIX={0x81:_f(black="25 36 47"), 0x84:_f(black="24 35 37 46"), 0x87:_f(black="14 25 27 36"), 0x8a:_f(black="14 25 27 36"), 0x8d:_f(black="45 56 67"), 0xb1:_f(black="25 36 47"),
-     0xaf:_f("23 25 36",black="34 45 47"), 0x44:_f(black="06 07"),
-     0xa1:_f("45 55 65 75"), 0xa2:_f("43 53 54 65 76"),                      # standing
-     0xa5:_f("41 51 61 72"),                                                  # walking
-     0xa8:_f("22 32 42 52 61"),
-     0xaa:_f("32 42 52 62"), 0xab:_f("15 26 36 46 56 65"),
-     0x5d:_f("35 45 55 65"), 0x5e:_f("33 42 53 64"),                                # shooting
-     0xae:_f("14 15 24 34 44 53 63 72"), 0x55:_f("14 24 34 44 53 63 72"),      # jumping, flying
-     0xb7:_f(black="27 37 46"), 0xb9:_f(black="24 25"), 0x57:_f("37"), # on a wall
-     }
-# hovering: only the light line outside goes
-FIX.update({0x51:_f("45 54 63 72"),0x52:_f("03 04 05 14 15 45 54 63 72")})
-# loose dots at hip, hand and arm
-FIX[0xa5].update(_f(black="22")); FIX.setdefault(0x96,{}).update(_f(red="37")); FIX.setdefault(0x4e,{}).update(_f(black="62 63"))
-# black dots hanging below the tip of the folded wing, to be seen before a sky that is not black; blue dots at his hip (shooting; the long step, whose back foot has both reds now)
-for t,z,b in((0xa2,"37",""),(0xa5,"17",""),(0xa8,"07",""),(0x5e,"26","03 04"),(0x9b,"74 75","70 71 72 73"),(0xab,"03 04","")): FIX.setdefault(t,{}).update(_f(z,b))
-# on a wall: his raised arm begins two dots behind his head, as in the original, and a thin line goes down from it to his shoulder (the elbow, not the light line round him; build
-# 17 had drawn the arm on to the head, too long). Its black lines are the bracelet, a band between two of them: none may be closed (seen by the user)
-FIX.setdefault(0xb7,{}).update({(2,7):2,(3,7):3,(4,6):2})
-FIX.setdefault(0xb9,{}).update({**{(2,x):1 for x in range(1,5)},(2,5):3,(2,6):3,(2,7):3,(3,4):1,(3,5):1,(3,6):3,(3,7):2})      # spitting fire: the tile of his head lies over the rest
-# the dot before his face (0x8f) goes; shooting on the ground it joins two dots of his hand, there the tile below has it
-FIX.setdefault(0xbc,{}).update({(7,4):3})
+def _dots(t,x): b=bytes(p^q for p,q in zip(_R[0x1c000+16*(t-0x40):][:16],x)); return np.array([[(b[2*y]>>(7-i)&1)|(b[2*y+1]>>(7-i)&1)<<1 for i in range(8)] for y in range(8)])
+DRAW={}             # tile -> [(second tile, drawing)], the one for every other pose (0) last
+for _t,_w,_x in _H.HERO_RED: DRAW.setdefault(_t,[]).append((_w,_dots(_t,_x)))
+assert all(l[-1][0]==0 and all(w for w,_ in l[:-1]) for l in DRAW.values()) and len(DRAW)==95
+SUBJ=[t for t,l in DRAW.items() if len(l)>1]; COND=sorted({w for l in DRAW.values() for w,_ in l if w}); assert len(SUBJ)==9 and len(COND)==4 and not set(SUBJ)&set(COND)
+HERO={0x1c000+16*(t-0x40):t for t,l in DRAW.items() if t in SUBJ or t in COND or (l[-1][1]!=gfx(0x1c000+16*(t-0x40))).any()}
+def hero(t,rim=True): return DRAW[t][-1][1]
+ALT={}              # (tile, second tile) -> (number, palette | 8 for video bank 1)
+_free=iter(range(0x70,0x80))
+for _t in SUBJ:
+    for _w,_d in DRAW[_t][:-1]: ALT[(_t,_w)]=(_t,1) if (_d==gfx(0x1c000+16*(_t-0x40))).all() else (next(_free),9)
+def alts(): return {n:next(d for w,d in DRAW[t] if w==cw) for (t,cw),(n,k) in ALT.items() if k==9}      # number of video bank 1 -> drawing
+def pose_tables():  # for src/pose.asm: 256 bytes, one for each tile number (low half: the bit of a tile that tells the pose; high half: which of the nine tiles), and their lists
+    T=bytearray(256); L=b''; P=[]
+    for i,w in enumerate(COND): T[w]=1<<i
+    for i,t in enumerate(SUBJ):
+        T[t]=(i+1)<<4; P.append(len(L)); L+=b''.join(bytes([1<<COND.index(w),*ALT[(t,w)]]) for w,_ in DRAW[t][:-1])+b'\0'
+    return bytes(T),b''.join(bytes([p]) for p in P),L
+PARTNER={}; WALLP={}      # (the second sprites of builds 17 to 27 are gone; tests ask for the names)
 # what is picked up (extra life, heart, jar, vial) blinks between two pictures, both with a light line round them. Without the line it would be a dot
 # smaller all round: the line becomes a dark red edge
 ITEMS={t:(a,i) for a,p in((0x17,((0x4b,0x59),(0x5a,0x5b))),(0x18,((0x64,0x65),(0x66,0x67))),(0x19,((0x6e,0x6f),(0x49,0x4a))),(0x1a,((0x68,0x69),(0x6c,0x6d)))) for i,l in enumerate(p) for t in l}
@@ -60,140 +42,13 @@ def item(t):
     for (y,x),(a,ty,tx) in o.items():
         if a==0x1c000+16*(t-0x40) and g[y,x]==3 and any(E[y+u,x+v] for u,v in F.N8): r[ty,tx]=2
     return r
-# holding on to a wall: what stands up behind his head is his right arm with the bracelets, not a wing (seen by the user), in the two reds of the rest of him; so nothing in
-# these tiles can be blue, and the gap below the arm is black. b8 clinging, bb spitting fire, b5 the foot on the left when he spits fire
-ARM={0xb8:["........","######..","#**#o*#.","#oo#*o#.","*###oo#.","*#####.#","o####.#o","#####.#*"],
-     0xbb:["........","###.....","#*o#....","#oo#....","#oo#....","###....#","###...#o","#####.#*"],
-     0xb5:["..#*o###","..#*o###","..######","..#o*o##","..#*oo#.","...###..","........","........"]}
-# spitting fire at the wall: the black shape below him is his other wing (seen by the user), in the colours of the others: black is blue, its light lines are black, never red (wish of the
-# user). Dot for dot from the original (until build 17 the rib stood one dot too far to the right), with a black border where the original has the white sky or a light line round it
-OTHER={0xb6:["SSS###oo","SSSSSS##","#SSSSS##","S##SSS#.","#SS##SS#",".##SS##S","...##SSS",".....###"]}
-# Wings (wish of the user, 2026-12-29, for every pose: "black inside with only blue borders", and "separations ... should be blue pixels as well, where the wings fold"):
-# his wings are blue lines, the outline and where they fold (the original's black, hero()); where the original has a whole black area, as in the open wings' inner part and
-# the wing below him when he spits fire, it was filled with blue until build 24: now only its border is blue and the inside black (inner()). border(): for the wall.
-# Holding on to a wall, still, four black areas of the original are wing as well (he saw it on build 24, where they could not be told from the black behind him): between his
-# head and the raised arm, under the arm, behind his feet (where the wing is when he spits fire), and the tip below his face. The arm's and the body's tiles keep every dot and
-# both reds: the border dots are left out there (WALL, from border()) and a sprite behind has them (WALLP: number of its tile in video bank 1; src/partner.asm, three at most,
-# as many as here). The tip (0x46) shares its tile with two dots of his head only: one tile in the wings' palette; its light rim is black, and so is the end of that rim in 0x56.
-WALLAREA={0xb7:[(1,2),(1,3),(1,4),(1,5),(2,3),(2,4),(2,5),(2,6),(3,4),(3,5),(3,6)],
-          0xb8:[(4,1),(4,2),(4,3),(5,1),(5,2),(5,3),(5,4),(5,5),(6,1),(6,2),(6,3),(6,4),(7,0),(7,1),(7,2),(7,3),(7,4)],
-          0x57:[(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,5),(3,6),(4,5),(4,6),(4,7),(5,5),(5,6),(5,7)]}
-WALLP={0xb7:0x4c,0xb8:0x4d,0x57:0x5c}
-OTHER[0x46]=[".......#",".......#","......#o","......#o",".....SS#","....S##o","...S###o","...S####"]
-FIX.setdefault(0x56,{}).update({(0,5):1})
-def wallwing(t):
-    g=np.zeros((8,8),int)
-    for y,x in WALL[t]: g[y,x]=3
-    return g
-EDGE={0x1c000+16*(t-0x40):t for t in [*EDGE_,*GRIP,*ARM,*PARTNER,*PLAIN,*[t for t in [*FIX,*ITEMS] if t not in W and t not in FOLD and t not in WINGS]]}
-HERO.update({0x1c000+16*(t-0x40):t for t in OTHER})
-def fix(t,g):
-    for (y,x),v in FIX.get(t,{}).items(): g[y,x]=v
-    return g
-def edge(t):
-    g=edge_(t)
-    if t in WALL:
-        g=g.copy(); o=gfx(0x1c000+16*(t-0x40))
-        for y,x in WALL[t]: assert g[y,x]==1 and o[y,x]==1,(hex(t),y,x); g[y,x]=0
-    return g
-def edge_(t):
-    if t in ITEMS: return item(t)
-    if t in PARTNER or t in PLAIN:
-        h,g=hero(t,t in PARTNER),gfx(0x1c000+16*(t-0x40)); return np.where((h==0)|(h==3)&(t in PARTNER),0,np.where((h==1)|(h==3),1,np.where(g>=2,g,2)))
-    if t in ARM: return np.array([['.#o*'.index(c) for c in l] for l in ARM[t]])
-    g=gfx(0x1c000+16*(t-0x40)).copy()
-    for y,x in LINE.get(t,[]): g[y,x]=0
-    for y,c in EDGE_.get(t,{}).items():
-        for x in c: assert g[y,x]==3,(hex(t),y,x); g[y,x]=0
-    return fix(t,g)
+EDGE={0x1c000+16*(t-0x40):t for t in ITEMS}
+def edge(t): return item(t)
 FRAME=0x1ca40      # square round the chosen shot in the pause panel, loaded as sprite $94: black in the original, white here on the black panel
 def enc(g):
     o=bytearray()
     for r in g: o+=bytes([sum((int(v)&1)<<(7-i) for i,v in enumerate(r)),sum((int(v)>>1)<<(7-i) for i,v in enumerate(r))])
     return bytes(o)
-def wingdots(t):    # which dots of a tile are wing
-    if t in WALLAREA: return np.array([[(y,x) in WALLAREA[t] for x in range(8)] for y in range(8)])
-    if t==0x46: return np.zeros((8,8),bool)
-    if t in OTHER: return np.array([[c in '#S' for c in l] for l in OTHER[t]])
-    g=lines(t); return np.array([[bool(g[y,x] in(1,3) and (t in WINGS or t in FOLD or W[t](y,x))) for x in range(8)] for y in range(8)])
-def shape(t):       # what of a tile is drawn at all
-    if t in HERO.values() or t in PARTNER or t in PLAIN: return hero(t,False)!=0
-    if t in EDGE.values(): return edge_(t)!=0
-    return gfx(0x1c000+16*(t-0x40))!=0
-_B=None
-def border(t):      # the wing dots of a tile that stand at the edge of him in one of his poses: up, down, left or right of them is the open background
-    global _B
-    if _B is None:
-        from sprites import frame,anim; _B={}; B={}
-        for a in [*range(10),0x0c]:
-            for f in dict.fromkeys(anim(a)):
-                fr=frame(f)
-                if any(not 0x40<=p[2]<0xd0 for p in fr): continue
-                y0=min(p[0] for p in fr)-2; x0=min(p[1] for p in fr)-2; h=max(p[0] for p in fr)-y0+10; w=max(p[1] for p in fr)-x0+10; S=np.zeros((h,w),bool); own={}
-                for y,x,v,at in reversed(fr):
-                    sh=shape(v); wd=wingdots(v) if v in HERO.values() or v in PARTNER or v in WALLAREA else None
-                    for b in range(8):
-                        for c in range(8):
-                            sy,sx=(7-b if at&0x40 else b),(7-c if at&0x20 else c)
-                            if sh[sy,sx]: q=(y-y0+b,x-x0+c); S[q]=True; own[q]=(v,sy,sx) if wd is not None and wd[sy,sx] else None
-                E=np.zeros((h,w),bool); todo=[(0,0)]
-                while todo:
-                    y,x=todo.pop()
-                    if 0<=y<h and 0<=x<w and not E[y,x] and not S[y,x]: E[y,x]=True; todo+=[(y+1,x),(y-1,x),(y,x+1),(y,x-1)]
-                for (y,x),k in own.items():
-                    if k and (E[y-1,x] or E[y+1,x] or E[y,x-1] or E[y,x+1]): B.setdefault(k[0],set()).add(k[1:])
-        _B=B
-    return _B.get(t,set())
-_I=None
-def inner(t):       # the dots of a tile that lie inside a blue area in every pose it is part of: all four dots round them are blue too
-    global _I
-    if _I is None:
-        from sprites import frame,anim; _I={}; I={}; O={}
-        for a in [*range(10),0x0c]:
-            for f in dict.fromkeys(anim(a)):
-                fr=frame(f)
-                if any(not 0x40<=p[2]<0xd0 for p in fr): continue
-                own={}
-                for y,x,v,at in reversed(fr):
-                    hv=hero(v,False) if v in HERO.values() or v in PARTNER else None; sh=shape(v)
-                    for b in range(8):
-                        for c in range(8):
-                            sy,sx=(7-b if at&0x40 else b),(7-c if at&0x20 else c)
-                            if sh[sy,sx]: own[(y+b,x+c)]=(v,sy,sx) if hv is not None and hv[sy,sx]==3 else None
-                for y,x,v,at in fr:             # round a dot: inside its own tile the tile says what is there, beyond its edge the pose does
-                    if not(v in HERO.values() or v in PARTNER): continue
-                    hv=hero(v,False); fl=lambda b,c:(7-b if at&0x40 else b,7-c if at&0x20 else c)
-                    for b in range(8):
-                        for c in range(8):
-                            if hv[fl(b,c)]!=3: continue
-                            ok=all(hv[fl(b+u,c+w)]==3 if 0<=b+u<8 and 0<=c+w<8 else bool(own.get((y+b+u,x+c+w))) for u,w in((1,0),(-1,0),(0,1),(0,-1)))
-                            (I if ok else O).setdefault(v,set()).add(fl(b,c))
-        _I={v:d-O.get(v,set()) for v,d in I.items()}
-    return _I.get(t,set())
-def hero(t,rim=True):      # the wings: what is black in the original has the colour, their light lines are black (wish of the user, build 12); and no area is filled with the colour:
-    if t==0x46: return np.array([['.#oS'.index(c) for c in l] for l in OTHER[t]])      # inside it is black, only its border blue (his wish of 2026-12-29)
-    if t in OTHER: g=np.array([['.#oS'.index(c) for c in l] for l in OTHER[t]])
-    else:
-        g=lines(t)
-        for y in range(8):
-            for x in range(8):
-                if g[y,x] in(1,3) and (t in WINGS or t in FOLD or W[t](y,x)): g[y,x]=4-g[y,x]
-    if rim:
-        for y,x in inner(t): g[y,x]=1
-    for y,x in {0xa8:[(0,4)],0x4e:[(6,4)],0x8b:[(5,0),(5,1),(5,2)]}.get(t,[]): g[y,x]=1      # loose dots beside the wing
-    return fix(t,g)
-def lines(t):       # as in the original: light lines, black inside
-    g=gfx(0x1c000+16*(t-0x40)).copy()
-    if t in WINGS: g[g==2]=3; return g
-    if t in FOLD:
-        for y in range(8):
-            for x in range(8):
-                if g[y,x]==2 and (y,x) not in FOLD[t]: g[y,x]=1
-        return g
-    for y in range(8):
-        for x in range(8):
-            if g[y,x]>=2: g[y,x]=3 if W[t](y,x) else 2
-    return g
 RIM=0x1d380     # rim of the flames' hole on one tree top of the first stage: drawn now before, now behind his feet, which blinks. Not shown in that tile set; elsewhere it is a corner of the digger's shots
 def picture(rows): return np.vstack([np.hstack([np.vstack([np.hstack([gfx(a),gfx(a+16)]),np.hstack([gfx(a+32),gfx(a+48)])]) for a in r]) for r in rows])
 BUILD=[[[0x1e400,0x1e440],[0x1e480,0x1e4c0]],[[0x1e500,0x1e540],[0x1e580,0x1e5c0]],[[0x1e200]],[[0x1e2c0]],[[0x1e680]]]
@@ -376,7 +231,7 @@ def want():         # palette set -> {tile number of video bank 1: 16 bytes}
             if (t,n)==(0,0x22): continue
             on={int(v) if v>=128 else int(v)+256 for v in np.unique(region(t,n,sub))}      # only what stands on the map: some sets are loaded with tiles that are not used
             for v,a in tileset(t,n,sub).items():
-                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in [*HERO.values(),*EDGE.values(),*PARTNER.values(),*WALLP.values(),0x94]) and w.get(v,b'')in(b'',enc(now(a,t,n))),(hex(a),v); w[v]=enc(now(a,t,n))
+                if v in on and a in NEW: assert v>=128 and (v>=256 or v not in [*HERO.values(),*EDGE.values(),*alts(),0x94]) and w.get(v,b'')in(b'',enc(now(a,t,n))),(hex(a),v); w[v]=enc(now(a,t,n))
     return _want
 def split():        # numbers with one content everywhere are written once at the start, the others with the tile set of the stage
     import collections; c=collections.defaultdict(set)
@@ -406,10 +261,9 @@ def extra():
     fw=[enc(q) for q in window()]       # the windows are written by src/fire.asm
     return {n:b''.join(bytes([0x80+(v>>4),(v&15)<<4])+g for v,g in sorted(w.items()) if g not in fw)+b'\0'+pals.get(n,b'')+b'\0\0' for n,w in sets.items() if w or n in pals}
 def table():
-    assert not {*PARTNER.values(),*WALLP.values()}&{*HERO.values(),*EDGE.values()} and not set(WALLP)&set(PARTNER)
-    L=[(n,enc(np.where(hero(t)==3,3,0))) for t,n in PARTNER.items()]+[(n,enc(wallwing(t))) for t,n in WALLP.items()]+[(t,enc(hero(t))) for t in HERO.values()]+[(t,enc(edge(t))) for t in EDGE.values()]+[(0xe8,enc(gfx(RIM))),(0x94,enc(gfx(FRAME)*3))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
+    assert not set(alts())&{*HERO.values(),*EDGE.values()}
+    L=[(t,enc(hero(t))) for t in HERO.values()]+[(n,enc(d)) for n,d in alts().items()]+[(t,enc(edge(t))) for t in EDGE.values()]+[(0xe8,enc(gfx(RIM))),(0x94,enc(gfx(FRAME)*3))]+[(0xc8,enc(np.full((8,8),1))),(0xc9,enc(np.full((8,8),2)))]+sorted(split()[0].items())
     assert len({t for t,_ in L})==len(L)
     return b''.join(bytes([0x80+(t>>4),(t&15)<<4])+g for t,g in L)+b'\0'
 def letter_v():     # a V in the title's letters (they have none), for the question before a new game
     return enc(np.array([[int(c) for c in l] for l in "00022000 20222202 20322302 22022022 22300322 22200222 22222222 22222222".split()]))
-WALL={t:sorted(border(t)&set(WALLAREA[t])|{0xb8:{(5,5),(6,4),(7,4)}}.get(t,set())) for t in WALLAREA}      # under the arm the border faces the gap where the original has a light line      # the border of those areas: left out of his tiles, shown by the sprites behind
