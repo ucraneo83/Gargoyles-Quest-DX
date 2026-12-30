@@ -318,6 +318,19 @@ for a in DOTS:
     for k in range(4):
         g=_n[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8]
         if a+16*k in NEW or (g!=gfx(a+16*k)).any(): NEW[a+16*k]=g
+# gravestones (towns): the loose dots round the stone would be grass, but stand in the stone's tile and had its orange: plain ground
+_g=undot(picture([[0x19d40]])); _g[15,8:]=0      # (the dot under its left foot stays: the towns' list of tiles has no room for a fourth tile, tools/build.py)
+# boulders (caves): what is round the stone is the cave's floor (C.CAVE: 17, 07, a darker brown), not a box of paving. The tile has the paving's palette for the stone, of which
+# only 17 and black suit the floor: its two lighter shades become 17, the third black.
+# Rows of the stone, from..to, as in the native version (Firebrand ReComp, color_layer.c)
+BOULDER=[(4,10),(3,11),(1,14),(1,16),(2,16),(2,16),(1,16),(1,16),(1,16),(1,16),(1,16),(1,14),(1,14),(2,13),(3,11),(4,7)]
+_b=picture([[0x19b40]]); _r=np.array([0,3,2,1])
+for _y,(_f,_t) in enumerate(BOULDER):
+    for _x in [*range(_f),*range(_t,16)]: _b[_y,_x]=_r[[2,2,3,3][SH[_b[_y,_x]]]]
+for _a,_p in((0x19d40,_g),(0x19b40,_b)):
+    for k in range(4):
+        g=_p[(k>>1)*8:(k>>1)*8+8,(k&1)*8:(k&1)*8+8]
+        if (g!=gfx(_a+16*k)).any(): NEW[_a+16*k]=g
 # the small Firebrand beside the lives in the pause panel. The original draws him white with black lines on white; with the panel black his lines shone and his body was holes.
 # Here his body has the colour and his lines are black: white -> light red, light grey -> red, dark grey -> dark red, black and what is outside him -> black
 SMALL=[0x1cb00+16*k for k in range(4)]

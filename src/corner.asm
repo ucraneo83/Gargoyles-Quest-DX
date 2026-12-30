@@ -20,8 +20,16 @@ Corner:                 ; b, c: first block column and row on the screen; video 
     ld c,a
     ret
 
-Stone:                  ; the four cells of a block of the world map, each by itself (a menu may cover some): palette 5 becomes 2, the bit of the video bank stays
-    call .c
+Stone:                  ; the four cells of a block of the world map, each by itself (a menu may cover some): palette 5 becomes 2, the bit of the video bank stays.
+    ld c,2              ; In a town ($31-$44) palette 3 becomes 5: trees on paving. c and d are free here (src/places.asm)
+    ld d,7
+    ldh a,[hScene]
+    sub $31
+    cp $14
+    jr nc,.w
+    ld c,5
+    dec d
+.w: call .c
     inc l
     call .c
     set 5,l
@@ -31,10 +39,10 @@ Stone:                  ; the four cells of a block of the world map, each by it
     and 2
     jr nz,.c
     ld a,[hl]
-    xor 7
+    xor d
     ld e,a
     and 7
-    cp 2
+    cp c
     ret nz
     ld [hl],e
     ret

@@ -35,7 +35,7 @@ def lv(c,l,sh=None):   # the four colours of a palette, by colour number, at a l
 assert len(C.ORDER)<=16
 for k,n in enumerate(C.ORDER):
     for l in range(8): lay(0x6000+k*512+l*64,b''.join(col(x) for i,p in enumerate(C.SETS[n]) for x in lv([C.rgb(v) for v in (C.FLASH.get((n,i),p) if l==6 else p)],l)))
-for l in range(8):
+for l in range(6):      # sprites have no levels 6 and 7 (LevelOb0, LevelOb1): their 128 bytes hold lists
     o=b''
     for p in C.OBJ:
         k,a,b=map(C.rgb,p); o+=b''.join(col(x) for x in lv([b,b,a,k][0:1]+[a,a,k] if 0 else [(255,255,255),b,a,k],l))
@@ -44,7 +44,7 @@ lay(0x5600,bytes(0x22 if 0x20<=i<0x27 else 0x45 for i in range(64)))      # the 
 import redraw; T1=redraw.table(); assert len(T1)<=0x4000; R[0x24000:0x24000+len(T1)]=T1       # bank 9, read once at the start (Loader)
 codeX,_=assemble(defs+'\n'+open('src/extra.asm').read(),0x7a00,{k:v for k,v in tab.items() if k not in('Extra','Fire','Flames')}); assert len(codeX)<=0x50 and len(C.ORDER)<=13
 X=redraw.extra(); at=0x7a50+2*len(C.ORDER); lay(0x7a00,codeX); lay(0x7a50,b'\0'*(2*len(C.ORDER)))
-done={}; gap=[[0x4000+len(code8),0x5000],[0x5700,tab['EdgeTiles']],[0x5070,0x5100],[0x5640,0x5700]]      # behind the code; the free page before the tiles for letters.asm; the scene table's end (there are no scenes after 64)
+done={}; gap=[[0x4000+len(code8),0x5000],[0x5700,tab['EdgeTiles']],[0x5070,0x5100],[0x5640,0x5700],[0x5580,0x5600]]      # behind the code; the free page before the tiles for letters.asm; the scene table's end (there are no scenes after 64)
 for n,b in sorted(X.items(),key=lambda z:-len(z[1])):        # sets with the same list share it; each goes where it fits best, or behind the table of lists
     if b not in done:
         g=min((g for g in gap if g[0]+len(b)<=g[1]),key=lambda g:g[1]-g[0],default=None)
