@@ -13,4 +13,12 @@ for n,sub in((0,0),(0,1),(5,0),(2,0),(1,0)):
     order=all((b-a)%4==1 for a,b in zip(seen,seen[1:])); fire=n in(0,5); b=[x-y for x,y in zip(g.bad(),b0)]
     ok=(order and len(seen)>=f//8-3 and f>300 and mixed<=4 if fire else not seen) and not any(b[:2]); bad+=not ok
     print("stage %02x.%d pictures %d in order %s, at most %d frames half drawn, watched %d frames, bad writes %s %s"%(n,sub,len(seen),order,mixed,f+1,b,"ok" if ok else "WRONG"))
+# while READY stands the fire gets little time (three of its four tiles stand still), but no quarter of a window may be empty: a test build of 26 left
+# the second tile unwritten until READY was gone
+for n in(0,5):
+    g=boot(sys.argv[1],1); warp(g,0,n,0,0); w=0x168 if n==0 else 0x178; empty=0
+    for f in range(200):
+        g.run(1); v=g.vram(1)[w*16:w*16+64]
+        if f>=100: empty+=sum(not any(v[i:i+16]) for i in(0,16,32,48))
+    bad+=bool(empty); print("stage %02x while READY stands: empty quarters of the window in 100 pictures: %d %s"%(n,empty,"WRONG" if empty else "ok"))
 sheet(ims,sys.argv[2],4,2); print("FAIL" if bad else "PASS")
