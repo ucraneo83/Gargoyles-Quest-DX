@@ -1,6 +1,10 @@
 # Gargoyle's Quest DX
 Colour version of Gargoyle's Quest (GB) with the palettes of Gargoyle's Quest II (NES). No ROMs in here.
 
+## AI disclosure
+
+What this project adds was written with Claude, an AI model from Anthropic, under the maintainer's supervision.
+
 ## How to play
 You need your own copy of the original game. This repository only has the patch.
 
