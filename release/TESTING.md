@@ -1,6 +1,6 @@
 # Gargoyle's Quest DX - testing guide
 
-Build 27, CRC32 5D7A044B, 2026-12-30. File: `Gargoyle's Quest DX.gbc`.
+Build 28, CRC32 F53FB075, 2026-12-30. File: `Gargoyle's Quest DX.gbc`.
 
 The 1990 Game Boy game in colour for the Game Boy Color, with the palettes of its NES sequel. New are the colours and an autosave; levels, music, controls, difficulty and passwords are the original's.
 
@@ -20,6 +20,12 @@ Title screen, PASSWORD. Made with the game's own rules for testing, one for each
 | 4 | GFM9-7QVC | see LVL | 32 |
 
 They hold only what the story requires by then, so somebody may speak of a thing that has not happened in your game.
+
+## New in build 28
+- **Firebrand is red all over again**, his wings too: the original's own drawing in black and two reds. The light line the original has round him is still gone, as it has been since build 15. Nothing of him is blue any more.
+- Look at him standing, walking, jumping, flying, hovering, shooting, and holding on to a wall, still and spitting fire: in every pose he should look as on the old Game Boy, only red. Tell us of a loose light dot beside him or of a dot missing at his edge, and in which pose.
+- Not changed: his figure on the world map and in the towns, the small one in the pause panel, his shots.
+- The save of build 27 goes on working.
 
 ## New in build 27
 - **Slopes before a wall:** where a wall stands beside a slope, the wall goes on behind the slope. Until build 26 the empty half of the slope's square was a black triangle. Look at the first stage: the two slopes a few steps to the right of the start and one higher up, further on (all before the grey wall with the windows); and at the fifth stage: the stair of eight ramps before the blue-green wall.
@@ -171,7 +177,7 @@ A script played the whole game with the buttons alone, from power-on to the end 
 
 ## What to look for
 1. A block, enemy or person whose colour does not fit the place.
-2. One character in two colours that do not belong together. Firebrand is meant to be red with slate blue wings.
+2. One character in two colours that do not belong together. Firebrand is meant to be red all over, wings too (since build 28).
 3. Bosses while they are hit or change attack.
 4. Wrong colours for a moment when an area scrolls in, a door opens or a conversation box closes.
 5. Text or status bar that is hard to read.
@@ -189,7 +195,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | 82 scenes entered directly, random play: palette of every visible background cell | no wrong cell |
 | The same scenes: video writes at a time a real console forbids | none |
 | Natural play from power-on: opening, first stage and back to the village, 4 random players each build | no wrong cell, no forbidden write |
-| Firebrand and all four shot levels, 12,700 sprites in play | no blue outside the wings |
+| Firebrand in every picture of his animations, and 45,771 sprites of his in play at all four shot levels and on a wall | every tile dot for dot the chosen drawing, in his red palette |
 | Overlapping characters that trade places, 556,000 pictures of all stages and arenas | in 2,575 pictures; build 9 10,030, the original 7,668 |
 | Towns, rooms and world map, 204,000 pictures of walking and talking | no flicker |
 | 130 changes of screen (doors, battles, defeat), and fades with spikes before the sky | no stray picture, no wrong colour |
@@ -198,7 +204,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Eight correct passwords, two for each part of the story, typed in | accepted; same place, items and numbers as the original |
 | All four shots against enemies, walls, stone that Buster breaks and spikes the Claw holds on to, beside the original | same course, no wrong colour |
 | Opening, title, password entry, defeat and game over, and the whole ending, 22,000 pictures | no wrong cell, tile sets in the right order, moves as the original |
-| Holding on to the dead tree from both sides, still and shooting; standing on top of it | no blue; the picture stands still |
+| Holding on to the dead tree from both sides, still and shooting; standing on top of it | all red, no blue; the picture stands still |
 | Flight past every enemy of 13 stages and every arena: poses with mixed colours (148 poses) | none; build 2 has 10 |
 | The same flight, last boss room included: 9,098 screens of background | no wrong cell |
 | 14 bosses and arena enemies killed by Firebrand's shots, beside the original | same course, no mixed colours |
@@ -210,6 +216,7 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Caves, boulders, gravestones and the trees round the first town's well, as the game draws them | dark brown floor, no box round a boulder, no loose dots, trees on paving |
 | Slopes before a wall: every dot, on flights past the four slopes of the first stage and the eight ramps of the fifth | the wall in the slope's first tile, black corners in the next two, the slope beside the night black |
 | The whole recorded play in build 26 and build 27 side by side, 326,229 pictures | they differ only at those slopes and ramps |
+| The same in build 27 and build 28 | they differ only where Firebrand himself is drawn; the game ends in the same state |
 | Autosave: 18 saves made in play (doors, battles), each continued on a second machine; a save cut off, a spoilt one, a defeat; colour and grey | same place, same spot, same items and music; the save before is used |
 | Autosave after every boss (14 bosses, 15 fights entered from towns, rooms, the map and stages): beaten, left, switched off, continued | same place, spot, items and story; the vials won are there once |
 | Autosave in Mesen: read, continued, saved again, continued again | right |
@@ -217,7 +224,6 @@ Useful report: a screenshot, the place (or the password), and what you did just 
 | Firebrand's 25 pictures: loose bits; anklets | none; in every pose |
 | 195 townspeople talked to from every side | none changes colour |
 | Bosses at the end of the third and fourth stage, fought for the first time by a test | one colour, no fringe |
-| Arms and wing, standing, walking, shooting, both directions, five stages: wing in its place behind each arm, none left over | every picture |
 | Speed: the same inputs on build 16 and 17, six stages | the same in every picture |
 | Question before a new game: every button, NO, B, YES, for START and PASSWORD; no save, CONTINUE; colour and grey | as described; save whole |
 | Blocks of all stages (160): the spikes' colours on those that hurt, and on no other | no wrong one |

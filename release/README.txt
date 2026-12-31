@@ -166,3 +166,7 @@ BUILDS
                               burning city before its grey wall, the eight ramps of the fifth stage before
                               its blue-green wall. A small black corner is left at two edges of each
                               slope, where a tile would need five colours
+ 28   F53FB075   2026-12-30   Firebrand is red all over again, wings and all (wish of the tester, who chose
+                              it from a sheet of all his poses; as the native version): the original's own
+                              drawing in his three reds, without the light line round him. His wings were
+                              blue from build 2 to 27
