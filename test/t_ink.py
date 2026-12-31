@@ -2,6 +2,8 @@
 # of what is behind them. Stages and arenas flown and fought, towns walked with the menus opened, pause, password screen, ending. t_ink.py rom out.png
 import sys,random; sys.path[:0]=["core","test","tools"]; import t_flick as F; from t_flick import *; from gqmap import TOWNS
 import redraw; OWN={n:t for (t,w),(n,k) in redraw.ALT.items() if k==9}      # Firebrand's tiles that differ by the pose are shown under spare numbers of video bank 1 (src/pose.asm): number -> his tile,
+from gqmap import R as ROM_      # and his tiles that are black all over in the chosen drawing (four dots of his outline, flying: light in the original, lost before a black ground by choice)
+BLACK={t:bytes(ROM_[0x1c000+16*(t-0x40):][:16]) for t,l in redraw.DRAW.items() if all((d<=1).all() for _,d in l)}
 def check(g):                                                              # which the grey machine shows there
     io=g.io(); out=[]
     if not io[0x40]&0x80 or not io[0x40]&2 or g.rd(0xc669)!=0x6c: return out
@@ -14,6 +16,7 @@ def check(g):                                                              # whi
         y,x,t,at=o[i*4:i*4+4]; y-=16; x-=8
         if not(0<=y<=136 and 0<=x<=152) or at&0x80: continue
         t0=OWN.get(t,t) if at&15==9 else t; d=v[at>>3&1][t*16:t*16+16]; d0=v[0][t0*16:t0*16+16]; n=lost=was=0
+        if at&7==1 and BLACK.get(t0)==bytes(d0): continue
         for r in range(8):
             R_=7-r if at&0x40 else r
             for c in range(8):
