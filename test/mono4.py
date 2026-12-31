@@ -1,5 +1,5 @@
 import sys; sys.path[:0]=['core','test','tools']; from gb import *; from warp import *
-rom='build/gargoyles-quest-dx.gbc'; h=open(rom,'rb').read().index(bytes.fromhex('afea67c276c9'),0x9c2)+4
+rom='build/gargoyles-quest-dx.gbc'; h=open(rom,'rb').read().index(bytes.fromhex('afea67c276'),0x9c2)+4
 A=boot('roms/gq1.gb',0);B_=boot(rom,0); warp(A,0,0x22,0,0);warp(B_,0,0x22,0,0); A.brk(0x94);B_.brk(h)
 for z in range(180): A.run(400);B_.run(400)
 wa,wb=A.wram(),B_.wram(); d=[q for q in range(0x2000) if wa[q]!=wb[q]]

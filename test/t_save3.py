@@ -17,7 +17,7 @@ def settle(g):      # reads what there is to read (the reward), closes the menu,
     g.run(90)
 def one(a):
     rom,job,p,flag,deed,spoil=a; bad=[]; ids=BOSS[job]; boss.warp=D.warp=enter(p,flag,deed); F=D.foes; T.F.CUR=None; T.F.MODEL=1
-    g=room(rom,job,1); g.wr(0xdf2d,flag); d=open(rom,"rb").read(); g.brk(d.index(bytes.fromhex("afea67c276c9"),0x9c2)+4); s=T.sram(g); any(s) and bad.append("written on entering the fight")
+    g=room(rom,job,1); g.wr(0xdf2d,flag); d=open(rom,"rb").read(); g.brk(d.index(bytes.fromhex("afea67c276"),0x9c2)+4); s=T.sram(g); any(s) and bad.append("written on entering the fight")
     mode=g.rd(0xdf02); n=gone=0; hold=None; seen=0; big=any(t in ids for t in(0x40,0x45,0x49))
     while n<2600 and T.sram(g)==s:
         O=[(q,t) for q,t in objs(g) if t in ids]; b=""; cam=(G(g,0xc364),G(g,0xc362)); left=g.rd(0xdf01)&3!=2; seen+=bool(O); dying=O and g.rd(O[0][0]+12)>=4 and big

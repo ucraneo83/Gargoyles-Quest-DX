@@ -32,7 +32,7 @@ def room(rom,job,m):
     for r in B: foes.put(g,r,r[7],r[8],G(g,0xc206)+0x40+w(r,4)-w(b,4),G(g,0xc203)-0x18+w(r,2)-w(b,2))
     return g
 def kill(a):
-    rom,job,m=a; d=open(rom,"rb").read(); H=0x94 if m==0 else d.index(bytes.fromhex("afea67c276c9"),0x9c2)+4
+    rom,job,m=a; d=open(rom,"rb").read(); H=0x94 if m==0 else d.index(bytes.fromhex("afea67c276"),0x9c2)+4
     g=room(rom,job,m); ids=BOSS[job]; g.brk(H); S={}; ims=[]; tr=[]; mode=(g.rd(0xdf01),g.rd(0xdf02)); gone=0; spot=(80,70); n=0; hp0=0; hold=None; left=0
     big=any(t in ids for t in(0x40,0x45,0x49)); bg=0
     while n<2000 and not(gone and n>gone+(640 if big else 90)):

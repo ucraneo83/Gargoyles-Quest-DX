@@ -24,7 +24,7 @@ def talk(g,log,bats,stop,n=200,late=0):     # A again and again; notes the place
                 if w in stop: g.brk(-1); return False
     g.brk(-1); return None
 def fight(g,rom,md,lose=0):
-    d=open(rom,"rb").read(); g.run(260); g.brk(d.index(bytes.fromhex("afea67c276c9"),0x9c2)+4 if md else 0x94); hold=None; seen=gone=0
+    d=open(rom,"rb").read(); g.run(260); g.brk(d.index(bytes.fromhex("afea67c276"),0x9c2)+4 if md else 0x94); hold=None; seen=gone=0
     for n in range(2600):
         if wr(g,0xdf01)&3!=2: g.brk(-1); return n
         O=[(q,t) for q,t in objs(g) if t==0x40]; b=""; cam=(G(g,0xc364),G(g,0xc362)); seen+=bool(O)

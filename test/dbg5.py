@@ -8,7 +8,7 @@ g1,c=cov('build/gq-dx.gb',0x20)
 first=[hex(x) for x in range(0x20000) if c[x] and not a[x] and not any(l<=x<h for l,h in P)]
 print('new rom runs, original does not:',len(first),first[:20])
 # lock step on the main loop halt; show state before the first difference
-H=open('build/gq-dx.gb','rb').read().index(bytes.fromhex('afea67c276c9'),0x9c2)+4
+H=open('build/gq-dx.gb','rb').read().index(bytes.fromhex('afea67c276'),0x9c2)+4
 A=boot('roms/gq1.gb',0);B_=boot('build/gq-dx.gb',0); warp(A,0,0x20,0,0);warp(B_,0,0x20,0,0);A.brk(0x94);B_.brk(H)
 for z in range(400):
     ra,rb=A.run(400),B_.run(400); wa,wb=A.wram(),B_.wram(); d=[hex(0xc000+q) for q in range(0x2000) if wa[q]!=wb[q] and not 0xa0<=q<0x100]
